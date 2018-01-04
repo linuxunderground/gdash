@@ -79,7 +79,6 @@ pkgdata_DATA = boulder_rush.png c64_gfx.png c64_gfx_bd2.png
 
 EXTRA_DIST = $(ICONS) $(TITLE) $(GAMEBACKGROUND) $(FOR_HTML) \
 	icons.list \
-	files2c.sh \
 	c64_font.png \
 	palettetoact.c palette2c.c \
 	$(GDASH_ICON_32) \

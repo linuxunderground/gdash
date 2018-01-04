@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GDash 20130403\n"
 "Report-Msgid-Bugs-To: http://code.google.com/p/gdash/\n"
-"POT-Creation-Date: 2013-06-23 10:13+0200\n"
+"POT-Creation-Date: 2018-01-04 09:07+0100\n"
 "PO-Revision-Date: 2009-11-26 14:06+0100\n"
 "Last-Translator: Czirkos Zoltan\n"
 "Language-Team: Hungarian <>\n"
@@ -291,8 +291,7 @@ msgstr ""
 "elmentett memóriaképekből is lehet importálni."
 
 #. TRANSLATORS: Title text capitalization in English
-#: src/misc/helptext.cpp:84 src/misc/helptext.cpp:207
-#: src/misc/helptext.cpp:315
+#: src/misc/helptext.cpp:84 src/misc/helptext.cpp:207 src/misc/helptext.cpp:315
 msgid "Control Keys"
 msgstr "Irányító gombok"
 
@@ -348,8 +347,7 @@ msgstr "Játék statisztika"
 msgid "Replays"
 msgstr "Visszajátszások"
 
-#: src/misc/helptext.cpp:98 src/misc/helptext.cpp:414
-#: src/misc/helptext.cpp:417
+#: src/misc/helptext.cpp:98 src/misc/helptext.cpp:414 src/misc/helptext.cpp:417
 msgid "Cave editor"
 msgstr "Pályaszerkesztő"
 
@@ -4138,8 +4136,7 @@ msgstr "Rajz"
 #: src/cave/object/caveobjectrandomfill.cpp:200
 #: src/cave/object/caveobjectrectangle.cpp:82
 #: src/cave/object/caveobjectline.cpp:100
-#: src/cave/object/caveobjectmaze.cpp:368
-#: src/cave/object/caveobjectjoin.cpp:87
+#: src/cave/object/caveobjectmaze.cpp:368 src/cave/object/caveobjectjoin.cpp:87
 #: src/cave/object/caveobjectfillrect.cpp:88
 msgid "Levels"
 msgstr "Szintek"
@@ -4152,8 +4149,7 @@ msgstr "Szintek"
 #: src/cave/object/caveobjectrandomfill.cpp:200
 #: src/cave/object/caveobjectrectangle.cpp:82
 #: src/cave/object/caveobjectline.cpp:100
-#: src/cave/object/caveobjectmaze.cpp:368
-#: src/cave/object/caveobjectjoin.cpp:87
+#: src/cave/object/caveobjectmaze.cpp:368 src/cave/object/caveobjectjoin.cpp:87
 #: src/cave/object/caveobjectfillrect.cpp:88
 msgid "Levels on which this object is visible."
 msgstr "A szintek, ahol az objektum látható"
@@ -4224,8 +4220,7 @@ msgstr "Elem"
 #: src/cave/object/caveobjectpoint.cpp:67
 #: src/cave/object/caveobjectraster.cpp:89
 #: src/cave/object/caveobjectrectangle.cpp:85
-#: src/cave/object/caveobjectline.cpp:103
-#: src/cave/object/caveobjectjoin.cpp:89
+#: src/cave/object/caveobjectline.cpp:103 src/cave/object/caveobjectjoin.cpp:89
 msgid "The element to draw."
 msgstr "A rajzolandó elem."
 
@@ -6028,22 +6023,22 @@ msgstr "Zene hangerő "
 msgid "Crsr: move     Space: exit"
 msgstr "Kurzor: mozgás     Szóköz: kilép"
 
-#: src/framework/replaysaveractivity.cpp:189
+#: src/framework/replaysaveractivity.cpp:192
 #, c-format
 msgid "Saved %d video frames and %dMiB of audio data to %s_*.png and %s.wav."
 msgstr ""
 "%d képkocka és %d MiB hanganyag elmentve a(z) %s_*.png és %s.wav fájlokba."
 
-#: src/framework/replaysaveractivity.cpp:190
+#: src/framework/replaysaveractivity.cpp:193
 msgid "Replay Saved"
 msgstr "Visszajátszás elmentve"
 
 #. TRANSLATORS: Title line capitalization in English
-#: src/framework/replaysaveractivity.cpp:287
+#: src/framework/replaysaveractivity.cpp:290
 msgid "Saving Replay"
 msgstr "Visszajátszás mentése"
 
-#: src/framework/replaysaveractivity.cpp:288
+#: src/framework/replaysaveractivity.cpp:291
 msgid "Please wait"
 msgstr "Kérlek várj"
 

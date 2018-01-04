@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GDash 20130407\n"
 "Report-Msgid-Bugs-To: http://code.google.com/p/gdash/\n"
-"POT-Creation-Date: 2013-06-23 10:13+0200\n"
+"POT-Creation-Date: 2018-01-04 09:07+0100\n"
 "PO-Revision-Date: 2013-03-15 19:08+0100\n"
 "Last-Translator: Shabanak\n"
 "Language-Team: German\n"
@@ -294,8 +294,7 @@ msgstr ""
 "Speicherschnappschüssen von C64- oder Atari-Emulatoren zu laden."
 
 #. TRANSLATORS: Title text capitalization in English
-#: src/misc/helptext.cpp:84 src/misc/helptext.cpp:207
-#: src/misc/helptext.cpp:315
+#: src/misc/helptext.cpp:84 src/misc/helptext.cpp:207 src/misc/helptext.cpp:315
 msgid "Control Keys"
 msgstr "Steuerungstasten"
 
@@ -351,8 +350,7 @@ msgstr "Höhlensatz-Spiel-Statistik"
 msgid "Replays"
 msgstr "Wiederholungen"
 
-#: src/misc/helptext.cpp:98 src/misc/helptext.cpp:414
-#: src/misc/helptext.cpp:417
+#: src/misc/helptext.cpp:98 src/misc/helptext.cpp:414 src/misc/helptext.cpp:417
 msgid "Cave editor"
 msgstr "Höhlen-Editor"
 
@@ -4426,8 +4424,7 @@ msgstr "Zeichne"
 #: src/cave/object/caveobjectrandomfill.cpp:200
 #: src/cave/object/caveobjectrectangle.cpp:82
 #: src/cave/object/caveobjectline.cpp:100
-#: src/cave/object/caveobjectmaze.cpp:368
-#: src/cave/object/caveobjectjoin.cpp:87
+#: src/cave/object/caveobjectmaze.cpp:368 src/cave/object/caveobjectjoin.cpp:87
 #: src/cave/object/caveobjectfillrect.cpp:88
 msgid "Levels"
 msgstr "Level"
@@ -4440,8 +4437,7 @@ msgstr "Level"
 #: src/cave/object/caveobjectrandomfill.cpp:200
 #: src/cave/object/caveobjectrectangle.cpp:82
 #: src/cave/object/caveobjectline.cpp:100
-#: src/cave/object/caveobjectmaze.cpp:368
-#: src/cave/object/caveobjectjoin.cpp:87
+#: src/cave/object/caveobjectmaze.cpp:368 src/cave/object/caveobjectjoin.cpp:87
 #: src/cave/object/caveobjectfillrect.cpp:88
 msgid "Levels on which this object is visible."
 msgstr "Level in denen dieses Objekt sichtbar ist."
@@ -4512,8 +4508,7 @@ msgstr "Element"
 #: src/cave/object/caveobjectpoint.cpp:67
 #: src/cave/object/caveobjectraster.cpp:89
 #: src/cave/object/caveobjectrectangle.cpp:85
-#: src/cave/object/caveobjectline.cpp:103
-#: src/cave/object/caveobjectjoin.cpp:89
+#: src/cave/object/caveobjectline.cpp:103 src/cave/object/caveobjectjoin.cpp:89
 msgid "The element to draw."
 msgstr "Das zu zeichnende Element."
 
@@ -6316,22 +6311,22 @@ msgstr "Lautstärke Musik"
 msgid "Crsr: move     Space: exit"
 msgstr "Kursor: bewegen    Leert.: beenden"
 
-#: src/framework/replaysaveractivity.cpp:189
+#: src/framework/replaysaveractivity.cpp:192
 #, c-format
 msgid "Saved %d video frames and %dMiB of audio data to %s_*.png and %s.wav."
 msgstr ""
 "Gespeicherte %d Einzelbilder und %dMB Audiodaten als %s_*.png und %s.wav."
 
-#: src/framework/replaysaveractivity.cpp:190
+#: src/framework/replaysaveractivity.cpp:193
 msgid "Replay Saved"
 msgstr "Wiederholung gespeichert"
 
 #. TRANSLATORS: Title line capitalization in English
-#: src/framework/replaysaveractivity.cpp:287
+#: src/framework/replaysaveractivity.cpp:290
 msgid "Saving Replay"
 msgstr "Speichere Wiederholung"
 
-#: src/framework/replaysaveractivity.cpp:288
+#: src/framework/replaysaveractivity.cpp:291
 msgid "Please wait"
 msgstr "Bitte warten"
 
