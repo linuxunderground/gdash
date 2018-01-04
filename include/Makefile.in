@@ -90,7 +90,7 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-noinst_PROGRAMS = file2c$(EXEEXT)
+noinst_PROGRAMS = files2c$(EXEEXT)
 subdir = include
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/ax_check_gl.m4 \
@@ -105,9 +105,9 @@ CONFIG_HEADER = $(top_builddir)/config.h
 CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 PROGRAMS = $(noinst_PROGRAMS)
-am_file2c_OBJECTS = file2c.$(OBJEXT)
-file2c_OBJECTS = $(am_file2c_OBJECTS)
-file2c_LDADD = $(LDADD)
+am_files2c_OBJECTS = files2c.$(OBJEXT)
+files2c_OBJECTS = $(am_files2c_OBJECTS)
+files2c_LDADD = $(LDADD)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -137,8 +137,8 @@ AM_V_CXXLD = $(am__v_CXXLD_@AM_V@)
 am__v_CXXLD_ = $(am__v_CXXLD_@AM_DEFAULT_V@)
 am__v_CXXLD_0 = @echo "  CXXLD   " $@;
 am__v_CXXLD_1 = 
-SOURCES = $(file2c_SOURCES)
-DIST_SOURCES = $(file2c_SOURCES)
+SOURCES = $(files2c_SOURCES)
+DIST_SOURCES = $(files2c_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -420,8 +420,8 @@ EXTRA_DIST = $(ICONS) $(TITLE) $(GAMEBACKGROUND) $(FOR_HTML) \
 
 
 # this utility creates an include file for any datafile
-file2c_SOURCES = \
-	file2c.cpp
+files2c_SOURCES = \
+	files2c.cpp
 
 all: all-am
 
@@ -460,9 +460,9 @@ $(am__aclocal_m4_deps):
 clean-noinstPROGRAMS:
 	-test -z "$(noinst_PROGRAMS)" || rm -f $(noinst_PROGRAMS)
 
-file2c$(EXEEXT): $(file2c_OBJECTS) $(file2c_DEPENDENCIES) $(EXTRA_file2c_DEPENDENCIES) 
-	@rm -f file2c$(EXEEXT)
-	$(AM_V_CXXLD)$(CXXLINK) $(file2c_OBJECTS) $(file2c_LDADD) $(LIBS)
+files2c$(EXEEXT): $(files2c_OBJECTS) $(files2c_DEPENDENCIES) $(EXTRA_files2c_DEPENDENCIES) 
+	@rm -f files2c$(EXEEXT)
+	$(AM_V_CXXLD)$(CXXLINK) $(files2c_OBJECTS) $(files2c_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -470,7 +470,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/file2c.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/files2c.Po@am__quote@
 
 .cpp.o:
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXXCOMPILE) -MT $@ -MD -MP -MF $(DEPDIR)/$*.Tpo -c -o $@ $<
@@ -725,42 +725,35 @@ icons.list: $(ICONS) Makefile.am
 icons.cpp: $(ICONS) icons.list
 	gdk-pixbuf-csource --rle --build-list `cat icons.list` > $@
 
-levels.cpp: $(CAVES) file2c Makefile.am
-	sh ./files2c.sh $@ level $(CAVES)
+levels.cpp: $(CAVES) files2c$(EXEEXT) Makefile.am
+	./files2c level $(CAVES) > $@
 
-ataripal.cpp: $(ATARIPALETTES) file2c Makefile.am
-	sh ./files2c.sh $@ atari_palettes $(ATARIPALETTES)
+ataripal.cpp: $(ATARIPALETTES) files2c$(EXEEXT) Makefile.am
+	./files2c atari_palettes $(ATARIPALETTES) > $@
 
-dtvpal.cpp: $(DTVPALETTES) file2c Makefile.am
-	sh ./files2c.sh $@ c64dtv_palettes $(DTVPALETTES)
+dtvpal.cpp: $(DTVPALETTES) files2c$(EXEEXT) Makefile.am
+	./files2c c64dtv_palettes $(DTVPALETTES) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-title.cpp: $(TITLE) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(TITLE)
+title.cpp: $(TITLE) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(TITLE) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-gamebackground.cpp: $(GAMEBACKGROUND) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(GAMEBACKGROUND)
+gamebackground.cpp: $(GAMEBACKGROUND) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(GAMEBACKGROUND) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-gdash_icon_32.cpp: $(GDASH_ICON_32) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(GDASH_ICON_32)
+gdash_icon_32.cpp: $(GDASH_ICON_32) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(GDASH_ICON_32) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-gdash_icon_48.cpp: $(GDASH_ICON_48) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(GDASH_ICON_48)
+gdash_icon_48.cpp: $(GDASH_ICON_48) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(GDASH_ICON_48) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-c64_gfx.cpp: c64_gfx.png file2c Makefile.am
-	sh ./files2c.sh $@ "" c64_gfx.png
+c64_gfx.cpp: c64_gfx.png files2c$(EXEEXT) Makefile.am
+	./files2c "" c64_gfx.png > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-c64_font.cpp: c64_font.png file2c Makefile.am
-	sh ./files2c.sh $@ "" c64_font.png
+c64_font.cpp: c64_font.png files2c$(EXEEXT) Makefile.am
+	./files2c "" c64_font.png > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-for_html.cpp: $(FOR_HTML) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(FOR_HTML)
+for_html.cpp: $(FOR_HTML) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(FOR_HTML) > $@
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

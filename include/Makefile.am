@@ -89,7 +89,6 @@ EXTRA_DIST = $(ICONS) $(TITLE) $(GAMEBACKGROUND) $(FOR_HTML) \
 	$(ATARIPALETTES) \
 	$(DTVPALETTES)
 
-
 # for included ICONS
 icons.list: $(ICONS) Makefile.am
 	( rm -f $@; \
@@ -104,45 +103,38 @@ icons.cpp: $(ICONS) icons.list
 
 # own programs which generate include files
 noinst_PROGRAMS = \
-	file2c
+	files2c
 
 # this utility creates an include file for any datafile
-file2c_SOURCES = \
-	file2c.cpp
+files2c_SOURCES = \
+	files2c.cpp
 
-levels.cpp: $(CAVES) file2c Makefile.am
-	sh ./files2c.sh $@ level $(CAVES)
+levels.cpp: $(CAVES) files2c$(EXEEXT) Makefile.am
+	./files2c level $(CAVES) > $@
 
-ataripal.cpp: $(ATARIPALETTES) file2c Makefile.am
-	sh ./files2c.sh $@ atari_palettes $(ATARIPALETTES)
+ataripal.cpp: $(ATARIPALETTES) files2c$(EXEEXT) Makefile.am
+	./files2c atari_palettes $(ATARIPALETTES) > $@
 
-dtvpal.cpp: $(DTVPALETTES) file2c Makefile.am
-	sh ./files2c.sh $@ c64dtv_palettes $(DTVPALETTES)
+dtvpal.cpp: $(DTVPALETTES) files2c$(EXEEXT) Makefile.am
+	./files2c c64dtv_palettes $(DTVPALETTES) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-title.cpp: $(TITLE) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(TITLE)
+title.cpp: $(TITLE) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(TITLE) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-gamebackground.cpp: $(GAMEBACKGROUND) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(GAMEBACKGROUND)
+gamebackground.cpp: $(GAMEBACKGROUND) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(GAMEBACKGROUND) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-gdash_icon_32.cpp: $(GDASH_ICON_32) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(GDASH_ICON_32)
+gdash_icon_32.cpp: $(GDASH_ICON_32) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(GDASH_ICON_32) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-gdash_icon_48.cpp: $(GDASH_ICON_48) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(GDASH_ICON_48)
+gdash_icon_48.cpp: $(GDASH_ICON_48) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(GDASH_ICON_48) > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-c64_gfx.cpp: c64_gfx.png file2c Makefile.am
-	sh ./files2c.sh $@ "" c64_gfx.png
+c64_gfx.cpp: c64_gfx.png files2c$(EXEEXT) Makefile.am
+	./files2c "" c64_gfx.png > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-c64_font.cpp: c64_font.png file2c Makefile.am
-	sh ./files2c.sh $@ "" c64_font.png
+c64_font.cpp: c64_font.png files2c$(EXEEXT) Makefile.am
+	./files2c "" c64_font.png > $@
 
-# the empty string causes files2c.sh not to write the pointer arrays
-for_html.cpp: $(FOR_HTML) file2c Makefile.am
-	sh ./files2c.sh $@ "" $(FOR_HTML)
+for_html.cpp: $(FOR_HTML) files2c$(EXEEXT) Makefile.am
+	./files2c "" $(FOR_HTML) > $@
