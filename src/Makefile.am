@@ -214,7 +214,7 @@ sdlsources = \
 	sdl/sdlgameinputhandler.cpp \
 	sdl/sdlmainwindow.cpp \
 	sdl/ogl.cpp \
-	sdl/IMG_savepng.c
+	sdl/IMG_savepng.cpp
 
 sdlheaders = \
 	framework/shadermanager.hpp \
@@ -226,7 +226,7 @@ sdlheaders = \
 	sdl/sdlgameinputhandler.hpp \
 	sdl/sdlmainwindow.hpp \
 	sdl/ogl.hpp \
-	sdl/IMG_savepng.h
+	sdl/IMG_savepng.hpp
 
 
 
@@ -251,7 +251,7 @@ endif
 
 
 
-gdash_CPPFLAGS = -g -Wall @GTK_CFLAGS@ @GLIB_CFLAGS@ @SDL_CFLAGS@ @GL_CFLAGS@ @LIBPNG_CFLAGS@
+gdash_CPPFLAGS = -g -Wall -std=c++11 @GTK_CFLAGS@ @GLIB_CFLAGS@ @SDL_CFLAGS@ @GL_CFLAGS@ @LIBPNG_CFLAGS@
 gdash_LDFLAGS = -g -Wall
 gdash_LDADD = @GTK_LIBS@ @GLIB_LIBS@ @LIBINTL@ @SDL_LIBS@ @GL_LIBS@ @LIBPNG_LIBS@
 gdash_SOURCES = $(programsources)

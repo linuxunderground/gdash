@@ -32,7 +32,7 @@
 #include "framework/replaysaveractivity.hpp"
 #include "framework/app.hpp"
 #include "framework/commands.hpp"
-#include "sdl/IMG_savepng.h"
+#include "sdl/IMG_savepng.hpp"
 #include "sound/sound.hpp"
 #include "cave/gamerender.hpp"
 #include "cave/gamecontrol.hpp"

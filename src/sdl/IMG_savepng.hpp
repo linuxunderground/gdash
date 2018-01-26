@@ -24,9 +24,6 @@
 
 /* #include <SDL/begin_code.h> */
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #define IMG_COMPRESS_OFF 0
 #define IMG_COMPRESS_MAX 9
@@ -46,8 +43,5 @@ extern "C" {
     DECLSPEC int SDLCALL IMG_SavePNG_RW(SDL_RWops   *src,
                                         SDL_Surface *surf,
                                         int          compression);
-#ifdef __cplusplus
-}
-#endif
 
 #endif /*__IMG_SAVETOPNG_H__*/

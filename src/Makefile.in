@@ -156,7 +156,7 @@ am__gdash_SOURCES_DIST = misc/printf.cpp cave/colors.cpp \
 	framework/shadermanager.cpp framework/volumeactivity.cpp \
 	sdl/sdlpixbuf.cpp sdl/sdlabstractscreen.cpp sdl/sdlscreen.cpp \
 	sdl/sdlpixbuffactory.cpp sdl/sdlgameinputhandler.cpp \
-	sdl/sdlmainwindow.cpp sdl/ogl.cpp sdl/IMG_savepng.c
+	sdl/sdlmainwindow.cpp sdl/ogl.cpp sdl/IMG_savepng.cpp
 am__dirstamp = $(am__leading_dot)dirstamp
 am__objects_1 = misc/gdash-printf.$(OBJEXT) \
 	cave/gdash-colors.$(OBJEXT) cave/gdash-cavetypes.$(OBJEXT) \
@@ -273,18 +273,6 @@ AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
 am__v_lt_1 = 
-COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
-	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
-AM_V_CC = $(am__v_CC_@AM_V@)
-am__v_CC_ = $(am__v_CC_@AM_DEFAULT_V@)
-am__v_CC_0 = @echo "  CC      " $@;
-am__v_CC_1 = 
-CCLD = $(CC)
-LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
-AM_V_CCLD = $(am__v_CCLD_@AM_V@)
-am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
-am__v_CCLD_0 = @echo "  CCLD    " $@;
-am__v_CCLD_1 = 
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
 AM_V_CXX = $(am__v_CXX_@AM_V@)
@@ -667,7 +655,7 @@ sdlsources = \
 	sdl/sdlgameinputhandler.cpp \
 	sdl/sdlmainwindow.cpp \
 	sdl/ogl.cpp \
-	sdl/IMG_savepng.c
+	sdl/IMG_savepng.cpp
 
 sdlheaders = \
 	framework/shadermanager.hpp \
@@ -679,7 +667,7 @@ sdlheaders = \
 	sdl/sdlgameinputhandler.hpp \
 	sdl/sdlmainwindow.hpp \
 	sdl/ogl.hpp \
-	sdl/IMG_savepng.h
+	sdl/IMG_savepng.hpp
 
 noinst_HEADERS = \
 	$(baseheaders) \
@@ -688,14 +676,14 @@ noinst_HEADERS = \
 
 programheaders = $(baseheaders) $(am__append_1) $(am__append_3)
 programsources = $(basesources) $(am__append_2) $(am__append_4)
-gdash_CPPFLAGS = -g -Wall @GTK_CFLAGS@ @GLIB_CFLAGS@ @SDL_CFLAGS@ @GL_CFLAGS@ @LIBPNG_CFLAGS@
+gdash_CPPFLAGS = -g -Wall -std=c++11 @GTK_CFLAGS@ @GLIB_CFLAGS@ @SDL_CFLAGS@ @GL_CFLAGS@ @LIBPNG_CFLAGS@
 gdash_LDFLAGS = -g -Wall
 gdash_LDADD = @GTK_LIBS@ @GLIB_LIBS@ @LIBINTL@ @SDL_LIBS@ @GL_LIBS@ @LIBPNG_LIBS@
 gdash_SOURCES = $(programsources)
 all: all-am
 
 .SUFFIXES:
-.SUFFIXES: .c .cpp .o .obj
+.SUFFIXES: .cpp .o .obj
 $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am  $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
@@ -1161,36 +1149,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@sdl/$(DEPDIR)/gdash-sdlpixbuffactory.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@sdl/$(DEPDIR)/gdash-sdlscreen.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@sound/$(DEPDIR)/gdash-sound.Po@am__quote@
-
-.c.o:
-@am__fastdepCC_TRUE@	$(AM_V_CC)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
-@am__fastdepCC_TRUE@	$(COMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ $< &&\
-@am__fastdepCC_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(COMPILE) -c -o $@ $<
-
-.c.obj:
-@am__fastdepCC_TRUE@	$(AM_V_CC)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.obj$$||'`;\
-@am__fastdepCC_TRUE@	$(COMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ `$(CYGPATH_W) '$<'` &&\
-@am__fastdepCC_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(COMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
-
-sdl/gdash-IMG_savepng.o: sdl/IMG_savepng.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT sdl/gdash-IMG_savepng.o -MD -MP -MF sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo -c -o sdl/gdash-IMG_savepng.o `test -f 'sdl/IMG_savepng.c' || echo '$(srcdir)/'`sdl/IMG_savepng.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo sdl/$(DEPDIR)/gdash-IMG_savepng.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='sdl/IMG_savepng.c' object='sdl/gdash-IMG_savepng.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o sdl/gdash-IMG_savepng.o `test -f 'sdl/IMG_savepng.c' || echo '$(srcdir)/'`sdl/IMG_savepng.c
-
-sdl/gdash-IMG_savepng.obj: sdl/IMG_savepng.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT sdl/gdash-IMG_savepng.obj -MD -MP -MF sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo -c -o sdl/gdash-IMG_savepng.obj `if test -f 'sdl/IMG_savepng.c'; then $(CYGPATH_W) 'sdl/IMG_savepng.c'; else $(CYGPATH_W) '$(srcdir)/sdl/IMG_savepng.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo sdl/$(DEPDIR)/gdash-IMG_savepng.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='sdl/IMG_savepng.c' object='sdl/gdash-IMG_savepng.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o sdl/gdash-IMG_savepng.obj `if test -f 'sdl/IMG_savepng.c'; then $(CYGPATH_W) 'sdl/IMG_savepng.c'; else $(CYGPATH_W) '$(srcdir)/sdl/IMG_savepng.c'; fi`
 
 .cpp.o:
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
@@ -2551,6 +2509,20 @@ sdl/gdash-ogl.obj: sdl/ogl.cpp
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='sdl/ogl.cpp' object='sdl/gdash-ogl.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o sdl/gdash-ogl.obj `if test -f 'sdl/ogl.cpp'; then $(CYGPATH_W) 'sdl/ogl.cpp'; else $(CYGPATH_W) '$(srcdir)/sdl/ogl.cpp'; fi`
+
+sdl/gdash-IMG_savepng.o: sdl/IMG_savepng.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT sdl/gdash-IMG_savepng.o -MD -MP -MF sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo -c -o sdl/gdash-IMG_savepng.o `test -f 'sdl/IMG_savepng.cpp' || echo '$(srcdir)/'`sdl/IMG_savepng.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo sdl/$(DEPDIR)/gdash-IMG_savepng.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='sdl/IMG_savepng.cpp' object='sdl/gdash-IMG_savepng.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o sdl/gdash-IMG_savepng.o `test -f 'sdl/IMG_savepng.cpp' || echo '$(srcdir)/'`sdl/IMG_savepng.cpp
+
+sdl/gdash-IMG_savepng.obj: sdl/IMG_savepng.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT sdl/gdash-IMG_savepng.obj -MD -MP -MF sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo -c -o sdl/gdash-IMG_savepng.obj `if test -f 'sdl/IMG_savepng.cpp'; then $(CYGPATH_W) 'sdl/IMG_savepng.cpp'; else $(CYGPATH_W) '$(srcdir)/sdl/IMG_savepng.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) sdl/$(DEPDIR)/gdash-IMG_savepng.Tpo sdl/$(DEPDIR)/gdash-IMG_savepng.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='sdl/IMG_savepng.cpp' object='sdl/gdash-IMG_savepng.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o sdl/gdash-IMG_savepng.obj `if test -f 'sdl/IMG_savepng.cpp'; then $(CYGPATH_W) 'sdl/IMG_savepng.cpp'; else $(CYGPATH_W) '$(srcdir)/sdl/IMG_savepng.cpp'; fi`
 
 ID: $(am__tagged_files)
 	$(am__define_uniq_tagged_files); mkid -fID $$unique

@@ -124,7 +124,7 @@ void GameActivity::shown_event() {
      * this is required because other activities that might get on top of the
      * gameactivity can use the escape key as an exit key, and after the activity
      * exists, this activity might think that the cave is to be restarted. */
-    (bool) app->gameinput->restart();
+    app->gameinput->restart();
 }
 
 

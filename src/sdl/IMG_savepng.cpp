@@ -28,7 +28,7 @@
 #include <SDL2/SDL.h>
 #include <png.h>
 #include <zlib.h>
-#include "IMG_savepng.h"
+#include "IMG_savepng.hpp"
 
 int IMG_SavePNG(const char *file, SDL_Surface *surf,int compression) {
     SDL_RWops *fp;

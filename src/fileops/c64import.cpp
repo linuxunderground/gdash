@@ -1635,7 +1635,7 @@ int C64Import::cave_copy_from_crdr_7(CaveStored &cave, const guint8 *data, int r
                 int ny = (direction - 128) / 40;
 
                 /* if either is bigger than one, we cannot treat this as a line. create points instead */
-                if (abs(nx) > 1 || abs(ny > 1)) {
+                if (abs(nx) > 1 || abs(ny) > 1) {
                     for (int i = 0; i < length; i++) {
                         cave.push_back_adopt(new CavePoint(Coordinate(p1), element));
                         p1.x += nx;

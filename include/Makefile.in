@@ -105,9 +105,11 @@ CONFIG_HEADER = $(top_builddir)/config.h
 CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 PROGRAMS = $(noinst_PROGRAMS)
-am_files2c_OBJECTS = files2c.$(OBJEXT)
+am_files2c_OBJECTS = files2c-files2c.$(OBJEXT)
 files2c_OBJECTS = $(am_files2c_OBJECTS)
 files2c_LDADD = $(LDADD)
+files2c_LINK = $(CXXLD) $(AM_CXXFLAGS) $(CXXFLAGS) $(files2c_LDFLAGS) \
+	$(LDFLAGS) -o $@
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -124,6 +126,10 @@ DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__depfiles_maybe = depfiles
 am__mv = mv -f
+AM_V_lt = $(am__v_lt_@AM_V@)
+am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
+am__v_lt_0 = --silent
+am__v_lt_1 = 
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
 AM_V_CXX = $(am__v_CXX_@AM_V@)
@@ -419,6 +425,8 @@ EXTRA_DIST = $(ICONS) $(TITLE) $(GAMEBACKGROUND) $(FOR_HTML) \
 
 
 # this utility creates an include file for any datafile
+files2c_CPPFLAGS = -g -Wall -std=c++11
+files2c_LDFLAGS = -g -Wall
 files2c_SOURCES = \
 	files2c.cpp
 
@@ -461,7 +469,7 @@ clean-noinstPROGRAMS:
 
 files2c$(EXEEXT): $(files2c_OBJECTS) $(files2c_DEPENDENCIES) $(EXTRA_files2c_DEPENDENCIES) 
 	@rm -f files2c$(EXEEXT)
-	$(AM_V_CXXLD)$(CXXLINK) $(files2c_OBJECTS) $(files2c_LDADD) $(LIBS)
+	$(AM_V_CXXLD)$(files2c_LINK) $(files2c_OBJECTS) $(files2c_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -469,7 +477,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/files2c.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/files2c-files2c.Po@am__quote@
 
 .cpp.o:
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXXCOMPILE) -MT $@ -MD -MP -MF $(DEPDIR)/$*.Tpo -c -o $@ $<
@@ -484,6 +492,20 @@ distclean-compile:
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXXCOMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
+
+files2c-files2c.o: files2c.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(files2c_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT files2c-files2c.o -MD -MP -MF $(DEPDIR)/files2c-files2c.Tpo -c -o files2c-files2c.o `test -f 'files2c.cpp' || echo '$(srcdir)/'`files2c.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/files2c-files2c.Tpo $(DEPDIR)/files2c-files2c.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='files2c.cpp' object='files2c-files2c.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(files2c_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o files2c-files2c.o `test -f 'files2c.cpp' || echo '$(srcdir)/'`files2c.cpp
+
+files2c-files2c.obj: files2c.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(files2c_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT files2c-files2c.obj -MD -MP -MF $(DEPDIR)/files2c-files2c.Tpo -c -o files2c-files2c.obj `if test -f 'files2c.cpp'; then $(CYGPATH_W) 'files2c.cpp'; else $(CYGPATH_W) '$(srcdir)/files2c.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/files2c-files2c.Tpo $(DEPDIR)/files2c-files2c.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='files2c.cpp' object='files2c-files2c.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(files2c_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o files2c-files2c.obj `if test -f 'files2c.cpp'; then $(CYGPATH_W) 'files2c.cpp'; else $(CYGPATH_W) '$(srcdir)/files2c.cpp'; fi`
 install-pkgdataDATA: $(pkgdata_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(pkgdata_DATA)'; test -n "$(pkgdatadir)" || list=; \

@@ -63,6 +63,7 @@ std::unique_ptr<CaveRendered> GameControl::snapshot_cave;   ///< Saved snapshot
 
 /// The default constructor which fills members with some initial values.
 GameControl::GameControl() :
+    type(TYPE_NORMAL),
     player_score(0),
     player_lives(0),
     caveset(NULL),
