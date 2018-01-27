@@ -26,12 +26,14 @@
 
 #include "config.h"
 
+#include <memory>
+
 #include "framework/titlescreenactivity.hpp"
 
 class CaveSet;
 void gd_main_window_sdl_run(CaveSet *caveset, NextAction &na, bool opengl);
 
 class GameControl;
-void gd_main_window_sdl_run_a_game(GameControl *game, bool opengl);
+void gd_main_window_sdl_run_a_game(std::unique_ptr<GameControl> game, bool opengl);
 
 #endif

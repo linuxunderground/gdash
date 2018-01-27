@@ -23,6 +23,7 @@
 
 #include "config.h"
 
+#include <memory>
 #include <gtk/gtk.h>
 #include <glib/gi18n.h>
 #include <gdk/gdkkeysyms.h>
@@ -38,6 +39,7 @@
 #include "gtk/gtkui.hpp"
 #include "settings.hpp"
 #include "cave/caveset.hpp"
+#include "cave/gamecontrol.hpp"
 #include "misc/logger.hpp"
 #include "misc/helptext.hpp"
 #include "misc/autogfreeptr.hpp"
@@ -666,14 +668,14 @@ void gd_main_window_gtk_run(CaveSet *caveset, NextAction &na) {
 }
 
 
-void gd_main_window_gtk_run_a_game(GameControl *game) {
+void gd_main_window_gtk_run_a_game(std::unique_ptr<GameControl> game) {
     NextAction na = StartTitle;      // because the funcs below need one to work with
     std::unique_ptr<GdMainWindow> main_window(new GdMainWindow(false, na));
 
     /* configure */
     main_window->app->set_quit_event_command(new SetNextActionAndGtkQuitCommand(main_window->app, na, Quit));
     main_window->app->set_no_activity_command(new SetNextActionAndGtkQuitCommand(main_window->app, na, Quit));
-    main_window->app->push_activity(new GameActivity(main_window->app, game));
+    main_window->app->push_activity(new GameActivity(main_window->app, std::move(game)));
 
     /* and run */
     gtk_main();

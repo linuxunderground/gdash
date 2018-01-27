@@ -142,7 +142,6 @@ class GameRenderer : public PixmapStorage {
 
 public:
     GameRenderer(Screen &screen_, CellRenderer &cells_, FontManager &font_manager_, GameControl &game_);
-    ~GameRenderer();
 
     /// This enum shows how the game ended.
     enum State {

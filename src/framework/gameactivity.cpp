@@ -97,20 +97,20 @@ static std::string info_and_variables_of_cave(CaveStored const *cavestored, Cave
 }
 
 
-GameActivity::GameActivity(App *app, GameControl *game)
+GameActivity::GameActivity(App *app, std::unique_ptr<GameControl> thegame)
     : Activity(app),
-      game(game),
+      game(std::move(thegame)),
       cellrenderer(*app->screen, gd_theme),
       gamerenderer(*app->screen, cellrenderer, *app->font_manager, *game),
       exit_game(false),
       show_highscore(false),
-      paused(false) {
+      paused(false)
+{
 }
 
 
 GameActivity::~GameActivity() {
     gd_sound_off(); /* we stop sounds. */
-    delete game;
 }
 
 

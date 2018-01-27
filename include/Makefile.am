@@ -105,9 +105,8 @@ noinst_PROGRAMS = \
 	files2c
 
 # this utility creates an include file for any datafile
-files2c_CPPFLAGS = -g -Wall -std=c++11
+files2c_CPPFLAGS = -g -Wall -std=c++14
 files2c_LDFLAGS = -g -Wall
-
 files2c_SOURCES = \
 	files2c.cpp
 

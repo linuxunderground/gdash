@@ -75,10 +75,6 @@ GameRenderer::GameRenderer(Screen &screen, CellRenderer &cells, FontManager &fon
 }
 
 
-GameRenderer::~GameRenderer() {
-}
-
-
 void GameRenderer::release_pixmaps() {
     story.background.release();
 }

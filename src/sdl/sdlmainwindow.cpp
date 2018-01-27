@@ -26,6 +26,7 @@
 #include <numeric>
 
 #include "settings.hpp"
+#include "cave/gamecontrol.hpp"
 #include "framework/app.hpp"
 #include "framework/commands.hpp"
 #include "framework/gameactivity.hpp"
@@ -264,46 +265,37 @@ static void run_the_app(App &the_app, NextAction &na) {
 
 void gd_main_window_sdl_run(CaveSet *caveset, NextAction &na, bool opengl) {
     SDLPixbufFactory pf;
-    Screen *screen;
+    std::unique_ptr<Screen> screen;
     if (opengl)
-        screen = new SDLNewOGLScreen(pf);
+        screen = std::make_unique<SDLNewOGLScreen>(pf);
     else
-        screen = new SDLScreen(pf);
+        screen = std::make_unique<SDLScreen>(pf);
 
-    {
-        SDLApp the_app(*screen);
+    SDLApp the_app(*screen);
 
-        /* normal application: title screen, menu etc */
-        the_app.caveset = caveset;
-        the_app.set_quit_event_command(new AskIfChangesDiscardedCommand(&the_app, new PopAllActivitiesCommand(&the_app)));
-        the_app.set_request_restart_command(new SetNextActionCommandSDL(&the_app, na, Restart));
+    /* normal application: title screen, menu etc */
+    the_app.caveset = caveset;
+    the_app.set_quit_event_command(new AskIfChangesDiscardedCommand(&the_app, new PopAllActivitiesCommand(&the_app)));
+    the_app.set_request_restart_command(new SetNextActionCommandSDL(&the_app, na, Restart));
 #ifdef HAVE_GTK
-        the_app.set_start_editor_command(new SetNextActionCommandSDL(&the_app, na, StartEditor));
+    the_app.set_start_editor_command(new SetNextActionCommandSDL(&the_app, na, StartEditor));
 #endif
-        the_app.push_activity(new TitleScreenActivity(&the_app));
+    the_app.push_activity(new TitleScreenActivity(&the_app));
 
-        run_the_app(the_app, na);
-    }
-    /* the app must die before the screen, the block above controls its lifetime */
-    delete screen;
+    run_the_app(the_app, na);
 }
 
 
 /** @todo opengl törölni */
-void gd_main_window_sdl_run_a_game(GameControl *game, bool opengl) {
+void gd_main_window_sdl_run_a_game(std::unique_ptr<GameControl> game, bool opengl) {
     SDLPixbufFactory pf;
-    Screen *screen;
-    screen = new SDLScreen(pf);
+    SDLScreen screen(pf);
 
-    {
-        SDLApp the_app(*screen);
+    SDLApp the_app(screen);
 
-        NextAction na = StartTitle;      // because the func below needs one to work with
-        the_app.set_quit_event_command(new SetNextActionCommandSDL(&the_app, na, Quit));
-        the_app.push_activity(new GameActivity(&the_app, game));
+    NextAction na = StartTitle;      // because the func below needs one to work with
+    the_app.set_quit_event_command(new SetNextActionCommandSDL(&the_app, na, Quit));
+    the_app.push_activity(new GameActivity(&the_app, std::move(game)));
 
-        run_the_app(the_app, na);
-    }
-    /* the app must die before the screen, the block above controls its lifetime */
-    delete screen;
+    run_the_app(the_app, na);
 }

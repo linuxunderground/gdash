@@ -57,8 +57,8 @@ NewGameCommand::NewGameCommand(App *app, int cavenum, int levelnum)
 
 void NewGameCommand::execute() {
     gd_username = username;
-    GameControl *game = GameControl::new_normal(app->caveset, username.c_str(), cavenum, levelnum);
-    app->push_activity(new GameActivity(app, game));
+    auto game = GameControl::new_normal(app->caveset, username.c_str(), cavenum, levelnum);
+    app->push_activity(new GameActivity(app, std::move(game)));
 }
 
 

@@ -230,8 +230,8 @@ void ReplayMenuActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
         case ' ':
         case App::Enter:
             if (items[current].replay) {
-                GameControl *game = GameControl::new_replay(app->caveset, items[current].cave, items[current].replay);
-                app->enqueue_command(new PushActivityCommand(app, new GameActivity(app, game)));
+                auto game = GameControl::new_replay(app->caveset, items[current].cave, items[current].replay);
+                app->enqueue_command(new PushActivityCommand(app, new GameActivity(app, std::move(game))));
             }
             break;
     }

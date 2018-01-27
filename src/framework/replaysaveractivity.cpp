@@ -197,7 +197,6 @@ ReplaySaverActivity::~ReplaySaverActivity() {
     gd_sound_set_music_volume();
     gd_sound_set_chunk_volumes();
     gd_music_play_random();
-    delete game;
 }
 
 

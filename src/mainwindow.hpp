@@ -25,6 +25,8 @@
 
 #include "config.h"
 
+#include <memory>
+
 #include "framework/titlescreenactivity.hpp"
 
 enum GraphicsEngine {
@@ -45,7 +47,7 @@ class CaveSet;
 void main_window_run_title_screen(CaveSet *caveset, NextAction &na);
 
 class GameControl;
-void main_window_run_a_game(GameControl *game);
+void main_window_run_a_game(std::unique_ptr<GameControl> game);
 
 #endif
 

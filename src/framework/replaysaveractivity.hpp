@@ -139,7 +139,7 @@ private:
     std::string saved_driver;
 
     /** GameControl object which plays the replay. */
-    GameControl *game;
+    std::unique_ptr<GameControl> game;
     /** A PixbufFactory set to no scaling, no pal emulation. */
     SDLPixbufFactory pf;
     /** A Screen, which is much like an image in memory, so it can be saved to PNG */

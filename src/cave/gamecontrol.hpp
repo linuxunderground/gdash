@@ -121,13 +121,16 @@ public:
     };
 
     /// Named constructor.
-    static GameControl *new_normal(CaveSet *caveset, std::string _player_name, int _cave, int _level);
+    static std::unique_ptr<GameControl> new_normal(CaveSet *caveset, std::string _player_name, int _cave, int _level);
     /// Named constructor.
-    static GameControl *new_snapshot();
+    static std::unique_ptr<GameControl> new_snapshot();
     /// Named constructor.
-    static GameControl *new_test(CaveStored *cave, int level);
+    static std::unique_ptr<GameControl> new_test(CaveStored *cave, int level);
     /// Named constructor.
-    static GameControl *new_replay(CaveSet *caveset, CaveStored *cave, CaveReplay *replay);
+    static std::unique_ptr<GameControl> new_replay(CaveSet *caveset, CaveStored *cave, CaveReplay *replay);
+    
+    /// Default constructor - only used internally by the named constructors.
+    GameControl(Type type);
     GameControl& operator=(GameControl &&) = default;
     GameControl& operator=(GameControl const &) = default;
     GameControl(GameControl const &) = default;
@@ -191,9 +194,6 @@ private:
     void check_bonus_score();
     void cover_animation();
     State finished_covering();
-
-    /// Default constructor - only used internally by the named constructors.
-    GameControl();
 };
 
 #endif
