@@ -33,9 +33,9 @@
 
 #ifdef HAVE_SDL
 /* on windows, sdl does some hack on the main function.
- * therefore we need to include this file, even if it seems
- * to do nothing. */
-#include <SDL/SDL.h>
+ * therefore we need to include this file,
+ * even if it seems to do nothing. */
+#include <SDL2/SDL.h>
 #endif
 
 #include "cave/caveset.hpp"
