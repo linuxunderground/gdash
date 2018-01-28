@@ -29,7 +29,6 @@
 #include "misc/logger.hpp"
 
 /* for factory */
-#include "misc/smartptr.hpp"
 #include "cave/object/caveobjectboundaryfill.hpp"
 #include "cave/object/caveobjectcopypaste.hpp"
 #include "cave/object/caveobjectfillrect.hpp"
@@ -73,23 +72,23 @@ void CaveObject::disable_on_all() {
         seen_on[i] = false;
 }
 
-static NameValuePair<SmartPtr<CaveObject> > object_prototypes;
+static NameValuePair<std::shared_ptr<CaveObject> > object_prototypes;
 
 void gd_cave_objects_init() {
-    object_prototypes.add("Point", new CavePoint);
-    object_prototypes.add("Line", new CaveLine);
-    object_prototypes.add("Rectangle", new CaveRectangle);
-    object_prototypes.add("FillRect", new CaveFillRect);
-    object_prototypes.add("Raster", new CaveRaster);
-    object_prototypes.add("Join", new CaveJoin);
-    object_prototypes.add("Add", new CaveJoin);
-    object_prototypes.add("AddBackward", new CaveJoin);
-    object_prototypes.add("BoundaryFill", new CaveBoundaryFill);
-    object_prototypes.add("FloodFill", new CaveFloodFill);
-    object_prototypes.add("Maze", new CaveMaze);
-    object_prototypes.add("CopyPaste", new CaveCopyPaste);
-    object_prototypes.add("RandomFill", new CaveRandomFill);
-    object_prototypes.add("RandomFillC64", new CaveRandomFill);
+    object_prototypes.add("Point", std::make_shared<CavePoint>());
+    object_prototypes.add("Line", std::make_shared<CaveLine>());
+    object_prototypes.add("Rectangle", std::make_shared<CaveRectangle>());
+    object_prototypes.add("FillRect", std::make_shared<CaveFillRect>());
+    object_prototypes.add("Raster", std::make_shared<CaveRaster>());
+    object_prototypes.add("Join", std::make_shared<CaveJoin>());
+    object_prototypes.add("Add", std::make_shared<CaveJoin>());
+    object_prototypes.add("AddBackward", std::make_shared<CaveJoin>());
+    object_prototypes.add("BoundaryFill", std::make_shared<CaveBoundaryFill>());
+    object_prototypes.add("FloodFill", std::make_shared<CaveFloodFill>());
+    object_prototypes.add("Maze", std::make_shared<CaveMaze>());
+    object_prototypes.add("CopyPaste", std::make_shared<CaveCopyPaste>());
+    object_prototypes.add("RandomFill", std::make_shared<CaveRandomFill>());
+    object_prototypes.add("RandomFillC64", std::make_shared<CaveRandomFill>());
 }
 
 

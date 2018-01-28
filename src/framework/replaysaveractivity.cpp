@@ -126,7 +126,7 @@ ReplaySaverActivity::ReplaySaverActivity(App *app, CaveStored *cave, CaveReplay 
     wavfile = fopen(wav_filename.c_str(), "wb");
     if (!wavfile) {
         gd_critical(CPrintf("Cannot open %s for sound output") % wav_filename);
-        app->enqueue_command(new PopActivityCommand(app));
+        app->enqueue_command(std::make_shared<PopActivityCommand>(app));
         return;
     }
     fseek(wavfile, 44, SEEK_SET);    /* 44bytes offset: start of data in a wav file */
@@ -314,7 +314,7 @@ void ReplaySaverActivity::timer2_event() {
 
         case GameRenderer::Stop:        /* game stopped, this could be a replay or a snapshot */
         case GameRenderer::GameOver:    /* game over should not happen for a replay, but no problem */
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             break;
     }
 

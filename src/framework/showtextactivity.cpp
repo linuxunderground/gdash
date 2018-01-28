@@ -24,6 +24,7 @@
 #include <glib.h>
 #include <glib/gi18n.h>
 #include <cstring>
+#include <memory>
 
 #include "framework/showtextactivity.hpp"
 #include "framework/commands.hpp"
@@ -33,7 +34,7 @@
 #include "misc/util.hpp"
 
 
-ShowTextActivity::ShowTextActivity(App *app, char const *title_line, std::string const &text, SmartPtr<Command> command_after_exit)
+ShowTextActivity::ShowTextActivity(App *app, char const *title_line, std::string const &text, std::shared_ptr<Command> command_after_exit)
     :
     Activity(app),
     command_after_exit(command_after_exit),
@@ -111,7 +112,7 @@ void ShowTextActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             }
             break;
         default:
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             break;
         case 0:
             /* unknown key or modifier - do nothing */

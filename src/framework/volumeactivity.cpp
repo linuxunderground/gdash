@@ -110,6 +110,6 @@ void VolumeActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
 void VolumeActivity::timer_event(int ms_elapsed) {
     wait_ms -= ms_elapsed;
     if (wait_ms <= 0) {
-        app->enqueue_command(new PopActivityCommand(app));
+        app->enqueue_command(std::make_shared<PopActivityCommand>(app));
     }
 }

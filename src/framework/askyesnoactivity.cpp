@@ -22,6 +22,7 @@
  */
 
 #include <glib/gi18n.h>
+#include <memory>
 
 #include "framework/askyesnoactivity.hpp"
 #include "framework/app.hpp"
@@ -44,7 +45,7 @@ gunichar yeschar = 0;
 static char const *noletter = N_("N");
 gunichar nochar = 0;
 
-AskYesNoActivity::AskYesNoActivity(App *app, char const *question, const char *yes_answer, char const *no_answer, SmartPtr<Command> command_when_yes, SmartPtr<Command> command_when_no)
+AskYesNoActivity::AskYesNoActivity(App *app, char const *question, const char *yes_answer, char const *no_answer, std::shared_ptr<Command> command_when_yes, std::shared_ptr<Command> command_when_no)
     :
     Activity(app),
     question(question),
@@ -74,11 +75,11 @@ void AskYesNoActivity::redraw_event(bool full) const {
 
 void AskYesNoActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
     if (g_unichar_toupper(keycode) == g_unichar_toupper(yeschar)) {
-        app->enqueue_command(new PopActivityCommand(app));
+        app->enqueue_command(std::make_shared<PopActivityCommand>(app));
         app->enqueue_command(command_when_yes);
     }
     if (g_unichar_toupper(keycode) == g_unichar_toupper(nochar)) {
-        app->enqueue_command(new PopActivityCommand(app));
+        app->enqueue_command(std::make_shared<PopActivityCommand>(app));
         app->enqueue_command(command_when_no);
     }
 }

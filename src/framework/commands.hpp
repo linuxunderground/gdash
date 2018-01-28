@@ -25,8 +25,8 @@
 #define COMMANDS_HPP_INCLUDED
 
 #include <string>
+#include <memory>
 
-#include "misc/smartptr.hpp"
 
 extern std::string gd_last_folder; // TO DELETE
 
@@ -45,7 +45,7 @@ class Activity;
  * to be overloaded by all descendants, as it is the method which should
  * perform the action.
  *
- * The memory management of Command objects is handler via the SmartPtr
+ * The memory management of Command objects is handler via the std::shared_ptr
  * class by the App.
  */
 class Command {
@@ -141,15 +141,15 @@ public:
     /** Ctor.
      * @param app The parent app.
      * @param activity_to_push The Activity to be pushed onto the stack. Will be deleted by the App. */
-    PushActivityCommand(App *app, Activity *activity_to_push);
+    PushActivityCommand(App *app, std::unique_ptr<Activity> activity_to_push);
     /** Dtor.
      * If the Command is destructed before pushing the App, it will delete the Activity that did not
      * get pushed. */
-    ~PushActivityCommand();
+    ~PushActivityCommand() = default;
 
 private:
     /** The activity to be pushed. */
-    Activity *activity_to_push;
+    std::unique_ptr<Activity> activity_to_push;
     virtual void execute();
 };
 
@@ -231,10 +231,10 @@ public:
     /** Ctor.
      * @param app The parent app.
      * @param command_if_ok The Command to be executed if the caveset is not edited or the edits can be discarded. */
-    AskIfChangesDiscardedCommand(App *app, SmartPtr<Command> command_if_ok): Command(app), command_if_ok(command_if_ok) {}
+    AskIfChangesDiscardedCommand(App *app, std::shared_ptr<Command> command_if_ok): Command(app), command_if_ok(command_if_ok) {}
 private:
     /** Remember the command to be executed. */
-    SmartPtr<Command> command_if_ok;
+    std::shared_ptr<Command> command_if_ok;
     virtual void execute();
 };
 

@@ -26,12 +26,12 @@
 #include <glib.h>
 #include <glib/gi18n.h>
 #include <vector>
+#include <memory>
 
 #include "framework/replaymenuactivity.hpp"
 #include "framework/commands.hpp"
 #include "cave/colors.hpp"
 #include "framework/app.hpp"
-#include "misc/smartptr.hpp"
 #include "cave/cavestored.hpp"
 #include "misc/util.hpp"
 #include "framework/gameactivity.hpp"
@@ -79,7 +79,7 @@ ReplayMenuActivity::ReplayMenuActivity(App *app)
 
 void ReplayMenuActivity::pushed_event() {
     if (items.empty()) {
-        app->show_message(_("No replays for caveset."), "", new PopActivityCommand(app));
+        app->show_message(_("No replays for caveset."), "", std::make_shared<PopActivityCommand>(app));
     }
 }
 
@@ -136,7 +136,7 @@ private:
     CaveStored *cave;
     CaveReplay *replay;
     void execute() {
-        app->enqueue_command(new PushActivityCommand(app, new ReplaySaverActivity(app, cave, replay, filename_prefix)));
+        app->enqueue_command(std::make_shared<PushActivityCommand>(app, std::make_unique<ReplaySaverActivity>(app, cave, replay, filename_prefix)));
     }
 };
 
@@ -151,7 +151,7 @@ void ReplayMenuActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             app->show_help(replayhelp);
             break;
         case App::Escape:
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             break;
     }
 
@@ -223,7 +223,7 @@ void ReplayMenuActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
         case 'W': {
             std::string prefix = SPrintf("%s%sout") % gd_last_folder % G_DIR_SEPARATOR;
             // TRANSLATE: the prefix of the name of the output files when saving the replay.
-            app->input_text_and_do_command(_("Output filename prefix"), prefix.c_str(), new SaveReplayCommand(app, items[current].cave, items[current].replay));
+            app->input_text_and_do_command(_("Output filename prefix"), prefix.c_str(), std::make_shared<SaveReplayCommand>(app, items[current].cave, items[current].replay));
         }
         break;
 #endif /* IFDEF HAVE_SDL */
@@ -231,7 +231,7 @@ void ReplayMenuActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
         case App::Enter:
             if (items[current].replay) {
                 auto game = GameControl::new_replay(app->caveset, items[current].cave, items[current].replay);
-                app->enqueue_command(new PushActivityCommand(app, new GameActivity(app, std::move(game))));
+                app->enqueue_command(std::make_shared<PushActivityCommand>(app, std::make_unique<GameActivity>(app, std::move(game))));
             }
             break;
     }

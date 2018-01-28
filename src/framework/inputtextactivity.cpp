@@ -26,7 +26,7 @@
 #include "gfx/fontmanager.hpp"
 #include "gfx/screen.hpp"
 
-InputTextActivity::InputTextActivity(App *app, char const *title_line, const char *default_text, SmartPtr<Command1Param<std::string> > command_when_successful)
+InputTextActivity::InputTextActivity(App *app, char const *title_line, const char *default_text, std::shared_ptr<Command1Param<std::string> > command_when_successful)
     :
     Activity(app),
     title(title_line),
@@ -68,7 +68,7 @@ void InputTextActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
     switch (keycode) {
         case App::Enter:
             command_when_successful->set_param1(text->str);
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             app->enqueue_command(command_when_successful);
             break;
         case App::BackSpace:
@@ -80,7 +80,7 @@ void InputTextActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             }
             break;
         case App::Escape:
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             break;
         default:
             if (keycode >= ' ') {

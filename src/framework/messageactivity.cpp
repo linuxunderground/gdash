@@ -24,6 +24,7 @@
 #include <glib.h>
 #include <glib/gi18n.h>
 #include <cstring>
+#include <memory>
 
 #include "framework/messageactivity.hpp"
 #include "framework/app.hpp"
@@ -33,7 +34,7 @@
 #include "misc/util.hpp"
 
 
-MessageActivity::MessageActivity(App *app, std::string const &primary, std::string const &secondary, SmartPtr<Command> command_after_exit)
+MessageActivity::MessageActivity(App *app, std::string const &primary, std::string const &secondary, std::shared_ptr<Command> command_after_exit)
     :
     Activity(app),
     command_after_exit(command_after_exit) {
@@ -72,7 +73,7 @@ MessageActivity::~MessageActivity() {
 void MessageActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
     switch (keycode) {
         default:
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             break;
         case 0:
             /* unknown key or modifier - do nothing */

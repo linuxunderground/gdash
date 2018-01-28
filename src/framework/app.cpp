@@ -199,22 +199,22 @@ void App::release_pixmaps() {
 }
 
 
-void App::set_no_activity_command(SmartPtr<Command> command) {
+void App::set_no_activity_command(std::shared_ptr<Command> command) {
     no_activity_command = command;
 }
 
 
-void App::set_quit_event_command(SmartPtr<Command> command) {
+void App::set_quit_event_command(std::shared_ptr<Command> command) {
     quit_event_command = command;
 }
 
 
-void App::set_request_restart_command(SmartPtr<Command> command) {
+void App::set_request_restart_command(std::shared_ptr<Command> command) {
     request_restart_command = command;
 }
 
 
-void App::set_start_editor_command(SmartPtr<Command> command) {
+void App::set_start_editor_command(std::shared_ptr<Command> command) {
     start_editor_command = command;
 }
 
@@ -273,26 +273,26 @@ void App::draw_scrollbar(int min, int current, int max) {
 }
 
 
-void App::select_file_and_do_command(const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, SmartPtr<Command1Param<std::string> > command_when_successful) {
-    enqueue_command(new PushActivityCommand(this, new SelectFileActivity(this, title, start_dir, glob, for_save, defaultname, command_when_successful)));
+void App::select_file_and_do_command(const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::shared_ptr<Command1Param<std::string> > command_when_successful) {
+    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<SelectFileActivity>(this, title, start_dir, glob, for_save, defaultname, command_when_successful)));
 }
 
 
-void App::ask_yesorno_and_do_command(char const *question, const char *yes_answer, char const *no_answer, SmartPtr<Command> command_when_yes, SmartPtr<Command> command_when_no) {
-    enqueue_command(new PushActivityCommand(this, new AskYesNoActivity(this, question, yes_answer, no_answer, command_when_yes, command_when_no)));
+void App::ask_yesorno_and_do_command(char const *question, const char *yes_answer, char const *no_answer, std::shared_ptr<Command> command_when_yes, std::shared_ptr<Command> command_when_no) {
+    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<AskYesNoActivity>(this, question, yes_answer, no_answer, command_when_yes, command_when_no)));
 }
 
-void App::show_text_and_do_command(char const *title_line, std::string const &text, SmartPtr<Command> command_after_exit) {
-    enqueue_command(new PushActivityCommand(this, new ShowTextActivity(this, title_line, text, command_after_exit)));
+void App::show_text_and_do_command(char const *title_line, std::string const &text, std::shared_ptr<Command> command_after_exit) {
+    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<ShowTextActivity>(this, title_line, text, command_after_exit)));
 }
 
 
 void App::show_settings(Setting *settings) {
-    enqueue_command(new PushActivityCommand(this, new SettingsActivity(this, settings)));
+    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<SettingsActivity>(this, settings)));
 }
 
-void App::show_message(std::string const &primary, std::string const &secondary, SmartPtr<Command> command_after_exit) {
-    enqueue_command(new PushActivityCommand(this, new MessageActivity(this, primary, secondary, command_after_exit)));
+void App::show_message(std::string const &primary, std::string const &secondary, std::shared_ptr<Command> command_after_exit) {
+    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<MessageActivity>(this, primary, secondary, command_after_exit)));
 }
 
 void App::show_help(helpdata const help_text[]) {
@@ -339,8 +339,8 @@ void App::show_about_info() {
 }
 
 
-void App::input_text_and_do_command(char const *title_line, char const *default_text, SmartPtr<Command1Param<std::string> > command_when_successful) {
-    enqueue_command(new PushActivityCommand(this, new InputTextActivity(this, title_line, default_text, command_when_successful)));
+void App::input_text_and_do_command(char const *title_line, char const *default_text, std::shared_ptr<Command1Param<std::string> > command_when_successful) {
+    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<InputTextActivity>(this, title_line, default_text, command_when_successful)));
 }
 
 
@@ -370,16 +370,16 @@ void App::title_line(const char *text) {
 
 
 void App::timer_event(int ms_elapsed) {
-    if (topmost_activity()) {
-        topmost_activity()->timer_event(ms_elapsed);
+    if (have_activity()) {
+        topmost_activity().timer_event(ms_elapsed);
     }
     process_commands();
 }
 
 
 void App::timer2_event() {
-    if (topmost_activity()) {
-        topmost_activity()->timer2_event();
+    if (have_activity()) {
+        topmost_activity().timer2_event();
         process_commands();
     }
 }
@@ -393,10 +393,15 @@ void App::keypress_event(Activity::KeyCode keycode, int gfxlib_keycode) {
     switch (keycode) {
         case F9:
             /* if we have sound, key f9 will push a volume activity.
-             * that activity will receive the keypresses. */
+             * that activity will receive the keypresses.
+             * but only if not the volumeactivity app is active. */
 #ifdef HAVE_SDL
-            if (gd_sound_enabled && dynamic_cast<VolumeActivity *>(topmost_activity()) == NULL) {
-                enqueue_command(new PushActivityCommand(this, new VolumeActivity(this)));
+            if (gd_sound_enabled && have_activity()) {
+                try {
+                    dynamic_cast<VolumeActivity&>(topmost_activity());
+                } catch (std::bad_cast &) {
+                    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<VolumeActivity>(this)));
+                }
             }
 #endif // ifdef HAVE_SDL
             break;
@@ -409,8 +414,8 @@ void App::keypress_event(Activity::KeyCode keycode, int gfxlib_keycode) {
             break;
         default:
             /* other key. pass to the activity. */
-            if (topmost_activity()) {
-                topmost_activity()->keypress_event(keycode, gfxlib_keycode);
+            if (have_activity()) {
+                topmost_activity().keypress_event(keycode, gfxlib_keycode);
                 process_commands();
             }
             break;
@@ -419,10 +424,10 @@ void App::keypress_event(Activity::KeyCode keycode, int gfxlib_keycode) {
 
 
 void App::redraw_event(bool full) {
-    Activity *topmost = topmost_activity();
-    if (topmost != NULL) {
-        topmost->redraw_event(full);
-        topmost->redraw_queued = false;
+    if (have_activity()) {
+        auto & activity = topmost_activity();
+        activity.redraw_event(full);
+        activity.redraw_queued = false;
     }
 }
 
@@ -436,14 +441,14 @@ void App::quit_event() {
 /* process pending commands */
 void App::process_commands() {
     while (!command_queue.empty()) {
-        SmartPtr<Command> command = command_queue.front();
+        std::shared_ptr<Command> command = command_queue.front();
         command_queue.pop();
         command->execute();
     }
 
     if (running_activities.empty() && no_activity_command != NULL) {
         no_activity_command->execute();
-        no_activity_command.release();  /* process this one only once! so forget the object. */
+        no_activity_command.reset();  /* process this one only once! so forget the object. */
     }
 }
 
@@ -460,35 +465,34 @@ void App::start_editor() {
 
 /* enqueue a command for executing after the event.
  * and empty command is allowed to be pushed, and has no effect. */
-void App::enqueue_command(SmartPtr<Command> the_command) {
+void App::enqueue_command(std::shared_ptr<Command> the_command) {
     if (the_command != NULL)
         command_queue.push(the_command);
 }
 
 
-void App::push_activity(Activity *the_activity) {
+void App::push_activity(std::unique_ptr<Activity> the_activity) {
     /* the currently topmost activity will be hidden by the new one */
-    if (topmost_activity()) {
-        topmost_activity()->hidden_event();
+    if (have_activity()) {
+        topmost_activity().hidden_event();
     }
     /* push the new one to the top */
-    running_activities.push(the_activity);
-    the_activity->pushed_event();
-    the_activity->shown_event();
+    auto & act = *the_activity;
+    running_activities.push(std::move(the_activity));
+    act.pushed_event();
+    act.shown_event();
     redraw_event(true);
 }
 
 
 void App::pop_activity() {
     if (!running_activities.empty()) {
-        Activity *popped_activity = running_activities.top();
+        auto popped_activity = std::move(running_activities.top());
         popped_activity->hidden_event();
-        delete running_activities.top();
         running_activities.pop();
         /* send a redraw to the topmost one */
-        Activity *topmost = topmost_activity();
-        if (topmost != NULL) {
-            topmost->shown_event();
+        if (have_activity()) {
+            topmost_activity().shown_event();
             redraw_event(true);
         }
     }
@@ -496,21 +500,18 @@ void App::pop_activity() {
 
 
 void App::pop_all_activities() {
-    while (topmost_activity())
+    while (have_activity())
         pop_activity();
 }
 
 
-Activity *App::topmost_activity() const {
-    if (running_activities.empty())
-        return NULL;
-    return running_activities.top();
+Activity &App::topmost_activity() const {
+    return *running_activities.top();
 }
 
 
 bool App::redraw_queued() const {
-    Activity *topmost = topmost_activity();
-    if (topmost == NULL)
-        return false;
-    return topmost->redraw_queued;
+    if (have_activity())
+        topmost_activity().redraw_queued;
+    return have_activity();
 }

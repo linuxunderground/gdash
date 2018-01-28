@@ -198,7 +198,7 @@ void GameActivity::timer_event(int ms_elapsed) {
 
     if (exit_game) {
         /* pop the game activity. */
-        app->enqueue_command(new PopActivityCommand(app));
+        app->enqueue_command(std::make_shared<PopActivityCommand>(app));
         /* if showing highscore, enqueue a command to show it. */
         /* there might be a command to be run after the game. if there is no highscore,
          * the game object will execute it, when popping. if there is a highscoresactivity
@@ -206,7 +206,7 @@ void GameActivity::timer_event(int ms_elapsed) {
         if (show_highscore && game->caveset->highscore.is_highscore(game->player_score)) {
             /* enter to highscore table */
             int rank = game->caveset->highscore.add(game->player_name, game->player_score);
-            app->enqueue_command(new ShowHighScoreCommand(app, NULL, rank));
+            app->enqueue_command(std::make_shared<ShowHighScoreCommand>(app, nullptr, rank));
         } else {
             /* no high score */
         }

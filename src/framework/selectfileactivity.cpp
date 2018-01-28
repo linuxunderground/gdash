@@ -31,6 +31,7 @@
 #include <glib.h>
 #include <glib/gstdio.h>
 #include <algorithm>
+
 #include "gfx/screen.hpp"
 #include "misc/util.hpp"
 #include "misc/autogfreeptr.hpp"
@@ -103,7 +104,7 @@ static bool filename_sort(std::string const &s1, std::string const &s2) {
 }
 
 
-SelectFileActivity::SelectFileActivity(App *app, const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, SmartPtr<Command1Param<std::string> > command_when_successful)
+SelectFileActivity::SelectFileActivity(App *app, const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::shared_ptr<Command1Param<std::string> > command_when_successful)
     :
     Activity(app),
     command_when_successful(command_when_successful),
@@ -146,7 +147,7 @@ void SelectFileActivity::jump_to_directory(char const *jump_to) {
             /* problem: cannot change to requested directory, and cannot change to the process
              * original directory as well. cannot read any of them. this is critical, the
              * selectfileactivity cannot continue, so it deletes itself. */
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             app->show_message(SPrintf(_("Cannot change to directory: %s.")) % jump_to, SPrintf("Jumped back to directory: %s.") % directory_of_process);
         } else {
             /* cannot read the new directory, but managed to jump back to the original. issue
@@ -202,7 +203,7 @@ void SelectFileActivity::jump_to_directory(char const *jump_to) {
 
 void SelectFileActivity::file_selected_do_command() {
     app->enqueue_command(command_when_successful);
-    app->enqueue_command(new PopActivityCommand(app));
+    app->enqueue_command(std::make_shared<PopActivityCommand>(app));
 }
 
 
@@ -235,7 +236,7 @@ void SelectFileActivity::file_selected(char const *filename) {
      * accepts the overwrite. */
     if (for_save && g_file_test(filename, G_FILE_TEST_EXISTS)) {
         /* ask the overwrite. */
-        app->ask_yesorno_and_do_command(_("File exists. Overwrite?"), "Yes", "No", new SelectFileForceSaveCommand(app, this), SmartPtr<Command>());
+        app->ask_yesorno_and_do_command(_("File exists. Overwrite?"), "Yes", "No", std::make_shared<SelectFileForceSaveCommand>(app, this), std::shared_ptr<Command>());
     } else {
         /* not a "save file" activity, so no problem if an existing file is
          * selected. */
@@ -290,19 +291,19 @@ void SelectFileActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
         case 'j':
         case 'J':
             // TRANSLATORS: 35 chars max
-            app->input_text_and_do_command(_("Jump to directory"), directory, new JumpToDirectoryCommand(app, this));
+            app->input_text_and_do_command(_("Jump to directory"), directory, std::make_shared<JumpToDirectoryCommand>(app, this));
             break;
             /* enter new filename - only if saving allowed */
         case 'n':
         case 'N':
             if (for_save) {
                 // TRANSLATORS: 35 chars max
-                app->input_text_and_do_command(_("Enter new file name"), defaultname.c_str(), new FileNameEnteredCommand(app, this));
+                app->input_text_and_do_command(_("Enter new file name"), defaultname.c_str(), std::make_shared<FileNameEnteredCommand>(app, this));
             }
             break;
 
         case App::Escape:
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             break;
 
         default:

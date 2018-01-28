@@ -61,7 +61,7 @@ private:
 
 void SelectKeyActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
     *pkeycode = gfxlib_keycode;
-    app->enqueue_command(new PopActivityCommand(app));
+    app->enqueue_command(std::make_shared<PopActivityCommand>(app));
 }
 
 
@@ -260,7 +260,7 @@ void SettingsActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
                     break;
                 case TypeKey:
                     // TRANSLATORS: 35 chars max
-                    app->enqueue_command(new PushActivityCommand(app, new SelectKeyActivity(app, _("Select key for action"), settings[current].name, (int *) settings[current].var)));
+                    app->enqueue_command(std::make_shared<PushActivityCommand>(app, std::make_unique<SelectKeyActivity>(app, _("Select key for action"), settings[current].name, (int *) settings[current].var)));
                     break;
             }
             if (settings[current].restart)
@@ -270,7 +270,7 @@ void SettingsActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
         case 't':
         case 'T':
             // TRANSLATORS: 40 chars max
-            app->select_file_and_do_command(_("Select Image for Theme"), g_get_home_dir(), "*.bmp;*.png", false, "", new ThemeSelectedCommand(app, this));
+            app->select_file_and_do_command(_("Select Image for Theme"), g_get_home_dir(), "*.bmp;*.png", false, "", std::make_shared<ThemeSelectedCommand>(app, this));
             break;
 
         case 'h':
@@ -281,7 +281,7 @@ void SettingsActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             break;
 
         case App::Escape:    /* finished options menu */
-            app->enqueue_command(new PopActivityCommand(app));
+            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
             break;
     }
 

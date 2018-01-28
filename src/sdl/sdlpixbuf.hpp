@@ -36,18 +36,18 @@ class SDLPixbuf: public Pixbuf {
 private:
     SDL_Surface *surface;                       ///< SDL pixbuf data
 
-    SDLPixbuf(const SDLPixbuf &);               // copy ctor not implemented
-    SDLPixbuf &operator=(const SDLPixbuf &);    // operator= not implemented
+    SDLPixbuf(const SDLPixbuf &) = delete;
+    SDLPixbuf &operator=(const SDLPixbuf &) = delete;
 
     explicit SDLPixbuf(SDL_Surface *surface_);
     SDLPixbuf(int w, int h);
 
+public:
+    ~SDLPixbuf();
     friend class SDLPixbufFactory;
     friend class SDLInmemoryScreen;
 
-public:
-    ~SDLPixbuf();
-
+    /* not const-correct, but sdl does not use const */
     SDL_Surface *get_surface() const {
         return surface;
     }

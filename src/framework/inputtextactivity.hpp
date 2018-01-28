@@ -41,7 +41,7 @@ public:
      * @param default_text The default value of the text box.
      * @param command_when_successful The command of one string parameter to be parametrized with the line
      *        typed and executed, if the user accepts the input. */
-    InputTextActivity(App *app, char const *title_line, const char *default_text, SmartPtr<Command1Param<std::string> > command_when_successful);
+    InputTextActivity(App *app, char const *title_line, const char *default_text, std::shared_ptr<Command1Param<std::string> > command_when_successful);
     ~InputTextActivity();
     virtual void keypress_event(KeyCode keycode, int gfxlib_keycode);
     virtual void redraw_event(bool full) const;
@@ -49,7 +49,7 @@ public:
 
 private:
     std::string title;
-    SmartPtr<Command1Param<std::string> > command_when_successful;
+    std::shared_ptr<Command1Param<std::string> > command_when_successful;
     GString *text;
     int ms;
     bool blink;
