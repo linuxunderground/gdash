@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2013, Czirkos Zoltan http://code.google.com/p/gdash/
+ * Copyright (c) 2007-2018, GDash Project
  *
  * Permission is hereby granted, free of charge, to any person obtaining
  * a copy of this software and associated documentation files (the
@@ -441,16 +441,16 @@ void gd_settings_init() {
 #endif
 
 #ifdef HAVE_SDL    /* only if having sdl */
-    settings_integers["sdl_key_left"] = &gd_sdl_key_left;
-    settings_integers["sdl_key_right"] = &gd_sdl_key_right;
-    settings_integers["sdl_key_up"] = &gd_sdl_key_up;
-    settings_integers["sdl_key_down"] = &gd_sdl_key_down;
-    settings_integers["sdl_key_fire_1"] = &gd_sdl_key_fire_1;
-    settings_integers["sdl_key_fire_2"] = &gd_sdl_key_fire_2;
-    settings_integers["sdl_key_suicide"] = &gd_sdl_key_suicide;
-    settings_integers["sdl_key_fast_forward"] = &gd_sdl_key_fast_forward;
-    settings_integers["sdl_key_status_bar"] = &gd_sdl_key_status_bar;
-    settings_integers["sdl_key_restart_level"] = &gd_sdl_key_restart_level;
+    settings_integers["sdl2_key_left"] = &gd_sdl_key_left;
+    settings_integers["sdl2_key_right"] = &gd_sdl_key_right;
+    settings_integers["sdl2_key_up"] = &gd_sdl_key_up;
+    settings_integers["sdl2_key_down"] = &gd_sdl_key_down;
+    settings_integers["sdl2_key_fire_1"] = &gd_sdl_key_fire_1;
+    settings_integers["sdl2_key_fire_2"] = &gd_sdl_key_fire_2;
+    settings_integers["sdl2_key_suicide"] = &gd_sdl_key_suicide;
+    settings_integers["sdl2_key_fast_forward"] = &gd_sdl_key_fast_forward;
+    settings_integers["sdl2_key_status_bar"] = &gd_sdl_key_status_bar;
+    settings_integers["sdl2_key_restart_level"] = &gd_sdl_key_restart_level;
     settings_strings["shader"] = &gd_shader;
 
     settings_integers["shader_pal_radial_distortion"] = &shader_pal_radial_distortion;
