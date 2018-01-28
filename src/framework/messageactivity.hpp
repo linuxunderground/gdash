@@ -43,14 +43,14 @@ public:
      * @param primary The text to show.
      * @param secondary Supplementary text to show (extra information). May be omitted.
      * @param command_after_exit Execute the command after showing the text and keypress from the user. May be omitted. */
-    MessageActivity(App *app, std::string const &primary, std::string const &secondary = "", std::shared_ptr<Command> command_after_exit = std::shared_ptr<Command>());
+    MessageActivity(App *app, std::string const &primary, std::string const &secondary = "", std::unique_ptr<Command> command_after_exit = nullptr);
     ~MessageActivity();
 
     virtual void redraw_event(bool full) const;
     virtual void keypress_event(KeyCode keycode, int gfxlib_keycode);
 
 private:
-    std::shared_ptr<Command> command_after_exit;
+    std::unique_ptr<Command> command_after_exit;
     std::vector<std::string> wrapped_text;
 };
 

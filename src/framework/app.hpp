@@ -151,23 +151,23 @@ public:
     /** Set a Command to be executed when the app sees that it finished its work.
      * This happens when there are no activities in it and also there are no commands
      * in its queue to execute. */
-    void set_no_activity_command(std::shared_ptr<Command> command);
+    void set_no_activity_command(std::unique_ptr<Command> command);
     
     /** Set the Command which is executed when the App is sent a quit event by calling
      * its App::quit_event() method. The task of the command object which is to be set
      * here is to decide what to do when the user closes the application. It might pop
      * all activities (therefore forcing the App to quit) or it might ask the user if
      * he wants to save his work. */
-    void set_quit_event_command(std::shared_ptr<Command> command);
+    void set_quit_event_command(std::unique_ptr<Command> command);
     
     /** Set the command to be executed when the App::request_restart() method is called.
      * Activities can call this method to request their running enviroment to restart,
      * for example because the sound card settings are changed or because a new
      * PixbufFactory is to be created. */
-    void set_request_restart_command(std::shared_ptr<Command> command);
+    void set_request_restart_command(std::unique_ptr<Command> command);
     
     /** Set the command to be executed on an App::start_editor() call. */
-    void set_start_editor_command(std::shared_ptr<Command> command);
+    void set_start_editor_command(std::unique_ptr<Command> command);
     
     /** The app stores a Pixmap (the background), so it is a PixmapStorage. */
     virtual void release_pixmaps();
@@ -198,7 +198,7 @@ public:
      * @param glob A semicolon-separated list of file name globs to select the files to show, eg. *.bd;*.gds.
      * @param for_save If the purpose of the file selection is saving a file.
      * @param command_when_successful The Command to be executed when the file selection is successful. */
-    virtual void select_file_and_do_command(const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::shared_ptr<Command1Param<std::string> > command_when_successful);
+    virtual void select_file_and_do_command(const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::unique_ptr<Command1Param<std::string> > command_when_successful);
     
     /** Ask the user a simple yes or no question, and then execute the corresponding Command.
      * By default, this creates an AskYesNoActivity, but derived classes can override it.
@@ -207,7 +207,7 @@ public:
      * @param no_answer The text of the no-answer.
      * @param command_when_yes The command to be executed if the user said yes. May be NULL.
      * @param command_when_no The command to be executed if the user said no. May be NULL. */
-    virtual void ask_yesorno_and_do_command(char const *question, const char *yes_answer, char const *no_answer, std::shared_ptr<Command> command_when_yes, std::shared_ptr<Command> command_when_no = std::shared_ptr<Command>());
+    virtual void ask_yesorno_and_do_command(char const *question, const char *yes_answer, char const *no_answer, std::unique_ptr<Command> command_when_yes, std::unique_ptr<Command> command_when_no = nullptr);
     
     /** Show a long text to the user. The text may contain line breaks and color setting
      * codes interpreted by the FontManager::blittext() routine. It is also wrapped to
@@ -216,7 +216,7 @@ public:
      * @param title_line The title of the window.
      * @param text The text to be shown.
      * @param command_after_exit The Command to be executed after the activity is closed. May be omitted. */
-    virtual void show_text_and_do_command(char const *title_line, std::string const &text, std::shared_ptr<Command> command_after_exit = std::shared_ptr<Command>());
+    virtual void show_text_and_do_command(char const *title_line, std::string const &text, std::unique_ptr<Command> command_after_exit = nullptr);
     
     /** Show an about dialog with data form the About class.
      * By default, this creates a ShowTextActivity with the text, but derived classes can override it. */
@@ -227,7 +227,7 @@ public:
      * @param default_text The default value of the text box.
      * @param command_when_successful The command of one string parameter to be parametrized with the line
      *        typed and executed, if the user accepts the input. */
-    virtual void input_text_and_do_command(char const *title_line, char const *default_text, std::shared_ptr<Command1Param<std::string> > command_when_successful);
+    virtual void input_text_and_do_command(char const *title_line, char const *default_text, std::unique_ptr<Command1Param<std::string> > command_when_successful);
     
     /** This method is to be called by Activity object to tell the App if a game is running.
      * By default, it does nothing, however derived classes may override it. */
@@ -241,7 +241,7 @@ public:
      * @param primary The message to show - first part.
      * @param secondary The message to show - second part, additional info.
      * @param command_after_exit A command to execute when the user acknowledged the text. May be omitted. */
-    virtual void show_message(std::string const &primary, std::string const &secondary = "", std::shared_ptr<Command> command_after_exit = std::shared_ptr<Command>());
+    virtual void show_message(std::string const &primary, std::string const &secondary = "", std::unique_ptr<Command> command_after_exit = nullptr);
     
     /** Show help text.
      * @param help_text The strings of the help text. See the helpdata struct. */
@@ -288,7 +288,7 @@ public:
      * are handled via smart pointers; if a pointer to a newly allocated Command
      * is given as the parameter, it will be automatically deleted.
      * @param the_command The command to be executed later. */
-    void enqueue_command(std::shared_ptr<Command> the_command);
+    void enqueue_command(std::unique_ptr<Command> the_command);
     
     /** An Activity may call this to trigger executing the restart Command. */
     void request_restart();
@@ -323,19 +323,19 @@ private:
     Activity &topmost_activity() const;
     
     /** The commands to be executed after the processing of the events. */
-    std::queue<std::shared_ptr<Command>> command_queue;
+    std::queue<std::unique_ptr<Command>> command_queue;
     
     /** The command to be executed when all activities have quit. */
-    std::shared_ptr<Command> no_activity_command;
+    std::unique_ptr<Command> no_activity_command;
     
     /** The command triggered by App::quit_event(). */
-    std::shared_ptr<Command> quit_event_command;
+    std::unique_ptr<Command> quit_event_command;
     
     /** The command triggered by App::request_restart(). */
-    std::shared_ptr<Command> request_restart_command;
+    std::unique_ptr<Command> request_restart_command;
     
     /** The command triggered by App::start_editor(). */
-    std::shared_ptr<Command> start_editor_command;
+    std::unique_ptr<Command> start_editor_command;
 
 protected:
     /** Process the commands in the queue. After all commands, check if

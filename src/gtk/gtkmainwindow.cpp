@@ -313,43 +313,43 @@ void GdMainWindow::about_cb(GtkWidget *widget, gpointer data) {
 
 void GdMainWindow::open_caveset_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<SelectFileToLoadIfDiscardableCommand>(main_window->app, gd_last_folder));
+    main_window->app->enqueue_command(std::make_unique<SelectFileToLoadIfDiscardableCommand>(main_window->app, gd_last_folder));
 }
 
 
 void GdMainWindow::open_caveset_dir_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<SelectFileToLoadIfDiscardableCommand>(main_window->app, gd_system_caves_dir));
+    main_window->app->enqueue_command(std::make_unique<SelectFileToLoadIfDiscardableCommand>(main_window->app, gd_system_caves_dir));
 }
 
 
 void GdMainWindow::save_caveset_as_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<SaveFileAsCommand>(main_window->app));
+    main_window->app->enqueue_command(std::make_unique<SaveFileAsCommand>(main_window->app));
 }
 
 
 void GdMainWindow::save_caveset_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<SaveFileCommand>(main_window->app));
+    main_window->app->enqueue_command(std::make_unique<SaveFileCommand>(main_window->app));
 }
 
 
 void GdMainWindow::highscore_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<ShowHighScoreCommand>(main_window->app, nullptr, -1));
+    main_window->app->enqueue_command(std::make_unique<ShowHighScoreCommand>(main_window->app, nullptr, -1));
 }
 
 
 void GdMainWindow::statistics_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<ShowStatisticsCommand>(main_window->app));
+    main_window->app->enqueue_command(std::make_unique<ShowStatisticsCommand>(main_window->app));
 }
 
 
 void GdMainWindow::show_errors_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<ShowErrorsCommand>(main_window->app, get_active_logger()));
+    main_window->app->enqueue_command(std::make_unique<ShowErrorsCommand>(main_window->app, get_active_logger()));
 }
 
 
@@ -365,7 +365,7 @@ void GdMainWindow::recent_chooser_activated_cb(GtkRecentChooser *chooser, gpoint
     } else {
         AutoGFreePtr<char> filename_utf8(gtk_recent_info_get_uri_display(current));
         AutoGFreePtr<char> filename(g_filename_from_utf8(filename_utf8, -1, NULL, NULL, NULL));
-        main_window->app->enqueue_command(std::make_shared<AskIfChangesDiscardedCommand>(main_window->app, std::make_shared<OpenFileCommand>(main_window->app, (char*) filename)));
+        main_window->app->enqueue_command(std::make_unique<AskIfChangesDiscardedCommand>(main_window->app, std::make_unique<OpenFileCommand>(main_window->app, (char*) filename)));
     }
     gtk_recent_info_unref(current);
 }
@@ -388,14 +388,14 @@ void GdMainWindow::pause_game_cb(GtkWidget *widget, gpointer data) {
 void GdMainWindow::show_replays_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
     App *app = main_window->app;
-    app->enqueue_command(std::make_shared<RestartWithTitleScreenCommand>(app));
-    app->enqueue_command(std::make_shared<PushActivityCommand>(app, std::make_unique<ReplayMenuActivity>(app)));
+    app->enqueue_command(std::make_unique<RestartWithTitleScreenCommand>(app));
+    app->enqueue_command(std::make_unique<PushActivityCommand>(app, std::make_unique<ReplayMenuActivity>(app)));
 }
 
 
 void GdMainWindow::cave_info_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_shared<ShowCaveInfoCommand>(main_window->app));
+    main_window->app->enqueue_command(std::make_unique<ShowCaveInfoCommand>(main_window->app));
 }
 
 
@@ -658,10 +658,10 @@ void gd_main_window_gtk_run(CaveSet *caveset, NextAction &na) {
     /* configure the app */
     main_window.app->caveset = caveset;
     main_window.app->push_activity(std::make_unique<TitleScreenActivity>(main_window.app));
-    main_window.app->set_no_activity_command(std::make_shared<SetNextActionAndGtkQuitCommand>(main_window.app, na, Quit));
-    main_window.app->set_quit_event_command(std::make_shared<AskIfChangesDiscardedCommand>(main_window.app, std::make_shared<PopAllActivitiesCommand>(main_window.app)));
-    main_window.app->set_request_restart_command(std::make_shared<SetNextActionAndGtkQuitCommand>(main_window.app, na, Restart));
-    main_window.app->set_start_editor_command(std::make_shared<SetNextActionAndGtkQuitCommand>(main_window.app, na, StartEditor));
+    main_window.app->set_no_activity_command(std::make_unique<SetNextActionAndGtkQuitCommand>(main_window.app, na, Quit));
+    main_window.app->set_quit_event_command(std::make_unique<AskIfChangesDiscardedCommand>(main_window.app, std::make_unique<PopAllActivitiesCommand>(main_window.app)));
+    main_window.app->set_request_restart_command(std::make_unique<SetNextActionAndGtkQuitCommand>(main_window.app, na, Restart));
+    main_window.app->set_start_editor_command(std::make_unique<SetNextActionAndGtkQuitCommand>(main_window.app, na, StartEditor));
 
     /* and run */
     gtk_main();
@@ -673,8 +673,8 @@ void gd_main_window_gtk_run_a_game(std::unique_ptr<GameControl> game) {
     GdMainWindow main_window(false, na);
 
     /* configure */
-    main_window.app->set_quit_event_command(std::make_shared<SetNextActionAndGtkQuitCommand>(main_window.app, na, Quit));
-    main_window.app->set_no_activity_command(std::make_shared<SetNextActionAndGtkQuitCommand>(main_window.app, na, Quit));
+    main_window.app->set_quit_event_command(std::make_unique<SetNextActionAndGtkQuitCommand>(main_window.app, na, Quit));
+    main_window.app->set_no_activity_command(std::make_unique<SetNextActionAndGtkQuitCommand>(main_window.app, na, Quit));
     main_window.app->push_activity(std::make_unique<GameActivity>(main_window.app, std::move(game)));
 
     /* and run */

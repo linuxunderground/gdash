@@ -160,7 +160,7 @@ static void run_the_app(App &the_app, NextAction &na) {
     }
 
 
-    the_app.set_no_activity_command(std::make_shared<SetNextActionCommandSDL>(&the_app, na, Quit));
+    the_app.set_no_activity_command(std::make_unique<SetNextActionCommandSDL>(&the_app, na, Quit));
 
     /* sdl_waitevent will wait until at least one event appears. */
     na = StartTitle;
@@ -275,10 +275,10 @@ void gd_main_window_sdl_run(CaveSet *caveset, NextAction &na, bool opengl) {
 
     /* normal application: title screen, menu etc */
     the_app.caveset = caveset;
-    the_app.set_quit_event_command(std::make_shared<AskIfChangesDiscardedCommand>(&the_app, std::make_shared<PopAllActivitiesCommand>(&the_app)));
-    the_app.set_request_restart_command(std::make_shared<SetNextActionCommandSDL>(&the_app, na, Restart));
+    the_app.set_quit_event_command(std::make_unique<AskIfChangesDiscardedCommand>(&the_app, std::make_unique<PopAllActivitiesCommand>(&the_app)));
+    the_app.set_request_restart_command(std::make_unique<SetNextActionCommandSDL>(&the_app, na, Restart));
 #ifdef HAVE_GTK
-    the_app.set_start_editor_command(std::make_shared<SetNextActionCommandSDL>(&the_app, na, StartEditor));
+    the_app.set_start_editor_command(std::make_unique<SetNextActionCommandSDL>(&the_app, na, StartEditor));
 #endif
     the_app.push_activity(std::make_unique<TitleScreenActivity>(&the_app));
 
@@ -294,7 +294,7 @@ void gd_main_window_sdl_run_a_game(std::unique_ptr<GameControl> game, bool openg
     SDLApp the_app(screen);
 
     NextAction na = StartTitle;      // because the func below needs one to work with
-    the_app.set_quit_event_command(std::make_shared<SetNextActionCommandSDL>(&the_app, na, Quit));
+    the_app.set_quit_event_command(std::make_unique<SetNextActionCommandSDL>(&the_app, na, Quit));
     the_app.push_activity(std::make_unique<GameActivity>(&the_app, std::move(game)));
 
     run_the_app(the_app, na);

@@ -199,23 +199,23 @@ void App::release_pixmaps() {
 }
 
 
-void App::set_no_activity_command(std::shared_ptr<Command> command) {
-    no_activity_command = command;
+void App::set_no_activity_command(std::unique_ptr<Command> command) {
+    no_activity_command = std::move(command);
 }
 
 
-void App::set_quit_event_command(std::shared_ptr<Command> command) {
-    quit_event_command = command;
+void App::set_quit_event_command(std::unique_ptr<Command> command) {
+    quit_event_command = std::move(command);
 }
 
 
-void App::set_request_restart_command(std::shared_ptr<Command> command) {
-    request_restart_command = command;
+void App::set_request_restart_command(std::unique_ptr<Command> command) {
+    request_restart_command = std::move(command);
 }
 
 
-void App::set_start_editor_command(std::shared_ptr<Command> command) {
-    start_editor_command = command;
+void App::set_start_editor_command(std::unique_ptr<Command> command) {
+    start_editor_command = std::move(command);
 }
 
 
@@ -273,26 +273,26 @@ void App::draw_scrollbar(int min, int current, int max) {
 }
 
 
-void App::select_file_and_do_command(const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::shared_ptr<Command1Param<std::string> > command_when_successful) {
-    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<SelectFileActivity>(this, title, start_dir, glob, for_save, defaultname, command_when_successful)));
+void App::select_file_and_do_command(const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::unique_ptr<Command1Param<std::string>> command_when_successful) {
+    enqueue_command(std::make_unique<PushActivityCommand>(this, std::make_unique<SelectFileActivity>(this, title, start_dir, glob, for_save, defaultname, std::move(command_when_successful))));
 }
 
 
-void App::ask_yesorno_and_do_command(char const *question, const char *yes_answer, char const *no_answer, std::shared_ptr<Command> command_when_yes, std::shared_ptr<Command> command_when_no) {
-    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<AskYesNoActivity>(this, question, yes_answer, no_answer, command_when_yes, command_when_no)));
+void App::ask_yesorno_and_do_command(char const *question, const char *yes_answer, char const *no_answer, std::unique_ptr<Command> command_when_yes, std::unique_ptr<Command> command_when_no) {
+    enqueue_command(std::make_unique<PushActivityCommand>(this, std::make_unique<AskYesNoActivity>(this, question, yes_answer, no_answer, std::move(command_when_yes), std::move(command_when_no))));
 }
 
-void App::show_text_and_do_command(char const *title_line, std::string const &text, std::shared_ptr<Command> command_after_exit) {
-    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<ShowTextActivity>(this, title_line, text, command_after_exit)));
+void App::show_text_and_do_command(char const *title_line, std::string const &text, std::unique_ptr<Command> command_after_exit) {
+    enqueue_command(std::make_unique<PushActivityCommand>(this, std::make_unique<ShowTextActivity>(this, title_line, text, std::move(command_after_exit))));
 }
 
 
 void App::show_settings(Setting *settings) {
-    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<SettingsActivity>(this, settings)));
+    enqueue_command(std::make_unique<PushActivityCommand>(this, std::make_unique<SettingsActivity>(this, settings)));
 }
 
-void App::show_message(std::string const &primary, std::string const &secondary, std::shared_ptr<Command> command_after_exit) {
-    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<MessageActivity>(this, primary, secondary, command_after_exit)));
+void App::show_message(std::string const &primary, std::string const &secondary, std::unique_ptr<Command> command_after_exit) {
+    enqueue_command(std::make_unique<PushActivityCommand>(this, std::make_unique<MessageActivity>(this, primary, secondary, std::move(command_after_exit))));
 }
 
 void App::show_help(helpdata const help_text[]) {
@@ -339,8 +339,8 @@ void App::show_about_info() {
 }
 
 
-void App::input_text_and_do_command(char const *title_line, char const *default_text, std::shared_ptr<Command1Param<std::string> > command_when_successful) {
-    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<InputTextActivity>(this, title_line, default_text, command_when_successful)));
+void App::input_text_and_do_command(char const *title_line, char const *default_text, std::unique_ptr<Command1Param<std::string> > command_when_successful) {
+    enqueue_command(std::make_unique<PushActivityCommand>(this, std::make_unique<InputTextActivity>(this, title_line, default_text, std::move(command_when_successful))));
 }
 
 
@@ -400,7 +400,7 @@ void App::keypress_event(Activity::KeyCode keycode, int gfxlib_keycode) {
                 try {
                     dynamic_cast<VolumeActivity&>(topmost_activity());
                 } catch (std::bad_cast &) {
-                    enqueue_command(std::make_shared<PushActivityCommand>(this, std::make_unique<VolumeActivity>(this)));
+                    enqueue_command(std::make_unique<PushActivityCommand>(this, std::make_unique<VolumeActivity>(this)));
                 }
             }
 #endif // ifdef HAVE_SDL
@@ -441,14 +441,14 @@ void App::quit_event() {
 /* process pending commands */
 void App::process_commands() {
     while (!command_queue.empty()) {
-        std::shared_ptr<Command> command = command_queue.front();
+        std::unique_ptr<Command> command = std::move(command_queue.front());
         command_queue.pop();
         command->execute();
     }
 
     if (running_activities.empty() && no_activity_command != NULL) {
         no_activity_command->execute();
-        no_activity_command.reset();  /* process this one only once! so forget the object. */
+        no_activity_command.reset();  /* process this one only once! */
     }
 }
 
@@ -465,9 +465,9 @@ void App::start_editor() {
 
 /* enqueue a command for executing after the event.
  * and empty command is allowed to be pushed, and has no effect. */
-void App::enqueue_command(std::shared_ptr<Command> the_command) {
+void App::enqueue_command(std::unique_ptr<Command> the_command) {
     if (the_command != NULL)
-        command_queue.push(the_command);
+        command_queue.push(std::move(the_command));
 }
 
 

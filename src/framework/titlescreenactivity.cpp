@@ -252,9 +252,9 @@ void TitleScreenActivity::timer_event(int ms_elapsed) {
              * when from the keyboard, we would ask the user name,
              * but how would the user press the enter key? :) */
             if (app->gameinput->fire1()) {
-                auto command = std::make_shared<NewGameCommand>(app, cavenum, levelnum);
+                auto command = std::make_unique<NewGameCommand>(app, cavenum, levelnum);
                 command->set_param1(gd_username);
-                app->enqueue_command(command);
+                app->enqueue_command(std::move(command));
             }
         }
 
@@ -275,24 +275,24 @@ void TitleScreenActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             break;
         case 'i':
         case 'I':
-            app->enqueue_command(std::make_shared<ShowCaveInfoCommand>(app));
+            app->enqueue_command(std::make_unique<ShowCaveInfoCommand>(app));
             break;
         case 's':
         case 'S':
-            app->enqueue_command(std::make_shared<SaveFileCommand>(app));
+            app->enqueue_command(std::make_unique<SaveFileCommand>(app));
             break;
         case 'n':
         case 'N':
-            app->enqueue_command(std::make_shared<SaveFileAsCommand>(app));
+            app->enqueue_command(std::make_unique<SaveFileAsCommand>(app));
             break;
         case 'l':
         case 'L':
         case App::Tab:
-            app->enqueue_command(std::make_shared<SelectFileToLoadIfDiscardableCommand>(app, gd_last_folder));
+            app->enqueue_command(std::make_unique<SelectFileToLoadIfDiscardableCommand>(app, gd_last_folder));
             break;
         case 'c':
         case 'C':
-            app->enqueue_command(std::make_shared<SelectFileToLoadIfDiscardableCommand>(app, gd_system_caves_dir));
+            app->enqueue_command(std::make_unique<SelectFileToLoadIfDiscardableCommand>(app, gd_system_caves_dir));
             break;
         case 'e':
         case 'E':
@@ -310,25 +310,25 @@ void TitleScreenActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             break;
         case 'f':
         case 'F':
-            app->enqueue_command(std::make_shared<ShowHighScoreCommand>(app, nullptr, -1));
+            app->enqueue_command(std::make_unique<ShowHighScoreCommand>(app, nullptr, -1));
             break;
         case 't':
         case 'T':
-            app->enqueue_command(std::make_shared<ShowStatisticsCommand>(app));
+            app->enqueue_command(std::make_unique<ShowStatisticsCommand>(app));
             break;
         case 'x':
         case 'X':
-            app->enqueue_command(std::make_shared<ShowErrorsCommand>(app, get_active_logger()));
+            app->enqueue_command(std::make_unique<ShowErrorsCommand>(app, get_active_logger()));
             break;
         case 'r':
         case 'R':
-            app->enqueue_command(std::make_shared<PushActivityCommand>(app, std::make_unique<ReplayMenuActivity>(app)));
+            app->enqueue_command(std::make_unique<PushActivityCommand>(app, std::make_unique<ReplayMenuActivity>(app)));
             break;
         case App::Enter:
         case ' ':
             app->caveset->last_selected_cave = cavenum;
             app->caveset->last_selected_level = levelnum;
-            app->input_text_and_do_command(_("Enter your name"), gd_username.c_str(), std::make_shared<NewGameCommand>(app, cavenum, levelnum));
+            app->input_text_and_do_command(_("Enter your name"), gd_username.c_str(), std::make_unique<NewGameCommand>(app, cavenum, levelnum));
             break;
         case App::Escape:
         case 'q':
@@ -339,8 +339,7 @@ void TitleScreenActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
                 app->quit_event();
             else
                 // TRANSLATORS: Game means the application here.
-                app->ask_yesorno_and_do_command(_("Quit game?"), _("yes"), _("no"), std::make_shared<PopAllActivitiesCommand>(app),
-                                                std::shared_ptr<Command>());
+                app->ask_yesorno_and_do_command(_("Quit game?"), _("yes"), _("no"), std::make_unique<PopAllActivitiesCommand>(app));
             break;
     }
 }

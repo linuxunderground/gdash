@@ -26,11 +26,11 @@
 #include "gfx/fontmanager.hpp"
 #include "gfx/screen.hpp"
 
-InputTextActivity::InputTextActivity(App *app, char const *title_line, const char *default_text, std::shared_ptr<Command1Param<std::string> > command_when_successful)
+InputTextActivity::InputTextActivity(App *app, char const *title_line, const char *default_text, std::unique_ptr<Command1Param<std::string> > command_when_successful)
     :
     Activity(app),
     title(title_line),
-    command_when_successful(command_when_successful),
+    command_when_successful(std::move(command_when_successful)),
     ms(0), blink(false) {
     text = g_string_new(default_text);
 }
@@ -68,8 +68,8 @@ void InputTextActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
     switch (keycode) {
         case App::Enter:
             command_when_successful->set_param1(text->str);
-            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
-            app->enqueue_command(command_when_successful);
+            app->enqueue_command(std::make_unique<PopActivityCommand>(app));
+            app->enqueue_command(std::move(command_when_successful));
             break;
         case App::BackSpace:
             if (text->len != 0) {
@@ -80,7 +80,7 @@ void InputTextActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             }
             break;
         case App::Escape:
-            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
+            app->enqueue_command(std::make_unique<PopActivityCommand>(app));
             break;
         default:
             if (keycode >= ' ') {

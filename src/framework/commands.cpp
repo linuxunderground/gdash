@@ -215,11 +215,11 @@ void ShowCaveInfoCommand::execute() {
 
 void AskIfChangesDiscardedCommand::execute() {
     if (!app->caveset->edited)
-        app->enqueue_command(command_if_ok);
+        app->enqueue_command(std::move(command_if_ok));
     else {
         /* if not edited, ask the user what to do. */
         // TRANSLATORS: 35 characters max.
-        app->ask_yesorno_and_do_command(_("Caveset changed. Discard changes?"), _("Yes"), _("No"), command_if_ok, std::shared_ptr<Command>());
+        app->ask_yesorno_and_do_command(_("Caveset changed. Discard changes?"), _("Yes"), _("No"), std::move(command_if_ok));
     }
 }
 
@@ -232,7 +232,7 @@ void OpenFileCommand::execute() {
         *app->caveset = load_caveset_from_file(filename.c_str());
         load_highscore(*app->caveset);
         /* start a new title screen */
-        app->enqueue_command(std::make_shared<RestartWithTitleScreenCommand>(app));
+        app->enqueue_command(std::make_unique<RestartWithTitleScreenCommand>(app));
     } catch (std::exception &e) {
         // TRANSLATORS: title of the "file open fail" error message window.
         app->show_message(_("Caveset Load Error"), e.what());
@@ -255,19 +255,19 @@ void SaveCavesetToFileCommand::execute() {
 void SaveFileCommand::execute() {
     if (app->caveset->filename != "") {
         /* if we know a filename, do the save immediately */
-        std::shared_ptr<SaveCavesetToFileCommand> command = std::make_shared<SaveCavesetToFileCommand>(app);
+        auto command = std::make_unique<SaveCavesetToFileCommand>(app);
         command->set_param1(app->caveset->filename);
-        app->enqueue_command(command);
+        app->enqueue_command(std::move(command));
     } else {
         /* if no filename remembered, rather start the save_as function, which asks for one. */
-        app->enqueue_command(std::make_shared<SaveFileAsCommand>(app));
+        app->enqueue_command(std::make_unique<SaveFileAsCommand>(app));
     }
 }
 
 
 void SaveFileAsCommand::execute() {
     // TRANSLATORS: 40 characters max. Title of the "save caveset as new file" window.
-    app->select_file_and_do_command(_("Save Caveset As New File"), gd_last_folder.c_str(), "*.bd", true, CPrintf("%s.bd") % app->caveset->name, std::make_shared<SaveCavesetToFileCommand>(app));
+    app->select_file_and_do_command(_("Save Caveset As New File"), gd_last_folder.c_str(), "*.bd", true, CPrintf("%s.bd") % app->caveset->name, std::make_unique<SaveCavesetToFileCommand>(app));
 }
 
 
@@ -280,18 +280,18 @@ private:
     virtual void execute() {
         AutoGFreePtr<char> filter(g_strjoinv(";", (char **) gd_caveset_extensions));
         // TRANSLATORS: 40 characters max. Title of the "open file" window.
-        app->select_file_and_do_command(_("Select Caveset to Load"), start_dir.c_str(), filter, false, "", std::make_shared<OpenFileCommand>(app));
+        app->select_file_and_do_command(_("Select Caveset to Load"), start_dir.c_str(), filter, false, "", std::make_unique<OpenFileCommand>(app));
     }
 };
 
 
 void SelectFileToLoadIfDiscardableCommand::execute() {
-    auto selectfilecommand = std::make_shared<SelectFileToLoadCommand>(app, start_dir);
+    auto selectfilecommand = std::make_unique<SelectFileToLoadCommand>(app, start_dir);
     /* if edited, ask if discard, then load. otherwise load immediately. */
     if (app->caveset->edited) {
-        app->enqueue_command(std::make_shared<AskIfChangesDiscardedCommand>(app, selectfilecommand));
+        app->enqueue_command(std::make_unique<AskIfChangesDiscardedCommand>(app, std::move(selectfilecommand)));
     } else {
-        app->enqueue_command(selectfilecommand);
+        app->enqueue_command(std::move(selectfilecommand));
     }
 }
 

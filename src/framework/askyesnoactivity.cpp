@@ -45,12 +45,12 @@ gunichar yeschar = 0;
 static char const *noletter = N_("N");
 gunichar nochar = 0;
 
-AskYesNoActivity::AskYesNoActivity(App *app, char const *question, const char *yes_answer, char const *no_answer, std::shared_ptr<Command> command_when_yes, std::shared_ptr<Command> command_when_no)
+AskYesNoActivity::AskYesNoActivity(App *app, char const *question, const char *yes_answer, char const *no_answer, std::unique_ptr<Command> command_when_yes, std::unique_ptr<Command> command_when_no)
     :
     Activity(app),
     question(question),
     yes_answer(yes_answer), no_answer(no_answer),
-    command_when_yes(command_when_yes), command_when_no(command_when_no) {
+    command_when_yes(std::move(command_when_yes)), command_when_no(std::move(command_when_no)) {
     // These are global, but no problem if updated every time
     yeschar = g_utf8_get_char(_(yesletter));
     nochar = g_utf8_get_char(_(noletter));
@@ -75,11 +75,11 @@ void AskYesNoActivity::redraw_event(bool full) const {
 
 void AskYesNoActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
     if (g_unichar_toupper(keycode) == g_unichar_toupper(yeschar)) {
-        app->enqueue_command(std::make_shared<PopActivityCommand>(app));
-        app->enqueue_command(command_when_yes);
+        app->enqueue_command(std::make_unique<PopActivityCommand>(app));
+        app->enqueue_command(std::move(command_when_yes));
     }
     if (g_unichar_toupper(keycode) == g_unichar_toupper(nochar)) {
-        app->enqueue_command(std::make_shared<PopActivityCommand>(app));
-        app->enqueue_command(command_when_no);
+        app->enqueue_command(std::make_unique<PopActivityCommand>(app));
+        app->enqueue_command(std::move(command_when_no));
     }
 }

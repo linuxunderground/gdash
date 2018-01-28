@@ -34,14 +34,14 @@ class Command;
 
 class ShowTextActivity: public Activity {
 public:
-    ShowTextActivity(App *app, char const *title_line, std::string const &text, std::shared_ptr<Command> command_after_exit = std::shared_ptr<Command>());
+    ShowTextActivity(App *app, char const *title_line, std::string const &text, std::unique_ptr<Command> command_after_exit = nullptr);
     ~ShowTextActivity();
 
     virtual void redraw_event(bool full) const;
     virtual void keypress_event(KeyCode keycode, int gfxlib_keycode);
 
 private:
-    std::shared_ptr<Command> command_after_exit;
+    std::unique_ptr<Command> command_after_exit;
     std::string title_line;
     /* for long text */
     std::vector<std::string> wrapped_text;

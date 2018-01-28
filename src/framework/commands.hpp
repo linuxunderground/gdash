@@ -45,7 +45,7 @@ class Activity;
  * to be overloaded by all descendants, as it is the method which should
  * perform the action.
  *
- * The memory management of Command objects is handler via the std::shared_ptr
+ * The memory management of Command objects is handler via the std::unique_ptr
  * class by the App.
  */
 class Command {
@@ -231,10 +231,10 @@ public:
     /** Ctor.
      * @param app The parent app.
      * @param command_if_ok The Command to be executed if the caveset is not edited or the edits can be discarded. */
-    AskIfChangesDiscardedCommand(App *app, std::shared_ptr<Command> command_if_ok): Command(app), command_if_ok(command_if_ok) {}
+    AskIfChangesDiscardedCommand(App *app, std::unique_ptr<Command> command_if_ok): Command(app), command_if_ok(std::move(command_if_ok)) {}
 private:
     /** Remember the command to be executed. */
-    std::shared_ptr<Command> command_if_ok;
+    std::unique_ptr<Command> command_if_ok;
     virtual void execute();
 };
 

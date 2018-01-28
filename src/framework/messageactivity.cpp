@@ -34,10 +34,10 @@
 #include "misc/util.hpp"
 
 
-MessageActivity::MessageActivity(App *app, std::string const &primary, std::string const &secondary, std::shared_ptr<Command> command_after_exit)
+MessageActivity::MessageActivity(App *app, std::string const &primary, std::string const &secondary, std::unique_ptr<Command> command_after_exit)
     :
     Activity(app),
-    command_after_exit(command_after_exit) {
+    command_after_exit(std::move(command_after_exit)) {
     std::string text;
     if (secondary != "")
         text = SPrintf("%c%s\n\n%c%s") % GD_COLOR_INDEX_WHITE % primary % GD_COLOR_INDEX_GRAY3 % secondary;
@@ -66,14 +66,14 @@ void MessageActivity::redraw_event(bool full) const {
 
 
 MessageActivity::~MessageActivity() {
-    app->enqueue_command(command_after_exit);
+    app->enqueue_command(std::move(command_after_exit));
 }
 
 
 void MessageActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
     switch (keycode) {
         default:
-            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
+            app->enqueue_command(std::make_unique<PopActivityCommand>(app));
             break;
         case 0:
             /* unknown key or modifier - do nothing */

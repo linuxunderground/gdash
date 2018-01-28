@@ -34,10 +34,10 @@
 #include "misc/util.hpp"
 
 
-ShowTextActivity::ShowTextActivity(App *app, char const *title_line, std::string const &text, std::shared_ptr<Command> command_after_exit)
+ShowTextActivity::ShowTextActivity(App *app, char const *title_line, std::string const &text, std::unique_ptr<Command> command_after_exit)
     :
     Activity(app),
-    command_after_exit(command_after_exit),
+    command_after_exit(std::move(command_after_exit)),
     title_line(title_line) {
     wrapped_text = gd_wrap_text(text.c_str(), app->screen->get_width() / app->font_manager->get_font_width_narrow() - 4);
     linesavailable = app->screen->get_height() / app->font_manager->get_line_height() - 4;
@@ -69,7 +69,7 @@ void ShowTextActivity::redraw_event(bool full) const {
 
 
 ShowTextActivity::~ShowTextActivity() {
-    app->enqueue_command(command_after_exit);
+    app->enqueue_command(std::move(command_after_exit));
 }
 
 
@@ -112,7 +112,7 @@ void ShowTextActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             }
             break;
         default:
-            app->enqueue_command(std::make_shared<PopActivityCommand>(app));
+            app->enqueue_command(std::make_unique<PopActivityCommand>(app));
             break;
         case 0:
             /* unknown key or modifier - do nothing */

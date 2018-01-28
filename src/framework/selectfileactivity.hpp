@@ -47,7 +47,7 @@ public:
      * @param for_save Set to true, if the file selection is for saving a file, and therefore typing a new name should be allowed.
      * @param defaultname The default name to set.
      * @param command_when_successful Parametrize this command with the filename and execute it - if the file selection is successful. */
-    SelectFileActivity(App *app, const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::shared_ptr<Command1Param<std::string> > command_when_successful);
+    SelectFileActivity(App *app, const char *title, const char *start_dir, const char *glob, bool for_save, const char *defaultname, std::unique_ptr<Command1Param<std::string>> command_when_successful);
     ~SelectFileActivity();
 
     virtual void keypress_event(KeyCode keycode, int gfxlib_keycode);
@@ -59,7 +59,7 @@ public:
     void file_selected_do_command();
 
 private:
-    std::shared_ptr<Command1Param<std::string> > command_when_successful;
+    std::unique_ptr<Command1Param<std::string>> command_when_successful;
     std::string title;
     bool for_save;
     int yd;
