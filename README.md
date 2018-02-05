@@ -15,3 +15,5 @@ The game is licensed under MIT license terms. See the COPYING file in the source
 ## Ports ##
 
 GDash has an unofficial [Pandora port](http://repo.openpandora.org/?page=detail&app=gdash).
+
+For a Mac port, see [Mac port](https://www.macports.org/).
