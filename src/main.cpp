@@ -54,6 +54,7 @@
 #include "editor/editor.hpp"
 #include "editor/editorcellrenderer.hpp"
 #include "editor/exporthtml.hpp"
+#include "editor/exporttext.hpp"
 #include "gtk/gtkpixbuffactory.hpp"
 #include "gtk/gtkscreen.hpp"
 #include "gtk/gtkui.hpp"
@@ -74,6 +75,7 @@ int main(int argc, char *argv[]) {
     gboolean editor = FALSE;
 #endif
     char *gallery_filename = NULL;
+    char *text_dump_filename = NULL;
     char *png_filename = NULL, *png_size = NULL;
     char *save_cave_name = NULL, *save_gds_name = NULL;
 #ifdef HAVE_GTK
@@ -85,6 +87,7 @@ int main(int argc, char *argv[]) {
 #ifdef HAVE_GTK
         {"editor", 'e', 0, G_OPTION_ARG_NONE, &editor, N_("Start editor")},
         {"save-gallery", 'g', 0, G_OPTION_ARG_FILENAME, &gallery_filename, N_("Save caveset in a HTML gallery")},
+        {"save-text", 't', 0, G_OPTION_ARG_FILENAME, &text_dump_filename, N_("Save caveset as BDCFF plain text")},
         {"stylesheet", 0, 0, G_OPTION_ARG_STRING  /* not filename! */, &gd_html_stylesheet_filename, N_("Link stylesheet from file to a HTML gallery, eg. \"../style.css\"")},
         {"favicon", 0, 0, G_OPTION_ARG_STRING /* not filename! */, &gd_html_favicon_filename, N_("Link shortcut icon to a HTML gallery, eg. \"../favicon.ico\"")},
         {"save-png", 'p', 0, G_OPTION_ARG_FILENAME, &png_filename, N_("Save image of first cave to PNG")},
@@ -183,6 +186,11 @@ int main(int argc, char *argv[]) {
     /* but only if there are any caves at all. */
     if (caveset.has_caves() && gallery_filename)
         gd_save_html(gallery_filename, NULL, caveset);
+
+    /* see if generating a BDCFF plain text cave dump. */
+    /* but only if there are any caves at all. */
+    if (caveset.has_caves() && text_dump_filename)
+        gd_save_text(text_dump_filename, caveset);
 
     /* save cave png */
     if (png_filename) {

@@ -178,6 +178,7 @@ gtksources = \
 	editor/editorautowidgets.cpp \
 	editor/editorcellrenderer.cpp \
 	editor/exporthtml.cpp \
+	editor/exporttext.cpp \
 	editor/exportcrli.cpp \
 	editor/editor.cpp \
 	gtk/gtkapp.cpp \
@@ -195,6 +196,7 @@ gtkheaders = \
 	editor/editorautowidgets.hpp \
 	editor/editorcellrenderer.hpp \
 	editor/exporthtml.hpp \
+	editor/exporttext.hpp \
 	editor/exportcrli.hpp \
 	editor/editor.hpp \
 	gtk/gtkapp.hpp \

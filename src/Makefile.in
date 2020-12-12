@@ -151,10 +151,11 @@ am__gdash_SOURCES_DIST = misc/printf.cpp cave/colors.cpp \
 	gtk/gtkuisettings.cpp gtk/gtkgameinputhandler.cpp \
 	misc/helphtml.cpp editor/editorwidgets.cpp \
 	editor/editorautowidgets.cpp editor/editorcellrenderer.cpp \
-	editor/exporthtml.cpp editor/exportcrli.cpp editor/editor.cpp \
-	gtk/gtkapp.cpp gtk/gtkmainwindow.cpp \
-	framework/shadermanager.cpp framework/volumeactivity.cpp \
-	sdl/sdlpixbuf.cpp sdl/sdlabstractscreen.cpp sdl/sdlscreen.cpp \
+	editor/exporthtml.cpp editor/exporttext.cpp \
+	editor/exportcrli.cpp editor/editor.cpp gtk/gtkapp.cpp \
+	gtk/gtkmainwindow.cpp framework/shadermanager.cpp \
+	framework/volumeactivity.cpp sdl/sdlpixbuf.cpp \
+	sdl/sdlabstractscreen.cpp sdl/sdlscreen.cpp \
 	sdl/sdlpixbuffactory.cpp sdl/sdlgameinputhandler.cpp \
 	sdl/sdlmainwindow.cpp sdl/ogl.cpp sdl/IMG_savepng.cpp
 am__dirstamp = $(am__leading_dot)dirstamp
@@ -233,6 +234,7 @@ am__objects_2 = gtk/gdash-gtkpixbuf.$(OBJEXT) \
 	editor/gdash-editorautowidgets.$(OBJEXT) \
 	editor/gdash-editorcellrenderer.$(OBJEXT) \
 	editor/gdash-exporthtml.$(OBJEXT) \
+	editor/gdash-exporttext.$(OBJEXT) \
 	editor/gdash-exportcrli.$(OBJEXT) \
 	editor/gdash-editor.$(OBJEXT) gtk/gdash-gtkapp.$(OBJEXT) \
 	gtk/gdash-gtkmainwindow.$(OBJEXT)
@@ -306,6 +308,7 @@ am__depfiles_remade = ./$(DEPDIR)/gdash-main.Po \
 	editor/$(DEPDIR)/gdash-editorwidgets.Po \
 	editor/$(DEPDIR)/gdash-exportcrli.Po \
 	editor/$(DEPDIR)/gdash-exporthtml.Po \
+	editor/$(DEPDIR)/gdash-exporttext.Po \
 	fileops/$(DEPDIR)/gdash-bdcffhelper.Po \
 	fileops/$(DEPDIR)/gdash-bdcffload.Po \
 	fileops/$(DEPDIR)/gdash-bdcffsave.Po \
@@ -710,6 +713,7 @@ gtksources = \
 	editor/editorautowidgets.cpp \
 	editor/editorcellrenderer.cpp \
 	editor/exporthtml.cpp \
+	editor/exporttext.cpp \
 	editor/exportcrli.cpp \
 	editor/editor.cpp \
 	gtk/gtkapp.cpp \
@@ -727,6 +731,7 @@ gtkheaders = \
 	editor/editorautowidgets.hpp \
 	editor/editorcellrenderer.hpp \
 	editor/exporthtml.hpp \
+	editor/exporttext.hpp \
 	editor/exportcrli.hpp \
 	editor/editor.hpp \
 	gtk/gtkapp.hpp \
@@ -1086,6 +1091,8 @@ editor/gdash-editorcellrenderer.$(OBJEXT): editor/$(am__dirstamp) \
 	editor/$(DEPDIR)/$(am__dirstamp)
 editor/gdash-exporthtml.$(OBJEXT): editor/$(am__dirstamp) \
 	editor/$(DEPDIR)/$(am__dirstamp)
+editor/gdash-exporttext.$(OBJEXT): editor/$(am__dirstamp) \
+	editor/$(DEPDIR)/$(am__dirstamp)
 editor/gdash-exportcrli.$(OBJEXT): editor/$(am__dirstamp) \
 	editor/$(DEPDIR)/$(am__dirstamp)
 editor/gdash-editor.$(OBJEXT): editor/$(am__dirstamp) \
@@ -1182,6 +1189,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@editor/$(DEPDIR)/gdash-editorwidgets.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@editor/$(DEPDIR)/gdash-exportcrli.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@editor/$(DEPDIR)/gdash-exporthtml.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@editor/$(DEPDIR)/gdash-exporttext.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@fileops/$(DEPDIR)/gdash-bdcffhelper.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@fileops/$(DEPDIR)/gdash-bdcffload.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@fileops/$(DEPDIR)/gdash-bdcffsave.Po@am__quote@ # am--include-marker
@@ -2425,6 +2433,20 @@ editor/gdash-exporthtml.obj: editor/exporthtml.cpp
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o editor/gdash-exporthtml.obj `if test -f 'editor/exporthtml.cpp'; then $(CYGPATH_W) 'editor/exporthtml.cpp'; else $(CYGPATH_W) '$(srcdir)/editor/exporthtml.cpp'; fi`
 
+editor/gdash-exporttext.o: editor/exporttext.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT editor/gdash-exporttext.o -MD -MP -MF editor/$(DEPDIR)/gdash-exporttext.Tpo -c -o editor/gdash-exporttext.o `test -f 'editor/exporttext.cpp' || echo '$(srcdir)/'`editor/exporttext.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) editor/$(DEPDIR)/gdash-exporttext.Tpo editor/$(DEPDIR)/gdash-exporttext.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='editor/exporttext.cpp' object='editor/gdash-exporttext.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o editor/gdash-exporttext.o `test -f 'editor/exporttext.cpp' || echo '$(srcdir)/'`editor/exporttext.cpp
+
+editor/gdash-exporttext.obj: editor/exporttext.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT editor/gdash-exporttext.obj -MD -MP -MF editor/$(DEPDIR)/gdash-exporttext.Tpo -c -o editor/gdash-exporttext.obj `if test -f 'editor/exporttext.cpp'; then $(CYGPATH_W) 'editor/exporttext.cpp'; else $(CYGPATH_W) '$(srcdir)/editor/exporttext.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) editor/$(DEPDIR)/gdash-exporttext.Tpo editor/$(DEPDIR)/gdash-exporttext.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='editor/exporttext.cpp' object='editor/gdash-exporttext.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o editor/gdash-exporttext.obj `if test -f 'editor/exporttext.cpp'; then $(CYGPATH_W) 'editor/exporttext.cpp'; else $(CYGPATH_W) '$(srcdir)/editor/exporttext.cpp'; fi`
+
 editor/gdash-exportcrli.o: editor/exportcrli.cpp
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT editor/gdash-exportcrli.o -MD -MP -MF editor/$(DEPDIR)/gdash-exportcrli.Tpo -c -o editor/gdash-exportcrli.o `test -f 'editor/exportcrli.cpp' || echo '$(srcdir)/'`editor/exportcrli.cpp
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) editor/$(DEPDIR)/gdash-exportcrli.Tpo editor/$(DEPDIR)/gdash-exportcrli.Po
@@ -2811,6 +2833,7 @@ distclean: distclean-am
 	-rm -f editor/$(DEPDIR)/gdash-editorwidgets.Po
 	-rm -f editor/$(DEPDIR)/gdash-exportcrli.Po
 	-rm -f editor/$(DEPDIR)/gdash-exporthtml.Po
+	-rm -f editor/$(DEPDIR)/gdash-exporttext.Po
 	-rm -f fileops/$(DEPDIR)/gdash-bdcffhelper.Po
 	-rm -f fileops/$(DEPDIR)/gdash-bdcffload.Po
 	-rm -f fileops/$(DEPDIR)/gdash-bdcffsave.Po
@@ -2953,6 +2976,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f editor/$(DEPDIR)/gdash-editorwidgets.Po
 	-rm -f editor/$(DEPDIR)/gdash-exportcrli.Po
 	-rm -f editor/$(DEPDIR)/gdash-exporthtml.Po
+	-rm -f editor/$(DEPDIR)/gdash-exporttext.Po
 	-rm -f fileops/$(DEPDIR)/gdash-bdcffhelper.Po
 	-rm -f fileops/$(DEPDIR)/gdash-bdcffload.Po
 	-rm -f fileops/$(DEPDIR)/gdash-bdcffsave.Po
