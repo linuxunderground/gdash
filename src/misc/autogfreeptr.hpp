@@ -25,29 +25,26 @@
 #define AUTOGFREEPTR_HPP_INCLUDED
 
 #include <glib.h>
-#include <algorithm>
+#include <memory>
+#include <type_traits>
 
 /// An unique_ptr-like class which uses g_free on the objects to be deleted.
 template <typename T>
 class AutoGFreePtr {
 private:
-    T *ptr;
+    class GFreeDeleter {
+      public:
+        void operator()(T const *p) const {
+            g_free(const_cast<std::remove_const_t<T>*>(p));
+        }
+    };
+
+    std::unique_ptr<T, GFreeDeleter> ptr;
 
 public:
     explicit AutoGFreePtr(T *ptr = NULL): ptr(ptr) {}
-    AutoGFreePtr(AutoGFreePtr &the_other) {
-        this->ptr = the_other.ptr;
-        the_other.ptr = NULL;
-    }
-    /* copy and swap */
-    AutoGFreePtr &operator=(AutoGFreePtr the_other) {
-        std::swap(this->ptr, the_other.ptr);
-    }
-    ~AutoGFreePtr() {
-        g_free(ptr);
-    }
     operator T *() const {
-        return ptr;
+        return ptr.get();
     }
 };
 

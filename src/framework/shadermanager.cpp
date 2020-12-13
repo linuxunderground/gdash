@@ -24,6 +24,7 @@
 #include "config.h"
 
 #include <glib.h>
+#include <algorithm>
 
 #include "misc/logger.hpp"
 #include "misc/printf.hpp"

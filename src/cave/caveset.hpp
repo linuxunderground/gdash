@@ -34,8 +34,6 @@
 /// @ingroup Cave
 class CaveSet : public Reflective {
 public:
-    CaveSet();
-
     /* variables */
     GdString name;                  ///< Name of caveset
     GdString description;           ///< Some words about the caveset
@@ -53,9 +51,9 @@ public:
     GdString charset;
     GdString fontset;
 
-    GdInt initial_lives;            ///< initial lives at game start
-    GdInt maximum_lives;            ///< maximum lives
-    GdInt bonus_life_score;         ///< bonus life / number of points
+    GdInt initial_lives = 3;        ///< initial lives at game start; 3 is BDCFF default
+    GdInt maximum_lives = 9;        ///< maximum lives; 9 is BDCFF default
+    GdInt bonus_life_score = 500;   ///< bonus life / number of points; 500 is BDCFF default
     HighScoreTable highscore;       ///< highscore table for caveset
 
     GdBool edited;                  ///< changed since last save

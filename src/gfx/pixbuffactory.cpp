@@ -124,6 +124,6 @@ Pixbuf *PixbufFactory::create_scaled(const Pixbuf &src, int scaling_factor, GdSc
 
 Pixbuf *PixbufFactory::create_from_base64(const char *base64) const {
     gsize len;
-    AutoGFreePtr<guchar> decoded(g_base64_decode(base64, &len));
+    AutoGFreePtr<unsigned char> decoded(g_base64_decode(base64, &len));
     return create_from_inline(len, decoded);
 }

@@ -66,14 +66,6 @@ PropertyDescription const CaveSet::descriptor[] = {
 };
 
 
-CaveSet::CaveSet() {
-    /* some bdcff defaults */
-    initial_lives = 3;
-    maximum_lives = 9;
-    bonus_life_score = 500;
-}
-
-
 /* calculates an adler checksum, for which it uses all
    elements of all cave-rendereds. */
 unsigned CaveSet::checksum() const {

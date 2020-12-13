@@ -641,7 +641,7 @@ void gd_save_settings() {
 
     GError *error = NULL;
     /* convert to string and free */
-    AutoGFreePtr<gchar> data(g_key_file_to_data(ini, NULL, &error));
+    AutoGFreePtr<char> data(g_key_file_to_data(ini, NULL, &error));
     g_key_file_free(ini);
     if (error) {
         /* this is highly unlikely - why would g_key_file_to_data report error? docs do not mention. */
@@ -650,7 +650,7 @@ void gd_save_settings() {
         return;
     }
 
-    AutoGFreePtr<gchar> filename(g_build_path(G_DIR_SEPARATOR_S, gd_user_config_dir.c_str(), SETTINGS_INI_FILE, NULL));
+    AutoGFreePtr<char> filename(g_build_path(G_DIR_SEPARATOR_S, gd_user_config_dir.c_str(), SETTINGS_INI_FILE, NULL));
     g_mkdir_with_parents(gd_user_config_dir.c_str(), 0700);
     g_file_set_contents(filename, data, -1, &error);
     if (error) {
