@@ -76,22 +76,21 @@ static std::string info_and_variables_of_cave(CaveStored const *cavestored, Cave
         s += "\n";
     }
 
-    s += SPrintf("%cCave internals:\n") % GD_COLOR_INDEX_WHITE;
-    s += SPrintf(_("%cSpeed %c%dms\n%cAmoeba 1 %c%ds, %s\n%cAmoeba 2 %c%ds, %s\n%cMagic wall %c%ds, %s\n"
+    s += Printf("%cCave internals:\n", GD_COLOR_INDEX_WHITE);
+    s += Printf(_("%cSpeed %c%dms\n%cAmoeba 1 %c%ds, %s\n%cAmoeba 2 %c%ds, %s\n%cMagic wall %c%ds, %s\n"
                    "%cExpanding wall %c%s\n%cCreatures %c%ds, %s\n%cGravity %c%s\n"
-                   "%cKill player %c%s\n%cSweet eaten %c%s\n%cDiamond key %c%s\n%cDiamonds collected %c%d"))
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % cave->speed
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % cave->time_visible(cave->amoeba_time) % amoeba_state_string(cave->amoeba_state)
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % cave->time_visible(cave->amoeba_2_time) % amoeba_state_string(cave->amoeba_2_state)
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % cave->time_visible(cave->magic_wall_time) % magic_wall_state_string(cave->magic_wall_state)
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % (cave->expanding_wall_changed ? _("vertical") : _("horizontal"))
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % cave->time_visible(cave->creatures_direction_will_change) % (cave->creatures_backwards ? _("backwards") : _("forwards"))
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % visible_name(cave->gravity_disabled ? GdDirection(MV_STILL) : cave->gravity)
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % (cave->kill_player ? _("yes") : _("no"))
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % (cave->sweet_eaten ? _("yes") : _("no"))
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % (cave->diamond_key_collected ? _("yes") : _("no"))
-         % GD_COLOR_INDEX_YELLOW % GD_COLOR_INDEX_LIGHTBLUE % cave->diamonds_collected
-         ;
+                   "%cKill player %c%s\n%cSweet eaten %c%s\n%cDiamond key %c%s\n%cDiamonds collected %c%d"),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, cave->speed,
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, cave->time_visible(cave->amoeba_time), amoeba_state_string(cave->amoeba_state),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, cave->time_visible(cave->amoeba_2_time), amoeba_state_string(cave->amoeba_2_state),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, cave->time_visible(cave->magic_wall_time), magic_wall_state_string(cave->magic_wall_state),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, (cave->expanding_wall_changed ? _("vertical") : _("horizontal")),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, cave->time_visible(cave->creatures_direction_will_change), (cave->creatures_backwards ? _("backwards") : _("forwards")),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, visible_name(cave->gravity_disabled ? GdDirection(MV_STILL) : cave->gravity),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, (cave->kill_player ? _("yes") : _("no")),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, (cave->sweet_eaten ? _("yes") : _("no")),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, (cave->diamond_key_collected ? _("yes") : _("no")),
+                GD_COLOR_INDEX_YELLOW, GD_COLOR_INDEX_LIGHTBLUE, cave->diamonds_collected);
 
     return s;
 }

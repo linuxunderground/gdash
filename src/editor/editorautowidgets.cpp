@@ -345,7 +345,7 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
             widget = gtk_hbox_new(TRUE, 3);
             if (descr->flags & GD_SHOW_LEVEL_LABEL)
                 for (unsigned i = 0; i < 5; ++i)
-                    gtk_container_add(GTK_CONTAINER(widget), gd_label_new_centered(CPrintf(_("Level %d")) % (i + 1)));
+                    gtk_container_add(GTK_CONTAINER(widget), gd_label_new_centered(Printf(_("Level %d"), i + 1).c_str()));
             break;
         case GD_TYPE_LONGSTRING:
             expand_vertically = true;
@@ -361,7 +361,7 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
         case GD_TYPE_BOOLEAN_LEVELS:
             widget = gtk_hbox_new(TRUE, 3);
             for (unsigned i = 0; i < prop->count; ++i) {
-                gtk_container_add(GTK_CONTAINER(widget), gdbool_editwidget_new(this, &r->get<GdBoolLevels>(prop)[i], SPrintf("%d") % (i + 1)));
+                gtk_container_add(GTK_CONTAINER(widget), gdbool_editwidget_new(this, &r->get<GdBoolLevels>(prop)[i], Printf("%d", i + 1)));
                 if (i != 0)
                     defval += ", ";
                 defval += visible_name(def->get<GdBoolLevels>(prop)[i]);
@@ -425,7 +425,7 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
     if (descr->tooltip) {
         tip = _(descr->tooltip);
         if (defval != "")
-            tip += SPrintf(_("\nDefault value: %s")) % _(defval.c_str());
+            tip += Printf(_("\nDefault value: %s"), _(defval.c_str()));
         gtk_widget_set_tooltip_text(widget, tip.c_str());
     }
 }

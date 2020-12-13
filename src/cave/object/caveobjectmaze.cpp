@@ -72,7 +72,7 @@ CaveMaze *CaveMaze::clone_from_bdcff(const std::string &name, std::istream &is) 
     else if (gd_str_ascii_caseequal(mazetype, "braid"))
         mazet = CaveMaze::Braid;
     else {
-        gd_warning(CPrintf("unknown maze type: %s, defaulting to perfect") % mazetype);
+        gd_warning("unknown maze type: %s, defaulting to perfect", mazetype);
         mazet = CaveMaze::Perfect;
     }
     CaveMaze *m = new CaveMaze(p1, p2, wall, path, mazet);
@@ -382,8 +382,7 @@ PropertyDescription const *CaveMaze::get_description_array() const {
 }
 
 std::string CaveMaze::get_description_markup() const {
-    return SPrintf(_("Maze from %d,%d to %d,%d, wall <b>%ms</b>, path <b>%ms</b>"))
-           % p1.x % p1.y % p2.x % p2.y % visible_name_lowercase(wall_element) % visible_name_lowercase(path_element);
+    return Printf(_("Maze from %d,%d to %d,%d, wall <b>%ms</b>, path <b>%ms</b>"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(wall_element), visible_name_lowercase(path_element));
 }
 
 GdElementEnum CaveMaze::get_characteristic_element() const {

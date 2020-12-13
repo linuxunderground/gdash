@@ -368,7 +368,7 @@ object_list_selection_changed_signal(GtkTreeSelection *selection, gpointer data)
         gtk_label_set_markup(GTK_LABEL(label_object), text.c_str());
     } else if (count > 1)
         /* more than one object is selected */
-        gtk_label_set_markup(GTK_LABEL(label_object), CPrintf(ngettext("%d object selected", "%d objects selected", count)) % count);
+        gtk_label_set_markup(GTK_LABEL(label_object), Printf(ngettext("%d object selected", "%d objects selected", count), count).c_str());
 }
 
 
@@ -577,7 +577,7 @@ redo_cb(GtkWidget *widget, gpointer data) {
 static void editor_window_set_title() {
     // TRANSLATORS: title of a window capitalization
     gtk_window_set_title(GTK_WINDOW(gd_editor_window),
-        CPrintf(_("GDash Cave Editor - %s")) % (edited_cave != NULL ? edited_cave->name : caveset->name));
+        Printf(_("GDash Cave Editor - %s"), edited_cave != NULL ? edited_cave->name : caveset->name).c_str());
 }
 
 
@@ -637,7 +637,7 @@ static void edit_properties_add_widgets(GtkWidget *notebook, std::list<EditorAut
         if (prop_desc[i].name != 0) {
             GtkWidget *label;
             if (prop_desc[i].type == GD_LABEL)  // if this is a label, make it bold
-                label = gd_label_new_leftaligned(CPrintf("<b>%ms</b>") % _(prop_desc[i].name));
+                label = gd_label_new_leftaligned(Printf("<b>%ms</b>", _(prop_desc[i].name)).c_str());
             else
                 label = gd_label_new_leftaligned(_(prop_desc[i].name));
             gtk_table_attach(GTK_TABLE(table), label, 0, 1, row, row + 1,
@@ -797,14 +797,15 @@ static void select_tool(int tool) {
 static void
 set_status_label_for_cave(CaveStored *cave) {
     gtk_label_set_markup(GTK_LABEL(label_object),
-                         CPrintf(_("<b>%ms</b>, %s, %dx%d, time %d:%02d, diamonds %d"))
-                         % cave->name
-                         % (cave->selectable ? _("selectable") : _("not selectable"))
-                         % cave->w
-                         % cave->h
-                         % (cave->level_time[edit_level] / 60)
-                         % (cave->level_time[edit_level] % 60)
-                         % cave->level_diamonds[edit_level]);
+                         Printf(_("<b>%ms</b>, %s, %dx%d, time %d:%02d, diamonds %d")
+                         , cave->name
+                         , (cave->selectable ? _("selectable") : _("not selectable"))
+                         , cave->w
+                         , cave->h
+                         , (cave->level_time[edit_level] / 60)
+                         , (cave->level_time[edit_level] % 60)
+                         , cave->level_diamonds[edit_level]
+                         ).c_str());
 }
 
 
@@ -825,7 +826,7 @@ set_status_label_for_caveset() {
     } else
         count = caveset->caves.size();
 
-    gtk_label_set_markup(GTK_LABEL(label_object), CPrintf(ngettext("<b>%ms</b>, %d cave", "<b>%ms</b>, %d caves", count)) % caveset->name % count);
+    gtk_label_set_markup(GTK_LABEL(label_object), Printf(ngettext("<b>%ms</b>, %d cave", "<b>%ms</b>, %d caves", count), caveset->name, count).c_str());
 }
 
 
@@ -1394,7 +1395,7 @@ drawing_area_motion_event(GtkWidget *widget, GdkEventMotion *event, gpointer dat
     if (mouse_x != x || mouse_y != y) {
         mouse_x = x;
         mouse_y = y;
-        gtk_label_set_markup(GTK_LABEL(label_coordinate), CPrintf("[x:%d y:%d]") % x % y);
+        gtk_label_set_markup(GTK_LABEL(label_coordinate), Printf("[x:%d y:%d]", x, y).c_str());
     }
 
     /* if we do not remember button 1 press, then don't do anything. */
@@ -1756,7 +1757,7 @@ icon_view_selection_changed_cb(GtkWidget *widget, gpointer data) {
 
         set_status_label_for_cave(cave);    /* status bar now shows some basic data for cave */
     } else {
-        gtk_label_set_markup(GTK_LABEL(label_object), CPrintf(ngettext("%d cave selected", "%d caves selected", count)) % count);
+        gtk_label_set_markup(GTK_LABEL(label_object), Printf(ngettext("%d cave selected", "%d caves selected", count), count).c_str());
     }
     g_list_foreach(list, (GFunc) gtk_tree_path_free, NULL);
     g_list_free(list);
@@ -2019,7 +2020,7 @@ save_cave_png(GdkPixbuf *pixbuf) {
     gtk_file_filter_set_name(filter, _("PNG files"));
     gtk_file_filter_add_pattern(filter, "*.png");
     gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
-    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog), CPrintf("%s.png") % edited_cave->name);
+    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog), Printf("%s.png", edited_cave->name).c_str());
     gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(dialog), TRUE);
 
     if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
@@ -2155,12 +2156,12 @@ element_statistics_cb(GtkWidget *widget, gpointer data) {
     int row = 0;
     gtk_table_attach(GTK_TABLE(table), gd_label_new_leftaligned(_("<b>Size of visible area</b>")), 0, 1, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
     // TRANSLATORS: like "visible size: 880 cells" in the cave statistics
-    gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(CPrintf(_("%d cells")) % size), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
+    gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf(_("%d cells"), size).c_str()), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
     row++;
     for (int i = 0; numwhat[i].what[0] != O_NONE; ++i) {
-        gtk_table_attach(GTK_TABLE(table), gd_label_new_leftaligned(CPrintf("<b>%ms</b>") % visible_name_no_attribute(numwhat[i].what[0])), 0, 1, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
-        gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(CPrintf("%d") % numwhat[i].num), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
-        gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(CPrintf("%4.2f%%") % (100.0*numwhat[i].num/size)), 2, 3, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
+        gtk_table_attach(GTK_TABLE(table), gd_label_new_leftaligned(Printf("<b>%ms</b>", visible_name_no_attribute(numwhat[i].what[0])).c_str()), 0, 1, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
+        gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf("%d", numwhat[i].num).c_str()), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
+        gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf("%4.2f%%", 100.0*numwhat[i].num/size).c_str()), 2, 3, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
         row++;
     }
     gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), table);
@@ -3388,7 +3389,7 @@ setup_caveset_title_image_load_image_into_string(const char *title, GtkWidget *p
     }
     /* check for maximum size */
     if (height > maxheight || width > maxwidth) {
-        gd_errormessage(_("The image selected is too big!"), CPrintf(_("Maximum sizes: %dx%d pixels")) % maxwidth % maxheight);
+        gd_errormessage(_("The image selected is too big!"), Printf(_("Maximum sizes: %dx%d pixels"), maxwidth, maxheight).c_str());
         return;
     }
 
@@ -3462,9 +3463,9 @@ setup_caveset_title_image_cb(GtkWidget *widget, gpointer data) {
     g_signal_connect(settilebutton, "clicked", G_CALLBACK(setup_caveset_title_image_load_tile_cb), image);
 
     gd_dialog_add_hint(GTK_DIALOG(dialog),
-                       CPrintf(_("Recommended image sizes are 320x176 pixels for title image and 8x8 pixels for the scrolling tile. Maximum sizes are %dx%d and %dx%d, respectively."))
-                       % int(CaveStored::GD_TITLE_SCREEN_MAX_WIDTH) % int(CaveStored::GD_TITLE_SCREEN_MAX_HEIGHT)
-                       % int(CaveStored::GD_TITLE_SCROLL_MAX_WIDTH) % int(CaveStored::GD_TITLE_SCROLL_MAX_HEIGHT));
+                       Printf(_("Recommended image sizes are 320x176 pixels for title image and 8x8 pixels for the scrolling tile. Maximum sizes are %dx%d and %dx%d, respectively.")
+                       , int(CaveStored::GD_TITLE_SCREEN_MAX_WIDTH), int(CaveStored::GD_TITLE_SCREEN_MAX_HEIGHT)
+                       , int(CaveStored::GD_TITLE_SCROLL_MAX_WIDTH), int(CaveStored::GD_TITLE_SCROLL_MAX_HEIGHT)).c_str());
 
     gtk_widget_show_all(dialog);
     gtk_dialog_run(GTK_DIALOG(dialog));

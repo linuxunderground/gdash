@@ -222,11 +222,9 @@ PropertyDescription const *CaveRandomFill::get_description_array() const {
 
 std::string CaveRandomFill::get_description_markup() const {
     if (replace_only == O_NONE)
-        return SPrintf(_("Random fill from %d,%d to %d,%d"))
-               % p1.x % p1.y % p2.x % p2.y;
+        return Printf(_("Random fill from %d,%d to %d,%d"), p1.x, p1.y, p2.x, p2.y);
     else
-        return SPrintf(_("Random fill from %d,%d to %d,%d, replacing %ms"))
-               % p1.x % p1.y % p2.x % p2.y % visible_name_lowercase(replace_only);
+        return Printf(_("Random fill from %d,%d to %d,%d, replacing %ms"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(replace_only));
 }
 
 GdElementEnum CaveRandomFill::get_characteristic_element() const {

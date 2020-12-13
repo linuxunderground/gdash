@@ -128,7 +128,7 @@ bool CellRenderer::is_pixbuf_ok_for_theme(const Pixbuf &surface) {
     if ((surface.get_width() % NUM_OF_CELLS_X != 0)
             || (surface.get_height() % NUM_OF_CELLS_Y != 0)
             || (surface.get_width() / NUM_OF_CELLS_X != surface.get_height() / NUM_OF_CELLS_Y)) {
-        gd_critical(CPrintf("Image should contain %d cells in a row and %d in a column!") % int(NUM_OF_CELLS_X) % int(NUM_OF_CELLS_Y));
+        gd_critical("Image should contain %d cells in a row and %d in a column!", int(NUM_OF_CELLS_X), int(NUM_OF_CELLS_Y));
         return false;
     }
     if (surface.get_width() / NUM_OF_CELLS_X < 16) {
@@ -189,7 +189,7 @@ bool CellRenderer::loadcells_file(const std::string &filename) {
         Pixbuf *image = screen.pixbuf_factory.create_from_file(filename.c_str());
         return loadcells_image(image);
     } catch (std::exception &e) {
-        gd_critical(CPrintf("%s: unable to load image (%s)") % filename % e.what());
+        gd_critical("%s: unable to load image (%s)", filename, e.what());
         return false;
     }
 }

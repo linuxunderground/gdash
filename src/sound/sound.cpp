@@ -34,7 +34,6 @@
 #include "cave/caverendered.hpp"
 #include "misc/logger.hpp"
 #include "misc/util.hpp"
-#include "misc/printf.hpp"
 
 #include "sound/sound.hpp"
 
@@ -125,13 +124,13 @@ static void loadsound(GdSound which, const char *filename) {
     std::string full_filename = gd_find_data_file(filename, gd_sound_dirs);
     if (full_filename == "") {
         /* if cannot find file, exit now */
-        gd_message(CPrintf("%s: no such sound file") % filename);
+        gd_message("%s: no such sound file", filename);
         return;
     }
 
     sounds[which] = Mix_LoadWAV(full_filename.c_str());
     if (sounds[which] == NULL)
-        gd_message(CPrintf("%s: %s") % filename % Mix_GetError());
+        gd_message("%s: %s", filename, Mix_GetError());
 }
 #endif
 

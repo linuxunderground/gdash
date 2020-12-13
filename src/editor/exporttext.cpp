@@ -64,13 +64,13 @@ void gd_save_text(char *textname, CaveSet &caveset) {
         if (growing >= 999) growing = 0;
         if (milling >= 999) milling = 0;
 
-        contents += SPrintf("BDCFF cave dump\n");
-        contents += SPrintf("size=%dx%d\n") % w % h;
-        contents += SPrintf("diamonds=%d\n") % diamonds;
-        contents += SPrintf("time=%d\n") % time;
-        contents += SPrintf("glibber=%d\n") % glibber;
-        contents += SPrintf("growing=%d\n") % growing;
-        contents += SPrintf("milling=%d\n") % milling;
+        contents += Printf("BDCFF cave dump\n");
+        contents += Printf("size=%dx%d\n", w, h);
+        contents += Printf("diamonds=%d\n", diamonds);
+        contents += Printf("time=%d\n", time);
+        contents += Printf("glibber=%d\n", glibber);
+        contents += Printf("growing=%d\n", growing);
+        contents += Printf("milling=%d\n", milling);
 
         for (int y = 0; y < cave.h; y++) {
             for (int x = 0; x < cave.w; x++) {
@@ -127,9 +127,9 @@ void gd_save_text(char *textname, CaveSet &caveset) {
         }
 
         if (cave.name != "")
-            contents += SPrintf("%ms\n") % cave.name;
+            contents += Printf("%ms\n", cave.name);
         if (cave.description != "")
-            contents += SPrintf("%ms\n") % cave.description;
+            contents += Printf("%ms\n", cave.description);
 
         char *filename = g_strdup_printf("%s-%03d.txt", textoutbasename, i+1);
         if (!g_file_set_contents(filename, contents.c_str(), contents.size(), &error)) {

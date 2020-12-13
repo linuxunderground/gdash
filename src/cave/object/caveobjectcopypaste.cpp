@@ -51,7 +51,7 @@ CaveCopyPaste *CaveCopyPaste::clone_from_bdcff(const std::string &name, std::ist
         bmirror = false;
     else {
         bmirror = false;
-        gd_warning(CPrintf("invalid setting for copypaste mirror property: %s") % mirror);
+        gd_warning("invalid setting for copypaste mirror property: %s", mirror);
     }
     if (gd_str_ascii_caseequal(flip, "flip"))
         bflip = true;
@@ -59,7 +59,7 @@ CaveCopyPaste *CaveCopyPaste::clone_from_bdcff(const std::string &name, std::ist
         bflip = false;
     else {
         bflip = false;
-        gd_warning(CPrintf("invalid setting for copypaste mirror property: %s") % flip);
+        gd_warning("invalid setting for copypaste mirror property: %s", flip);
     }
 
     CaveCopyPaste *cp = new CaveCopyPaste(p1, p2, dest);
@@ -137,7 +137,7 @@ PropertyDescription const *CaveCopyPaste::get_description_array() const {
 }
 
 std::string CaveCopyPaste::get_coordinates_text() const {
-    return SPrintf("%d,%d-%d,%d (%d,%d)") % p1.x % p1.y % p2.x % p2.y % dest.x % dest.y;
+    return Printf("%d,%d-%d,%d (%d,%d)", p1.x, p1.y, p2.x, p2.y, dest.x, dest.y);
 }
 
 void CaveCopyPaste::create_drag(Coordinate current, Coordinate displacement) {
@@ -159,8 +159,7 @@ void CaveCopyPaste::move(Coordinate displacement) {
 }
 
 std::string CaveCopyPaste::get_description_markup() const {
-    return SPrintf(_("Copy from %d,%d-%d,%d, paste to %d,%d"))
-           % p1.x % p1.y % p2.x % p2.y % dest.x % dest.y;
+    return Printf(_("Copy from %d,%d-%d,%d, paste to %d,%d"), p1.x, p1.y, p2.x, p2.y, dest.x, dest.y);
 }
 
 GdElementEnum CaveCopyPaste::get_characteristic_element() const {

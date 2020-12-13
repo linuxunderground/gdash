@@ -349,7 +349,7 @@ void GdMainWindow::statistics_cb(GtkWidget *widget, gpointer data) {
 
 void GdMainWindow::show_errors_cb(GtkWidget *widget, gpointer data) {
     GdMainWindow *main_window = static_cast<GdMainWindow *>(data);
-    main_window->app->enqueue_command(std::make_unique<ShowErrorsCommand>(main_window->app, get_active_logger()));
+    main_window->app->enqueue_command(std::make_unique<ShowErrorsCommand>(main_window->app, Logger::get_active_logger()));
 }
 
 

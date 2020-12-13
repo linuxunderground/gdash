@@ -144,30 +144,30 @@
 std::string help_strings_to_string(char const **strings) {
     std::string s;
     for (int n = 0; strings[n] != NULL; n += 2)
-        s += SPrintf("%c%s  %c%s\n") % GD_COLOR_INDEX_YELLOW % strings[n] % GD_COLOR_INDEX_LIGHTBLUE % strings[n + 1];
+        s += Printf("%c%s  %c%s\n", GD_COLOR_INDEX_YELLOW, strings[n], GD_COLOR_INDEX_LIGHTBLUE, strings[n + 1]);
     return s;
 }
 
 
 static std::string help_text_to_string(helpdata const help_text[]) {
-    std::string s = SPrintf("%c") % GD_COLOR_INDEX_LIGHTBLUE;
+    std::string s = Printf("%c", GD_COLOR_INDEX_LIGHTBLUE);
     for (int i = 0; g_strcmp0(help_text[i].stock_id, HELP_LAST_LINE) != 0; ++i) {
         GdElementEnum element = help_text[i].element;
         if (element != O_NONE) {
             // pixbuf missing here
             if (help_text[i].heading == NULL) {
                 /* add element name only if no other text given */
-                s += SPrintf("%c%s%c\n") % GD_COLOR_INDEX_YELLOW % visible_name_no_attribute(element);
+                s += Printf("%c%s%c\n", GD_COLOR_INDEX_YELLOW, visible_name_no_attribute(element));
             }
         }
         if (help_text[i].heading) {
             /* some words in big letters */
-            s += SPrintf("%c%s%c\n") % GD_COLOR_INDEX_YELLOW % _(help_text[i].heading);
+            s += Printf("%c%s%c\n", GD_COLOR_INDEX_YELLOW, _(help_text[i].heading));
         }
         if (help_text[i].keyname)
-            s += SPrintf(" %c%s\t") % GD_COLOR_INDEX_YELLOW % _(help_text[i].keyname);
+            s += Printf(" %c%s\t", GD_COLOR_INDEX_YELLOW, _(help_text[i].keyname));
         if (help_text[i].description)
-            s += SPrintf("%c%s\n") % GD_COLOR_INDEX_LIGHTBLUE % _(help_text[i].description);
+            s += Printf("%c%s\n", GD_COLOR_INDEX_LIGHTBLUE, _(help_text[i].description));
         s += "\n";
     }
     return s;
@@ -260,16 +260,16 @@ void App::draw_scrollbar(int min, int current, int max) {
         screen->get_height() - (upper+lower) * font_manager->get_font_height(),
         GdColor::from_rgb(0, 0, 0));
     /* up & down arrow */
-    blittext_n(screen->get_width() - font_manager->get_font_width_narrow(),
-                screen->get_height() - (lower+1) * font_manager->get_font_height(), CPrintf("%c") % GD_DOWN_CHAR);
-    blittext_n(screen->get_width() - font_manager->get_font_width_narrow(),
-                upper * font_manager->get_font_height(), CPrintf("%c") % GD_UP_CHAR);
+    font_manager->blittext_n(screen->get_width() - font_manager->get_font_width_narrow(),
+                screen->get_height() - (lower+1) * font_manager->get_font_height(), Printf("%c", GD_DOWN_CHAR).c_str());
+    font_manager->blittext_n(screen->get_width() - font_manager->get_font_width_narrow(),
+                upper * font_manager->get_font_height(), Printf("%c", GD_UP_CHAR).c_str());
     /* slider */
     double pos = current / double(max-min);
     pos = pos * (screen->get_height() - font_manager->get_font_height() * (upper+lower+2) - font_manager->get_font_height());
     pos = pos + font_manager->get_font_height() * (upper+1);
-    blittext_n(screen->get_width() - font_manager->get_font_width_narrow(),
-                pos, CPrintf("%c") % GD_FULL_BOX_CHAR);
+    font_manager->blittext_n(screen->get_width() - font_manager->get_font_width_narrow(),
+                pos, Printf("%c", GD_FULL_BOX_CHAR).c_str());
 }
 
 
@@ -325,12 +325,12 @@ void App::show_about_info() {
     std::string text;
 
     for (String *s = strings; s->title != NULL; ++s) {
-        text += SPrintf("%c%s\n%c%s\n\n") % GD_COLOR_INDEX_YELLOW % s->title % GD_COLOR_INDEX_LIGHTBLUE % s->text;
+        text += Printf("%c%s\n%c%s\n\n", GD_COLOR_INDEX_YELLOW, s->title, GD_COLOR_INDEX_LIGHTBLUE, s->text);
     }
     for (StringArray *s = stringarrays; s->title != NULL; ++s)  {
-        text += SPrintf("%c%s%c\n") % GD_COLOR_INDEX_YELLOW % s->title % GD_COLOR_INDEX_LIGHTBLUE;
+        text += Printf("%c%s%c\n", GD_COLOR_INDEX_YELLOW, s->title, GD_COLOR_INDEX_LIGHTBLUE);
         for (char const **t = s->texts; *t != NULL; ++t) {
-            text += SPrintf("%c%c %c%s\n") % GD_COLOR_INDEX_YELLOW % GD_PLAYER_CHAR % GD_COLOR_INDEX_LIGHTBLUE % *t;
+            text += Printf("%c%c %c%s\n", GD_COLOR_INDEX_YELLOW, GD_PLAYER_CHAR, GD_COLOR_INDEX_LIGHTBLUE, *t);
         }
         text += '\n';
     }
@@ -347,13 +347,6 @@ void App::input_text_and_do_command(char const *title_line, char const *default_
 /** select color for the next text drawing */
 void App::set_color(const GdColor &color) {
     font_manager->set_color(color);
-}
-
-
-/** write something to the screen, with normal characters.
- * x=-1 -> center horizontally */
-int App::blittext_n(int x, int y, const char *text) {
-    return font_manager->blittext_n(x, y, text);
 }
 
 

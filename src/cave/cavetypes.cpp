@@ -32,7 +32,6 @@
 #include "cave/cavetypes.hpp"
 #include "cave/helper/namevaluepair.hpp"
 #include "cave/elementproperties.hpp"
-#include "misc/printf.hpp"
 #include "misc/logger.hpp"
 
 
@@ -217,7 +216,7 @@ CharToElementTable::CharToElementTable() {
  */
 GdElementEnum CharToElementTable::get(unsigned i) const {
     if (i >= ArraySize || table[i] == O_UNKNOWN) {
-        gd_warning(CPrintf("Invalid character representing element: %c") % char(i));
+        gd_warning("Invalid character representing element: %c", char(i));
         return O_UNKNOWN;
     }
     return table[i];
@@ -257,12 +256,12 @@ unsigned CharToElementTable::find_place_for(GdElementEnum e) {
  */
 void CharToElementTable::set(unsigned i, GdElementEnum e) {
     if (i >= ArraySize) {
-        gd_warning(CPrintf("Invalid character representing element: %c") % char(i));
+        gd_warning("Invalid character representing element: %c", char(i));
         return;
     }
 
     if (table[i] != O_UNKNOWN)
-        gd_warning(CPrintf("Character %c already used by elements %s") % char(i) % visible_name(table[i]));
+        gd_warning("Character %c already used by elements %s", char(i), visible_name(table[i]));
 
     table[i] = e;
 }

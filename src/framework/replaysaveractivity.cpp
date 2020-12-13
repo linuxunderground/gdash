@@ -125,7 +125,7 @@ ReplaySaverActivity::ReplaySaverActivity(App *app, CaveStored *cave, CaveReplay 
     std::string wav_filename = filename_prefix + ".wav";
     wavfile = fopen(wav_filename.c_str(), "wb");
     if (!wavfile) {
-        gd_critical(CPrintf("Cannot open %s for sound output") % wav_filename);
+        gd_critical("Cannot open %s for sound output", wav_filename);
         app->enqueue_command(std::make_unique<PopActivityCommand>(app));
         return;
     }
@@ -189,7 +189,7 @@ ReplaySaverActivity::~ReplaySaverActivity() {
     if (i != 44)
         gd_critical("Could not write wav header to file!");
 
-    std::string message = SPrintf(_("Saved %d video frames and %dMiB of audio data to %s_*.png and %s.wav.")) % (frame + 1) % (wavlen / 1048576) % filename_prefix % filename_prefix;
+    std::string message = Printf(_("Saved %d video frames and %dMiB of audio data to %s_*.png and %s.wav."), frame + 1, wavlen / 1048576, filename_prefix, filename_prefix);
     app->show_message(_("Replay Saved"), message);
 
     // restore settings
@@ -319,7 +319,7 @@ void ReplaySaverActivity::timer2_event() {
     }
 
     /* before incrementing frame number, check if to save the frame to disk. */
-    pm.save(CPrintf("%s_%08d.png") % filename_prefix.c_str() % frame);
+    pm.save(Printf("%s_%08d.png", filename_prefix, frame).c_str());
 
     queue_redraw();
     frame++;

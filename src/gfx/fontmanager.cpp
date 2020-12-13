@@ -33,7 +33,6 @@
 #include "cave/colors.hpp"
 #include "gfx/cellrenderer.hpp"
 #include "gfx/fontmanager.hpp"
-#include "misc/printf.hpp"
 #include "misc/logger.hpp"
 #include "misc/autogfreeptr.hpp"
 
@@ -184,7 +183,7 @@ bool FontManager::is_pixbuf_ok_for_theme(const Pixbuf &surface) {
     if ((surface.get_width() % RenderedFont::CHARS_X != 0)
             || (surface.get_height() % RenderedFont::CHARS_Y != 0)
             || (surface.get_width() / RenderedFont::CHARS_X != surface.get_height() / RenderedFont::CHARS_Y)) {
-        gd_critical(CPrintf("image should contain %d chars in a row and %d in a column!") % int(RenderedFont::CHARS_X) % int(RenderedFont::CHARS_Y));
+        gd_critical("image should contain %d chars in a row and %d in a column!", int(RenderedFont::CHARS_X), int(RenderedFont::CHARS_Y));
         return false;
     }
 
@@ -224,10 +223,10 @@ bool FontManager::loadfont_file(const std::string &filename) {
         bool result = loadfont_image(*image);
         delete image;
         if (!result)
-            gd_critical(CPrintf("%s: invalid font bitmap") % filename);
+            gd_critical("%s: invalid font bitmap", filename);
         return result;
     } catch (std::exception &e) {
-        gd_critical(CPrintf("%s: unable to load image (%s)") % filename % e.what());
+        gd_critical("%s: unable to load image (%s)", filename, e.what());
         return false;
     }
 }

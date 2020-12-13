@@ -73,7 +73,7 @@ PropertyDescription const *CavePoint::get_description_array() const {
 }
 
 std::string CavePoint::get_coordinates_text() const {
-    return SPrintf("%d,%d") % p.x % p.y;
+    return Printf("%d,%d", p.x, p.y);
 }
 
 void CavePoint::create_drag(Coordinate current, Coordinate displacement) {
@@ -89,8 +89,7 @@ void CavePoint::move(Coordinate displacement) {
 }
 
 std::string CavePoint::get_description_markup() const {
-    return SPrintf(_("Point of <b>%ms</b> at %d,%d"))
-           % visible_name_lowercase(element) % p.x % p.y;
+    return Printf(_("Point of <b>%ms</b> at %d,%d"), visible_name_lowercase(element), p.x, p.y);
 }
 
 GdElementEnum CavePoint::get_characteristic_element() const {

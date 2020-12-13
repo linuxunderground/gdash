@@ -98,9 +98,7 @@ PropertyDescription const *CaveFillRect::get_description_array() const {
 }
 
 std::string CaveFillRect::get_description_markup() const {
-    return SPrintf(_("Rectangle from %d,%d to %d,%d of <b>%ms</b>, filled with <b>%ms</b>"))
-           % p1.x % p1.y % p2.x % p2.y
-           % visible_name_lowercase(border_element) % visible_name_lowercase(fill_element);
+    return Printf(_("Rectangle from %d,%d to %d,%d of <b>%ms</b>, filled with <b>%ms</b>"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(border_element), visible_name_lowercase(fill_element));
 }
 
 GdElementEnum CaveFillRect::get_characteristic_element() const {

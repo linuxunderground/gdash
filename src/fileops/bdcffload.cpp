@@ -134,13 +134,13 @@ bool struct_set_property(Reflective &str, const std::string &attrib, const std::
                 if (success)
                     paramindex++;   /* go to next parameter to process */
                 else
-                    gd_warning(CPrintf("invalid parameter '%s' for attribute %s") % params[paramindex] % attrib);
+                    gd_warning("invalid parameter '%s' for attribute %s", params[paramindex], attrib);
             }
         }
     /* if we found the identifier, but still could not process all parameters... */
     /* of course, not for strings, as the whole line is the string */
     if (identifier_found && !was_string && paramindex < paramcount)
-        gd_message(CPrintf("excess parameters for attribute '%s': '%s'") % attrib % params[paramindex]);
+        gd_message("excess parameters for attribute '%s': '%s'", attrib, params[paramindex]);
     g_strfreev(params);
 
     return identifier_found;
@@ -189,7 +189,7 @@ static bool cave_process_tags_func(CaveStored &cave, const std::string &attrib, 
             else    // was "false" -> normal space snapping
                 cave.snap_element = O_SPACE;
         } else
-            gd_warning(CPrintf("invalid param for '%s': '%s'") % attrib % param);
+            gd_warning("invalid param for '%s': '%s'", attrib, param);
         return true;
     }
     
@@ -201,7 +201,7 @@ static bool cave_process_tags_func(CaveStored &cave, const std::string &attrib, 
                 if (cave.scheduling == GD_SCHEDULING_PLCK)
                     cave.scheduling = GD_SCHEDULING_BD1;
         } else
-            gd_warning(CPrintf("invalid param for '%s': '%s'") % attrib % param);
+            gd_warning("invalid param for '%s': '%s'", attrib, param);
         return true;
     }
     
@@ -211,7 +211,7 @@ static bool cave_process_tags_func(CaveStored &cave, const std::string &attrib, 
         if (read_from_string(param, e))
             C64Import::cave_set_engine_defaults(cave, e);
         else
-            gd_warning(CPrintf("invalid param for '%s': '%s'") % attrib % param);
+            gd_warning("invalid param for '%s': '%s'", attrib, param);
         return true;
     }
     
@@ -223,7 +223,7 @@ static bool cave_process_tags_func(CaveStored &cave, const std::string &attrib, 
             cave.amoeba_too_big_effect = elem1;
             cave.amoeba_enclosed_effect = elem2;
         } else
-            gd_warning(CPrintf("invalid param for '%s': '%s'") % attrib % param);
+            gd_warning("invalid param for '%s': '%s'", attrib, param);
         return true;
     }
     
@@ -273,7 +273,7 @@ static bool cave_process_tags_func(CaveStored &cave, const std::string &attrib, 
             cave.color4 = c4;
             cave.color5 = c5;
         } else {
-            gd_message(CPrintf("invalid param for '%s': '%s'") % attrib % param);
+            gd_message("invalid param for '%s': '%s'", attrib, param);
         }
         
         return true;
@@ -322,15 +322,15 @@ static bool cave_process_tags_func(CaveStored &cave, const std::string &attrib, 
                     success = read_from_string(params[1], cave.expanding_wall_looks_like);
                 } else {
                     /* didn't find at all */
-                    gd_warning(CPrintf("invalid effect name '%s'") % params[0]);
+                    gd_warning("invalid effect name '%s'", params[0]);
                     success = true;     // to ignore
                 }
 
                 if (!success)
-                    gd_warning(CPrintf("cannot read element name '%s'") % params[1]);
+                    gd_warning("cannot read element name '%s'", params[1]);
             }
         } else
-            gd_warning(CPrintf("invalid effect specification '%s'") % param);
+            gd_warning("invalid effect specification '%s'", param);
         return true;
     }
     
@@ -352,7 +352,7 @@ static bool cave_process_specific_tag(CaveStored &cave, BdcffSection &lines, con
             AttribParam ap(*it);        // split into attrib and param
             cave_process_tags_func(cave, ap.attrib, ap.param);
         } catch (std::exception &e) {
-            gd_warning(CPrintf("Cannot parse: %s") % *it);
+            gd_warning("Cannot parse: %s", *it);
         }
         lines.erase(it);            // erase after processing
     }
@@ -369,7 +369,7 @@ static void cave_process_all_tags(CaveStored &cave, BdcffSection &lines) {
 
     // first check cave name, so we can report errors correctly (saying that CaveStored xy: error foobar)
     cave_process_specific_tag(cave, lines, "Name");
-    SetLoggerContextForFunction scf((cave.name == "") ? SPrintf("<unnamed cave>") : (SPrintf("Cave '%s'") % cave.name));
+    SetLoggerContextForFunction scf((cave.name == "") ? Printf("<unnamed cave>") : (Printf("Cave '%s'", cave.name)));
 
     // process lame engine tag first so its settings may be overwritten later. fail.
     cave_process_specific_tag(cave, lines, "Engine");
@@ -404,12 +404,12 @@ static void cave_process_all_tags(CaveStored &cave, BdcffSection &lines) {
         try {
             AttribParam ap(*it);
             if (!cave_process_tags_func(cave, ap.attrib, ap.param)) {
-                gd_message(CPrintf("unknown tag '%s'") % ap.attrib);
+                gd_message("unknown tag '%s'", ap.attrib);
                 cave.unknown_tags += *it;
                 cave.unknown_tags += '\n';
             }
         } catch (std::exception &e) {
-            gd_warning(CPrintf("Cannot parse line: %s") % *it);
+            gd_warning("Cannot parse line: %s", *it);
         }
     }
 }
@@ -450,7 +450,7 @@ static BdcffFile parse_bdcff_sections(const char *file_contents) {
     state = Start;
     bool bailout = false;
     for (int lineno = 1; !bailout && getline(is, line); lineno++) {
-        SetLoggerContextForFunction scf(SPrintf("Line %d") % lineno);
+        SetLoggerContextForFunction scf(Printf("Line %d", lineno));
 
         size_t found_r;
         while ((found_r = line.find('\r')) != std::string::npos)
@@ -593,7 +593,7 @@ static BdcffFile parse_bdcff_sections(const char *file_contents) {
                 else
                     file.caves.back().objects.push_back(line);
             } else
-                gd_warning(CPrintf("unknown section: \"%s\"") % line);
+                gd_warning("unknown section: \"%s\"", line);
 
             continue;
         }
@@ -612,7 +612,7 @@ static BdcffFile parse_bdcff_sections(const char *file_contents) {
 
         switch (state) {
             case Start: /* should be nothing here. */
-                gd_critical(CPrintf("nothing allowed outside [BDCFF]: %s") % line);
+                gd_critical("nothing allowed outside [BDCFF]: %s", line);
                 bailout = true;
                 break;
 
@@ -689,7 +689,7 @@ CaveSet load_from_bdcff(const char *contents) {
             cave_process_tags_func(default_cave, ap.attrib, ap.param);
             gd_message("Invalid BDCFF: Engine= belongs in the [game] section!");
         } else
-            gd_warning(CPrintf("Invalid attribute: %s") % ap.attrib);
+            gd_warning("Invalid attribute: %s", ap.attrib);
     }
 
     CaveSet cs;
@@ -708,7 +708,7 @@ CaveSet load_from_bdcff(const char *contents) {
             /* if not applicable, use it for the default cave */
             if (!cave_process_tags_func(default_cave, ap.attrib, ap.param))
                 /* if not applicable for that, it is invalid. */
-                gd_warning(CPrintf("Invalid attribute: %s") % ap.attrib);
+                gd_warning("Invalid attribute: %s", ap.attrib);
     }
 
 
@@ -726,7 +726,7 @@ CaveSet load_from_bdcff(const char *contents) {
             /* if not applicable, use it for the default cave */
             if (!struct_set_own_property(default_cave, ap.attrib, ap.param, default_cave.w * default_cave.h))
                 /* if not applicable for that, it is invalid. */
-                gd_warning(CPrintf("Invalid attribute: %s") % ap.attrib);
+                gd_warning("Invalid attribute: %s", ap.attrib);
     }
 
     /* PROCESS CAVESET HIGHSCORE */
@@ -737,9 +737,9 @@ CaveSet load_from_bdcff(const char *contents) {
             try {
                 AttribParam ap(*it, ' ');
                 if (!add_highscore(cs.highscore, ap.param, ap.attrib))
-                    gd_message(CPrintf("Invalid highscore: '%s'") % *it);
+                    gd_message("Invalid highscore: '%s'", *it);
             } catch (std::exception &e) {
-                gd_message(CPrintf("Invalid highscore line: '%s'") % *it);
+                gd_message("Invalid highscore line: '%s'", *it);
             }
         }
     }
@@ -756,7 +756,7 @@ CaveSet load_from_bdcff(const char *contents) {
             if (read_from_string(ap.param, elem))
                 ctet.set(ap.attrib[0], elem);
             else
-                gd_warning(CPrintf("Unknown element name for map char: '%s'") % ap.attrib[0]);
+                gd_warning("Unknown element name for map char: '%s'", ap.attrib[0]);
         }
     }
 
@@ -777,9 +777,9 @@ CaveSet load_from_bdcff(const char *contents) {
                 try {
                     AttribParam ap(*hit, ' ');
                     if (!add_highscore(cave.highscore, ap.param, ap.attrib))
-                        gd_message(CPrintf("Invalid highscore: '%s'") % *hit);
+                        gd_message("Invalid highscore: '%s'", *hit);
                 } catch (std::exception &e) {
-                    gd_message(CPrintf("Invalid highscore line: '%s'") % *hit);
+                    gd_message("Invalid highscore line: '%s'", *hit);
                 }
             }
         }
@@ -794,7 +794,7 @@ CaveSet load_from_bdcff(const char *contents) {
             cave.map.set_size(cave.w, cave.h, cave.initial_border);
 
             if (int(it->map.size()) != cave.height())
-                gd_warning(CPrintf("map error: cave height=%d (%d visible), map height=%u") % cave.height() % (cave.y2 - cave.y1 + 1) % it->map.size());
+                gd_warning("map error: cave height=%d (%d visible), map height=%u", cave.height(), cave.y2 - cave.y1 + 1, it->map.size());
 
             BdcffSectionConstIterator mit;  /* to iterate through map lines */
             int y;
@@ -827,7 +827,7 @@ CaveSet load_from_bdcff(const char *contents) {
                     if (i - 1 >= 0 && i - 1 < 5)
                         levels[i - 1] = true;
                     else {
-                        gd_warning(CPrintf("Invalid [Levels=xxx] specification"));
+                        gd_warning("Invalid [Levels=xxx] specification");
                         for (unsigned n = 0; n < 5; ++n)
                             levels[n] = true;
                         break;
@@ -842,7 +842,7 @@ CaveSet load_from_bdcff(const char *contents) {
                         newobj->seen_on[n] = levels[n];
                     cave.objects.push_back_adopt(newobj);
                 } else
-                    gd_warning(CPrintf("invalid object specification: %s") % *oit);
+                    gd_warning("invalid object specification: %s", *oit);
             }
         }
 
@@ -906,7 +906,7 @@ CaveSet load_from_bdcff(const char *contents) {
     }
 
     if (version_read != BDCFF_VERSION)
-        gd_warning(CPrintf("BDCFF version %s, loaded caveset may have errors.") % version_read);
+        gd_warning("BDCFF version %s, loaded caveset may have errors.", version_read);
 
     // check for replays which are problematic
     for (unsigned int i = 0; i < cs.caves.size(); ++i)

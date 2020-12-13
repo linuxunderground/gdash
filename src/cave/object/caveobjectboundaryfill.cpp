@@ -111,6 +111,5 @@ PropertyDescription const *CaveBoundaryFill::get_description_array() const {
 }
 
 std::string CaveBoundaryFill::get_description_markup() const {
-    return SPrintf(_("Boundary fill from %d,%d of <b>%ms</b>, border <b>%ms</b>"))
-           % start.x % start.y % visible_name_lowercase(fill_element) % visible_name_lowercase(border_element);
+    return Printf(_("Boundary fill from %d,%d of <b>%ms</b>, border <b>%ms</b>"), start.x, start.y, visible_name_lowercase(fill_element), visible_name_lowercase(border_element));
 }

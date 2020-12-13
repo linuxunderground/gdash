@@ -91,8 +91,7 @@ PropertyDescription const *CaveRectangle::get_description_array() const {
 }
 
 std::string CaveRectangle::get_description_markup() const {
-    return SPrintf(_("Rectangle from %d,%d to %d,%d of <b>%ms</b>"))
-           % p1.x % p1.y % p2.x % p2.y % visible_name_lowercase(element);
+    return Printf(_("Rectangle from %d,%d to %d,%d of <b>%ms</b>"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(element));
 }
 
 GdElementEnum CaveRectangle::get_characteristic_element() const {

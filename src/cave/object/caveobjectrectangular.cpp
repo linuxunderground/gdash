@@ -47,5 +47,5 @@ void CaveRectangular::move(Coordinate displacement) {
 }
 
 std::string CaveRectangular::get_coordinates_text() const {
-    return SPrintf("%d,%d-%d,%d") % p1.x % p1.y % p2.x % p2.y;
+    return Printf("%d,%d-%d,%d", p1.x, p1.y, p2.x, p2.y);
 }

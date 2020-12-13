@@ -496,7 +496,7 @@ GdElementEnum C64Import::bd1_import_byte(unsigned char const c, unsigned i) {
     if (c < G_N_ELEMENTS(import_table_bd1))
         e = import_table_bd1[c];
     if (e == O_UNKNOWN)
-        gd_warning(CPrintf("Invalid BD1 element in imported file at cave data[%d]: %02x") % i % unsigned(c));
+        gd_warning("Invalid BD1 element in imported file at cave data[%d]: %02x", i, unsigned(c));
     return nonscanned_pair(e);
 }
 
@@ -551,7 +551,7 @@ GdElementEnum C64Import::firstboulder_import_byte(unsigned char const c, unsigne
     if (c < G_N_ELEMENTS(import_table_1stb))
         e = import_table_1stb[c];
     if (e == O_UNKNOWN)
-        gd_warning(CPrintf("Invalid 1stB element in imported file at cave data[%d]: %02x") % i % unsigned(c));
+        gd_warning("Invalid 1stB element in imported file at cave data[%d]: %02x", i, unsigned(c));
     return nonscanned_pair(e);
 }
 
@@ -568,7 +568,7 @@ GdElementEnum C64Import::crazylight_import_byte(unsigned char const c, unsigned 
     if (c < G_N_ELEMENTS(import_table_crli))
         return import_table_crli[c];
     if (e == O_UNKNOWN)
-        gd_warning(CPrintf("Invalid CrLi element in imported file at cave data[%d]: %02x") % i % unsigned(c));
+        gd_warning("Invalid CrLi element in imported file at cave data[%d]: %02x", i, unsigned(c));
     return nonscanned_pair(e);
 }
 
@@ -625,7 +625,7 @@ int C64Import::cave_copy_from_bd1(CaveStored &cave, const guint8 *data, int rema
     g_assert(format == GD_FORMAT_BD1 || format == GD_FORMAT_BD1_ATARI);
     /* cant be shorted than this: header + no objects + delimiter */
     if (remaining_bytes < 33) {
-        gd_critical(CPrintf("truncated BD1 cave data, %d bytes") % remaining_bytes);
+        gd_critical("truncated BD1 cave data, %d bytes", remaining_bytes);
         return -1;
     }
 
@@ -774,7 +774,7 @@ int C64Import::cave_copy_from_bd1(CaveStored &cave, const guint8 *data, int rema
                     int direction = data[index + 4];
                     if (length >= 0) {
                         if (direction > MV_UP_LEFT) {
-                            gd_warning(CPrintf("invalid line direction %d at byte %d") % direction % index);
+                            gd_warning("invalid line direction %d at byte %d", direction, index);
                             direction = MV_STILL;
                         }
                         Coordinate p2(p1.x + length * gd_dx[direction + 1], p1.y + length * gd_dy[direction + 1]);
@@ -782,7 +782,7 @@ int C64Import::cave_copy_from_bd1(CaveStored &cave, const guint8 *data, int rema
                         // if (object.x1>=cave.w || object.y1>=cave.h || object.x2>=cave.w || object.y2>=cave.h)
                         //  gd_warning("invalid line coordinates %d,%d %d,%d at byte %d", object.x1, object.y1, object.x2, object.y2, index);
                     } else {
-                        gd_warning(CPrintf("line length negative, not displaying line at all, at byte %d") % index);
+                        gd_warning("line length negative, not displaying line at all, at byte %d", index);
                     }
                     index += 5;
                 }
@@ -829,7 +829,7 @@ int C64Import::cave_copy_from_bd2(CaveStored &cave, const guint8 *data, int rema
 
     SetLoggerContextForFunction scf(cave.name);
     if (remaining_bytes < 0x1A + 5) {
-        gd_critical(CPrintf("truncated BD2 cave data, %d bytes") % remaining_bytes);
+        gd_critical("truncated BD2 cave data, %d bytes", remaining_bytes);
         return -1;
     }
     cave_set_engine_defaults(cave, GD_ENGINE_BD2);
@@ -879,7 +879,7 @@ int C64Import::cave_copy_from_bd2(CaveStored &cave, const guint8 *data, int rema
                 int direction = data[index + 4] / 2; /* they are multiplied by two - 0 is up, 2 is upright, 4 is right... */
                 int length = data[index + 5] - 1;
                 if (direction > MV_UP_LEFT) {
-                    gd_warning(CPrintf("invalid line direction %d at byte %d") % direction % index);
+                    gd_warning("invalid line direction %d at byte %d", direction, index);
                     direction = MV_STILL;
                 }
                 Coordinate p2(p1.x + length * gd_dx[direction + 1], p1.y + length * gd_dy[direction + 1]);
@@ -941,13 +941,13 @@ int C64Import::cave_copy_from_bd2(CaveStored &cave, const guint8 *data, int rema
                 GdElementEnum element = bd1_import(data, index + 1);
                 int bytes = data[index + 2]; /* number of bytes in bitmap */
                 if (bytes >= cave.w * cave.h / 8)
-                    gd_warning(CPrintf("invalid bitmap length at byte %d") % (index - 4));
+                    gd_warning("invalid bitmap length at byte %d", index - 4);
                 int addr = 0;
                 addr += data[index + 3]; /*msb */
                 addr += data[index + 4] << 8; /*lsb */
                 addr -= 0x0850; /* this was a pointer to the cave work memory (used during game). */
                 if (addr >= cave.w * cave.h)
-                    gd_warning(CPrintf("invalid bitmap start address at byte %d") % (index - 4));
+                    gd_warning("invalid bitmap start address at byte %d", index - 4);
                 int x1 = addr % 40;
                 int y1 = addr / 40;
                 for (int i = 0; i < bytes; i++) { /* for ("bytes" number of bytes) */
@@ -1003,12 +1003,12 @@ int C64Import::cave_copy_from_bd2(CaveStored &cave, const guint8 *data, int rema
                 /* at the start of the cave, bd scrolled to the last player placed during the drawing (setup) of the cave.
                    i think this is why a map also stored the coordinates of the player - we can use this to check its integrity */
                 if (rx >= cave.w || ry < 0 || ry >= cave.h || cave.map(rx, ry) != O_INBOX)
-                    gd_warning(CPrintf("embedded PLCK map may be corrupted, player coordinates %d,%d") % rx % rx);
+                    gd_warning("embedded PLCK map may be corrupted, player coordinates %d,%d", rx, rx);
                 index += 3 + n;
             }
             break;
             default:
-                gd_warning(CPrintf("unknown bd2 extension no. %02x at byte %d") % unsigned(data[index]) % index);
+                gd_warning("unknown bd2 extension no. %02x at byte %d", unsigned(data[index]), index);
                 index += 1; /* skip that byte */
         }
     }
@@ -1050,7 +1050,7 @@ int C64Import::cave_copy_from_bd2(CaveStored &cave, const guint8 *data, int rema
 int C64Import::slime_plck(unsigned c64_data) {
     const int values[] = {0x00, 0x10, 0x18, 0x38, 0x3c, 0x7c, 0x7e, 0xfe, 0xff};
     if (c64_data > G_N_ELEMENTS(values)) {
-        gd_warning(CPrintf("Invalid PLCK slime permeability value %x") % c64_data);
+        gd_warning("Invalid PLCK slime permeability value %x", c64_data);
         return 0xff;
     }
 
@@ -1294,7 +1294,7 @@ int C64Import::cave_copy_from_dlb(CaveStored &cave, const guint8 *data, int rema
         pos++;
     }
     if (cavepos != 400) {
-        gd_critical(CPrintf("DLB import error: RLE processing, cave length %d, should be 400") % cavepos);
+        gd_critical("DLB import error: RLE processing, cave length %d, should be 400", cavepos);
         return -1;
     }
 
@@ -1480,7 +1480,7 @@ int C64Import::cave_copy_from_crdr_7(CaveStored &cave, const guint8 *data, int r
     /* jump 15 bytes, 14 was the name and 15 selectability */
     data += 15;
     if (memcmp((char *)data + 0x30, "V4\0020", 4) != 0)
-        gd_warning(CPrintf("unknown crdr version %c%c%c%c") % data[0x30] % data[0x31] % data[0x32] % data[0x33]);
+        gd_warning("unknown crdr version %c%c%c%c", data[0x30], data[0x31], data[0x32], data[0x33]);
 
     cave_set_engine_defaults(cave, GD_ENGINE_CRDR7);
 
@@ -1679,7 +1679,7 @@ int C64Import::cave_copy_from_crdr_7(CaveStored &cave, const guint8 *data, int r
             }
             break;
             default:
-                gd_warning(CPrintf("unknown crdr extension no. %02x at byte %d") % data[index] % index);
+                gd_warning("unknown crdr extension no. %02x at byte %d", data[index], index);
                 index += 1; /* skip that byte */
                 break;
         }
@@ -1756,7 +1756,7 @@ int C64Import::cave_copy_from_crli(CaveStored &cave, const guint8 *data, int rem
     import_byte = (version >= V3_0) ? crazylight_import_byte : firstboulder_import_byte;
 
     if (version == none) {
-        gd_warning(CPrintf("unknown crli version %c%c%c%c") % uncompressed[0x3a0] % uncompressed[0x3a1] % uncompressed[0x3a2] % uncompressed[0x3a3]);
+        gd_warning("unknown crli version %c%c%c%c", uncompressed[0x3a0], uncompressed[0x3a1], uncompressed[0x3a2], uncompressed[0x3a3]);
         import = crazylight_import;
     }
 
@@ -2060,9 +2060,9 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
                 newcave.intermission = cavenum > 15;
                 /* no name, so we make up one */
                 if (newcave.intermission)
-                    newcave.name = SPrintf(_("Intermission %d")) % (cavenum - 15);
+                    newcave.name = Printf(_("Intermission %d"), cavenum - 15);
                 else
-                    newcave.name = SPrintf(_("Cave %c")) % char('A' + cavenum);
+                    newcave.name = Printf(_("Cave %c"), char('A' + cavenum));
 
                 switch (format) {
                     case GD_FORMAT_BD1:
@@ -2091,7 +2091,7 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
 
             case GD_FORMAT_PLC:             /* peter liepa construction kit */
             case GD_FORMAT_PLC_ATARI: {             /* peter liepa construction kit, atari version */
-                SetLoggerContextForFunction scf(SPrintf("Cave %02d") % cavenum);
+                SetLoggerContextForFunction scf(Printf("Cave %02d", cavenum));
                 cavelength = cave_copy_from_plck(newcave, buf + bufp, length - bufp, format);
             }
             if (cavelength != -1 && hack == Crazy_Dream_1)
@@ -2108,9 +2108,9 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
                 }
                 newcave.selectable = cavenum % 5 == 0;  /* original selection scheme */
                 if (newcave.intermission)
-                    newcave.name = SPrintf(_("Intermission %d")) % (cavenum / 5 + 1);
+                    newcave.name = Printf(_("Intermission %d"), cavenum / 5 + 1);
                 else
-                    newcave.name = SPrintf(_("Cave %c")) % char('A' + (cavenum % 5 + cavenum / 5 * 4));
+                    newcave.name = Printf(_("Cave %c"), char('A' + (cavenum % 5 + cavenum / 5 * 4)));
 
                 cavelength = cave_copy_from_dlb(newcave, buf + bufp, length - bufp);
                 break;
@@ -2143,7 +2143,7 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
         /* hack: some dlb files contain junk data after 20 caves. */
         if (format == GD_FORMAT_DLB && cavenum == 20) {
             if (bufp < length)
-                gd_warning(CPrintf("excess data in dlb file, %d bytes") % int(length - bufp));
+                gd_warning("excess data in dlb file, %d bytes", int(length - bufp));
             break;
         }
     }
@@ -2177,15 +2177,15 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
         if (caveset[n]->intermission) {
             /* intermission */
             if (numbering)
-                caveset[n]->name = SPrintf(_("Intermission %02d")) % num;
+                caveset[n]->name = Printf(_("Intermission %02d"), num);
             else
-                caveset[n]->name = SPrintf(_("Intermission %d")) % intermissionnum;
+                caveset[n]->name = Printf(_("Intermission %d"), intermissionnum);
         } else {
             /* normal cave */
             if (numbering)
-                caveset[n]->name = SPrintf(_("Cave %02d")) % num;
+                caveset[n]->name = Printf(_("Cave %02d"), num);
             else
-                caveset[n]->name = SPrintf(_("Cave %c")) % char('A' - 1 + cavenum);
+                caveset[n]->name = Printf(_("Cave %c"), char('A' - 1 + cavenum));
         }
 
         num++;

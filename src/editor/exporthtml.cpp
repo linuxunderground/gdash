@@ -73,18 +73,18 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
 
     contents += "<HTML>\n";
     contents += "<HEAD>\n";
-    contents += SPrintf("<TITLE>%ms</TITLE>\n") % caveset.name;
+    contents += Printf("<TITLE>%ms</TITLE>\n", caveset.name);
     contents += "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\">\n";
     if (gd_html_stylesheet_filename)
-        contents += SPrintf("<link rel=\"stylesheet\" href=\"%s\">\n") % gd_html_stylesheet_filename;
+        contents += Printf("<link rel=\"stylesheet\" href=\"%s\">\n", gd_html_stylesheet_filename);
     if (gd_html_favicon_filename)
-        contents += SPrintf("<link rel=\"shortcut icon\" href=\"%s\">\n") % gd_html_favicon_filename;
+        contents += Printf("<link rel=\"shortcut icon\" href=\"%s\">\n", gd_html_favicon_filename);
     contents += "</HEAD>\n\n";
 
     contents += "<BODY>\n";
 
     // CAVESET DATA
-    contents += SPrintf("<H1>%ms</H1>\n") % caveset.name;
+    contents += Printf("<H1>%ms</H1>\n", caveset.name);
     /* if the game has its own title screen */
     if (caveset.title_screen != "") {
         GTKPixbufFactory pf;
@@ -103,24 +103,24 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
             }
             g_free(pngname);
 
-            contents += SPrintf("<IMAGE SRC=\"%s_%03d.png\" WIDTH=\"%d\" HEIGHT=\"%d\">\n") % pngbasename % 0 % gdk_pixbuf_get_width(title_image) % gdk_pixbuf_get_height(title_image);
+            contents += Printf("<IMAGE SRC=\"%s_%03d.png\" WIDTH=\"%d\" HEIGHT=\"%d\">\n", pngbasename, 0, gdk_pixbuf_get_width(title_image), gdk_pixbuf_get_height(title_image));
             contents += "<BR>\n";
 
             delete title_images[0];
         }
     }
     contents += "<TABLE>\n";
-    contents += SPrintf("<TR><TH>%ms<TD>%d\n") % _("Caves") % caveset.caves.size();
+    contents += Printf("<TR><TH>%ms<TD>%d\n", _("Caves"), caveset.caves.size());
     if (caveset.author != "")
-        contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Author") % caveset.author;
+        contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Author"), caveset.author);
     if (caveset.description != "")
-        contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Description") % caveset.description;
+        contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Description"), caveset.description);
     if (caveset.www != "")
-        contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("WWW") % caveset.www;
+        contents += Printf("<TR><TH>%ms<TD>%ms\n", _("WWW"), caveset.www);
     if (caveset.remark != "")
-        contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Remark") % caveset.remark;
+        contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Remark"), caveset.remark);
     if (caveset.story != "")
-        contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Story") % caveset.story;
+        contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Story"), caveset.story);
     contents += "</TABLE>\n";
 
     /* cave names, descriptions, hrefs */
@@ -128,9 +128,9 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
     for (unsigned n = 0; n < caveset.caves.size(); n++) {
         CaveStored &cave = caveset.cave(n);
 
-        contents += SPrintf("<DT><A HREF=\"#cave%03d\">%s</A></DT>\n") % (n + 1) % cave.name;
+        contents += Printf("<DT><A HREF=\"#cave%03d\">%s</A></DT>\n", n + 1, cave.name);
         if (cave.description != "")
-            contents += SPrintf("    <DD>%s</DD>\n")  % cave.description;
+            contents += Printf("    <DD>%s</DD>\n", cave.description);
     }
     contents += "</DL>\n\n";
 
@@ -140,7 +140,7 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
     for (unsigned i = 0; i < caveset.caves.size(); i++) {
         if (progress) {
             gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress), (float) i / caveset.caves.size());
-            gtk_progress_bar_set_text(GTK_PROGRESS_BAR(progress), CPrintf("%d/%d") % i % caveset.caves.size());
+            gtk_progress_bar_set_text(GTK_PROGRESS_BAR(progress), Printf("%d/%d", i, caveset.caves.size()).c_str());
             gdk_window_process_all_updates();
         }
 
@@ -160,7 +160,7 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
             }
 
         /* cave header */
-        contents += SPrintf("<A NAME=\"cave%03d\"></A>\n<H2>%ms</H2>\n") % (i + 1) % cave.name;
+        contents += Printf("<A NAME=\"cave%03d\"></A>\n<H2>%ms</H2>\n", i + 1, cave.name);
 
         /* save image */
         char *pngname = g_strdup_printf("%s_%03d.png", pngoutbasename, i + 1);
@@ -173,29 +173,29 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
             error = NULL;
         }
         g_free(pngname);
-        contents += SPrintf("<IMAGE SRC=\"%s_%03d.png\" WIDTH=\"%d\" HEIGHT=\"%d\">\n") % pngbasename % (i + 1) % gdk_pixbuf_get_width(pixbuf) % gdk_pixbuf_get_height(pixbuf);
+        contents += Printf("<IMAGE SRC=\"%s_%03d.png\" WIDTH=\"%d\" HEIGHT=\"%d\">\n", pngbasename, i + 1, gdk_pixbuf_get_width(pixbuf), gdk_pixbuf_get_height(pixbuf));
         g_object_unref(pixbuf);
 
         contents += "<BR>\n";
         contents += "<TABLE>\n";
         if (cave.author != "")
-            contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Author") % cave.author;
+            contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Author"), cave.author);
         if (cave.description != "")
-            contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Description") % cave.description;
+            contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Description"), cave.description);
         if (cave.remark != "")
-            contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Remark") % cave.remark;
+            contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Remark"), cave.remark);
         if (cave.story != "")
-            contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Story") % cave.story;
-        contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Type") % (cave.intermission ? _("Intermission") : _("Normal cave"));
-        contents += SPrintf("<TR><TH>%ms<TD>%ms\n") % _("Selectable as start") % (cave.selectable ? _("Yes") : _("No"));
-        contents += SPrintf("<TR><TH>%ms<TD>%d\n") % _("Diamonds needed") % cave.level_diamonds[0];
-        contents += SPrintf("<TR><TH>%ms<TD>%d\n") % _("Diamond value") % cave.diamond_value;
-        contents += SPrintf("<TR><TH>%ms<TD>%d\n") % _("Extra diamond value") % cave.extra_diamond_value;
-        contents += SPrintf("<TR><TH>%ms<TD>%d\n") % _("Time (s)") % cave.level_time[0];
+            contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Story"), cave.story);
+        contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Type"), cave.intermission ? _("Intermission") : _("Normal cave"));
+        contents += Printf("<TR><TH>%ms<TD>%ms\n", _("Selectable as start"), cave.selectable ? _("Yes") : _("No"));
+        contents += Printf("<TR><TH>%ms<TD>%d\n", _("Diamonds needed"), cave.level_diamonds[0]);
+        contents += Printf("<TR><TH>%ms<TD>%d\n", _("Diamond value"), cave.diamond_value);
+        contents += Printf("<TR><TH>%ms<TD>%d\n", _("Extra diamond value"), cave.extra_diamond_value);
+        contents += Printf("<TR><TH>%ms<TD>%d\n", _("Time (s)"), cave.level_time[0]);
         if (has_amoeba)
-            contents += SPrintf("<TR><TH>%ms<TD>%d, %d\n") % _("Amoeba threshold and time (s)") % cave.level_amoeba_threshold[0] % cave.level_amoeba_time[0];
+            contents += Printf("<TR><TH>%ms<TD>%d, %d\n", _("Amoeba threshold and time (s)"), cave.level_amoeba_threshold[0], cave.level_amoeba_time[0]);
         if (has_magic)
-            contents += SPrintf("<TR><TH>%ms<TD>%d\n") % _("Magic wall milling time (s)") % cave.level_magic_wall_time[0];
+            contents += Printf("<TR><TH>%ms<TD>%d\n", _("Magic wall milling time (s)"), cave.level_magic_wall_time[0]);
         contents += "</TABLE>\n";
 
         contents += "\n";

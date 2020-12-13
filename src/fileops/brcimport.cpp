@@ -29,7 +29,6 @@
 #include "cave/cavestored.hpp"
 #include "cave/caveset.hpp"
 #include "misc/logger.hpp"
-#include "misc/printf.hpp"
 #include "cave/elementproperties.hpp"
 
 static GdElementEnum brc_import_table[] = {
@@ -72,7 +71,7 @@ static double brc_hue_table[] = { 92, 211, 29, 346, 263, 147, 317, 10, 64 };
 
 static GdElementEnum brc_effect(unsigned char byt) {
     if (byt >= G_N_ELEMENTS(brc_effect_table)) {
-        gd_warning(CPrintf("invalid element identifier for brc effect: %02x") % unsigned(byt));
+        gd_warning("invalid element identifier for brc effect: %02x", unsigned(byt));
         return O_UNKNOWN;
     }
 
@@ -81,7 +80,7 @@ static GdElementEnum brc_effect(unsigned char byt) {
 
 GdElementEnum brc_import_elem(unsigned char c) {
     if (c >= G_N_ELEMENTS(brc_import_table)) {
-        gd_warning(CPrintf("invalid brc element byte %x") % unsigned(c));
+        gd_warning("invalid brc element byte %x", unsigned(c));
         return O_UNKNOWN;
     }
     return nonscanned_pair(brc_import_table[c]);
@@ -104,7 +103,7 @@ void brc_import(CaveSet &caveset, guint8 *data) {
             import_effect = true;
             break;
         default:
-            gd_warning(CPrintf("unknown brc version %02x") % unsigned(data[23]));
+            gd_warning("unknown brc version %02x", unsigned(data[23]));
             break;
     }
 
@@ -174,11 +173,11 @@ void brc_import(CaveSet &caveset, guint8 *data) {
             if (data[7 * c + datapos] != 0)
                 cave->amoeba_growth_prob = 1.0 / data[7 * c + datapos];
             else
-                gd_warning(CPrintf("amoeba growth cannot be zero, error at byte %d") % unsigned(data[7 * c + datapos]));
+                gd_warning("amoeba growth cannot be zero, error at byte %d", unsigned(data[7 * c + datapos]));
             if (data[8 * c + datapos] != 0)
                 cave->amoeba_fast_growth_prob = 1.0 / data[8 * c + datapos];
             else
-                gd_warning(CPrintf("amoeba growth cannot be zero, error at byte %d") % unsigned(data[8 * c + datapos]));
+                gd_warning("amoeba growth cannot be zero, error at byte %d", unsigned(data[8 * c + datapos]));
             cave->slime_predictable = false;
             cave->acid_spread_ratio = 1.0 / data[10 * c + datapos];
             cave->pushing_stone_prob = 1.0 / data[11 * c + datapos]; /* br only allowed values 1..8 in here, but works the same way. */

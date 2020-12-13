@@ -72,7 +72,7 @@ void * my_glGetProcAddress(char const *name) {
     if (ptr)
         return ptr;
     /* try with ARB */
-    ptr = SDL_GL_GetProcAddress(CPrintf("%sARB") % name);    
+    ptr = SDL_GL_GetProcAddress(Printf("%sARB", name).c_str());
     return ptr;
 }
 
@@ -116,8 +116,8 @@ void SDLNewOGLScreen::set_title(char const *title) {
 bool SDLNewOGLScreen::has_timed_flips() const {
     return timed_flips;
 }
- 
- 
+
+
 void SDLNewOGLScreen::set_texture_bilinear(bool bilinear) {
     if (bilinear) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -128,11 +128,11 @@ void SDLNewOGLScreen::set_texture_bilinear(bool bilinear) {
     }
 }
 
- 
+
 void SDLNewOGLScreen::start_element(GMarkupParseContext *context, const gchar *element_name, const gchar **attribute_names, const gchar **attribute_values, gpointer user_data, GError **error) {
     SDLNewOGLScreen *dis = static_cast<SDLNewOGLScreen *>(user_data);
     dis->shadertext = "";
-    
+
     for (unsigned i = 0; attribute_names[i] != NULL; ++i) {
         if (g_str_equal(attribute_names[i], "filter")) {
             if (g_str_equal(attribute_values[i], "nearest"))
@@ -165,7 +165,7 @@ static void log_shader_log(GLuint shd) {
 
 void SDLNewOGLScreen::end_element(GMarkupParseContext *context, const gchar *element_name, gpointer user_data, GError **error) {
     SDLNewOGLScreen *dis = static_cast<SDLNewOGLScreen *>(user_data);
-    
+
     if (g_str_equal(element_name, "vertex")) {
         GLuint shd = my_glCreateShader(GL_VERTEX_SHADER);
         char const *source = dis->shadertext.c_str();
@@ -249,8 +249,7 @@ void SDLNewOGLScreen::configure_size() {
         SDL_GL_GetAttribute(SDL_GL_BLUE_SIZE,    &blue);
         SDL_GL_GetAttribute(SDL_GL_DOUBLEBUFFER, &double_buffer);
         swap_control = SDL_GL_GetSwapInterval();
-        gd_debug(CPrintf("red:%d green:%d blue:%d double_buffer:%d swap_control:%d")
-                 % red % green % blue % double_buffer % swap_control);
+        gd_debug("red:%d green:%d blue:%d double_buffer:%d swap_control:%d", red, green, blue, double_buffer, swap_control);
 
         timed_flips = double_buffer != 0 && swap_control != 0;
     }
@@ -306,12 +305,12 @@ void SDLNewOGLScreen::configure_size() {
         gd_debug("have shader support");
         const GLubyte *glsl_version = glGetString(MY_GL_SHADING_LANGUAGE_VERSION);
         if (glsl_version) {
-            gd_debug(CPrintf("shader language version %s") % (char*) glsl_version);
+            gd_debug("shader language version %s", (char*) glsl_version);
         }
     }
     if (shader_support && gd_shader != "") {
         try {
-            gd_debug(CPrintf("loading shader %s") % gd_shader);
+            gd_debug("loading shader %s", gd_shader);
             glprogram = my_glCreateProgram();
 
             /* load file */
@@ -333,7 +332,7 @@ void SDLNewOGLScreen::configure_size() {
             bool success = g_markup_parse_context_parse(parsecontext, programtext, length, NULL);
             g_markup_parse_context_free(parsecontext);
             g_free(programtext);
-            
+
             if (!success)
                 throw std::runtime_error("cannot parse shader file markup");
 
@@ -425,7 +424,7 @@ void SDLNewOGLScreen::flip() {
     if (glprogram != 0) {
         /* now configure the shader with some sizes and coordinates */
         set_uniform_float("randomSeed", g_random_double());
-        
+
         set_uniform_float("RADIAL_DISTORTION", shader_pal_radial_distortion / 100.0);
         set_uniform_float("CHROMA_TO_LUMA_STRENGTH", shader_pal_chroma_to_luma_strength / 100.0);
         set_uniform_float("LUMA_TO_CHROMA_STRENGTH", shader_pal_luma_to_chroma_strength / 100.0);

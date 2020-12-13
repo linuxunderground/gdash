@@ -59,7 +59,7 @@ void ShowTextActivity::redraw_event(bool full) const {
     // text & scrollbar
     app->set_color(GD_GDASH_LIGHTBLUE);
     for (int l = 0; l < linesavailable && scroll_y + l < (int)wrapped_text.size(); ++l)
-        app->blittext_n(app->font_manager->get_font_width_narrow() * 2,
+        app->font_manager->blittext_n(app->font_manager->get_font_width_narrow() * 2,
                         l * app->font_manager->get_line_height() + app->font_manager->get_line_height() * 2, wrapped_text[scroll_y + l].c_str());
 
     app->draw_scrollbar(0, scroll_y, scroll_max_y);

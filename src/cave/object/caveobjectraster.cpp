@@ -95,12 +95,11 @@ PropertyDescription const *CaveRaster::get_description_array() const {
 }
 
 std::string CaveRaster::get_coordinates_text() const {
-    return SPrintf("%d,%d-%d,%d (%d,%d)") % p1.x % p1.y % p2.x % p2.y % dist.x % dist.y;
+    return Printf("%d,%d-%d,%d (%d,%d)", p1.x, p1.y, p2.x, p2.y, dist.x, dist.y);
 }
 
 std::string CaveRaster::get_description_markup() const {
-    return SPrintf(_("Raster from %d,%d to %d,%d of <b>%ms</b>, distance %+d,%+d"))
-           % p1.x % p1.y % p2.x % p2.y % visible_name_lowercase(element) % dist.x % dist.y;
+    return Printf(_("Raster from %d,%d to %d,%d of <b>%ms</b>, distance %+d,%+d"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(element), dist.x, dist.y);
 }
 
 GdElementEnum CaveRaster::get_characteristic_element() const {

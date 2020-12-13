@@ -48,7 +48,7 @@ bool HasAttrib::operator()(const std::string &str) const {
 AttribParam::AttribParam(const std::string &str, char separator) {
     size_t equal = str.find(separator);
     if (equal == std::string::npos)
-        throw std::runtime_error(SPrintf("No separator in line: '%s'") % str);
+        throw std::runtime_error(Printf("No separator in line: '%s'", str));
     attrib = str.substr(0, equal);
     param = str.substr(equal + 1);
 }

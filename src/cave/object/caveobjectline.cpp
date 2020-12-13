@@ -109,7 +109,7 @@ PropertyDescription const *CaveLine::get_description_array() const {
 }
 
 std::string CaveLine::get_coordinates_text() const {
-    return SPrintf("%d,%d-%d,%d") % p1.x % p1.y % p2.x % p2.y;
+    return Printf("%d,%d-%d,%d", p1.x, p1.y, p2.x, p2.y);
 }
 
 void CaveLine::create_drag(Coordinate current, Coordinate displacement) {
@@ -133,8 +133,7 @@ void CaveLine::move(Coordinate displacement) {
 }
 
 std::string CaveLine::get_description_markup() const {
-    return SPrintf(_("Line from %d,%d to %d,%d of <b>%ms</b>"))
-           % p1.x % p1.y % p2.x % p2.y % visible_name_lowercase(element);
+    return Printf(_("Line from %d,%d to %d,%d of <b>%ms</b>"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(element));
 }
 
 GdElementEnum CaveLine::get_characteristic_element() const {

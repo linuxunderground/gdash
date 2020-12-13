@@ -197,7 +197,7 @@ int main(int argc, char *argv[]) {
         unsigned int size_x = 128, size_y = 96; /* default size */
 
         if (png_size && (sscanf(png_size, "%ux%u", &size_x, &size_y) != 2))
-            gd_warning(CPrintf(_("Invalid image size: %s")) % png_size);
+            gd_warning(_("Invalid image size: %s"), png_size);
         if (size_x < 1 || size_y < 1) {
             size_x = 0;
             size_y = 0;
@@ -212,7 +212,7 @@ int main(int argc, char *argv[]) {
         GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(&renderedcave, cr, size_x, size_y, true, false);
         GError *error = NULL;
         if (!gdk_pixbuf_save(pixbuf, png_filename, "png", &error, "compression", "9", NULL)) {
-            gd_critical(CPrintf("Error saving PNG image %s: %s") % png_filename % error->message);
+            gd_critical("Error saving PNG image %s: %s", png_filename, error->message);
             g_error_free(error);
         }
         g_object_unref(pixbuf);
@@ -240,7 +240,7 @@ int main(int argc, char *argv[]) {
          * realize it, but do not show it */
         GtkWidget *widget = gtk_window_new(GTK_WINDOW_TOPLEVEL);
         gtk_widget_realize(widget);
-        save_help_to_html(CPrintf("Doc-%s.html") % gd_languages_names[save_doc_lang], widget);
+        save_help_to_html(Printf("Doc-%s.html", gd_languages_names[save_doc_lang]).c_str(), widget);
         gtk_widget_destroy(widget);
 
         /* switch back to original language */

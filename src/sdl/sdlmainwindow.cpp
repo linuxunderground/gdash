@@ -220,7 +220,7 @@ static void run_the_app(App &the_app, NextAction &na) {
             // writing the ms delays to the screen
             std::string s;
             for (int i = 0; i < average_time_frame; ++i) {
-                s += SPrintf("%d ") % moved[i];
+                s += Printf("%d ", moved[i]);
             }
             the_app.set_color(GD_GDASH_WHITE);
             the_app.blittext_n(0, the_app.screen->get_height()-20, s.c_str());

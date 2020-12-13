@@ -347,7 +347,7 @@ int gd_cave_check_replays(CaveStored &cave, bool report, bool remove, bool repai
                 replay.wrong_checksum = true;
 
                 if (report)
-                    gd_warning(CPrintf("%s: replay played by %s at %s is invalid") % cave.name % replay.player_name % replay.date);
+                    gd_warning("%s: replay played by %s at %s is invalid", cave.name, replay.player_name, replay.date);
 
                 if (remove)
                     cave.replays.erase(it);

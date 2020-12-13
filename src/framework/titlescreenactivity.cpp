@@ -116,7 +116,7 @@ void TitleScreenActivity::shown_event() {
         show_status = true;
     }
 
-    app->screen->set_title(CPrintf("GDash - %s") % app->caveset->name);
+    app->screen->set_title(Printf("GDash - %s", app->caveset->name).c_str());
     gd_music_play_random();
 }
 
@@ -134,7 +134,7 @@ void TitleScreenActivity::redraw_event(bool full) const {
 
     if (y_gameline != -1) {
         // TRANSLATORS: Game here is like caveset, the loaded game from which the user will select the cave to play
-        app->blittext_n(0, y_gameline, CPrintf("%c%s: %c%s %c%s") % GD_COLOR_INDEX_WHITE % _("Game") % GD_COLOR_INDEX_YELLOW % app->caveset->name % GD_COLOR_INDEX_RED % (app->caveset->edited ? "*" : ""));
+        app->font_manager->blittext_n(0, y_gameline, "%c%s: %c%s %c%s", GD_COLOR_INDEX_WHITE, _("Game"), GD_COLOR_INDEX_YELLOW, app->caveset->name, GD_COLOR_INDEX_RED, app->caveset->edited ? "*" : "");
     }
 
     int dx = (app->screen->get_width() - animation[animcycle]->get_width()) / 2; /* centered horizontally */
@@ -146,7 +146,7 @@ void TitleScreenActivity::redraw_event(bool full) const {
     app->screen->blit(*animation[animcycle], dx, dy);
 
     if (show_status) {
-        if (get_active_logger().empty()) {
+        if (Logger::get_active_logger().empty()) {
             switch (which_status) {
                 case 0:
                     // TRANSLATORS: 40 chars max. Select the game to play.
@@ -174,13 +174,13 @@ void TitleScreenActivity::redraw_event(bool full) const {
     }
     /* selected cave */
     if (app->caveset->caves.size() == 0) {
-        app->blittext_n(0, y_caveline, CPrintf(_("%cNo caves.")) % GD_COLOR_INDEX_WHITE);
+        app->font_manager->blittext_n(0, y_caveline, _("%cNo caves."), GD_COLOR_INDEX_WHITE);
     } else {
         // TRANSLATORS: Cave is the name of the cave to play
         if (caveset_has_levels) {
-            app->blittext_n(0, y_caveline, CPrintf(_("%cCave: %c%s%c/%c%d")) % GD_COLOR_INDEX_WHITE % GD_COLOR_INDEX_YELLOW % app->caveset->cave(cavenum).name % GD_COLOR_INDEX_WHITE % GD_COLOR_INDEX_YELLOW % (levelnum + 1));
+            app->font_manager->blittext_n(0, y_caveline, _("%cCave: %c%s%c/%c%d"), GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, app->caveset->cave(cavenum).name, GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, levelnum + 1);
         } else {
-            app->blittext_n(0, y_caveline, CPrintf(_("%cCave: %c%s%c")) % GD_COLOR_INDEX_WHITE % GD_COLOR_INDEX_YELLOW % app->caveset->cave(cavenum).name);
+            app->font_manager->blittext_n(0, y_caveline, _("%cCave: %c%s%c"), GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, app->caveset->cave(cavenum).name);
         }
     }
 
@@ -318,7 +318,7 @@ void TitleScreenActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             break;
         case 'x':
         case 'X':
-            app->enqueue_command(std::make_unique<ShowErrorsCommand>(app, get_active_logger()));
+            app->enqueue_command(std::make_unique<ShowErrorsCommand>(app, Logger::get_active_logger()));
             break;
         case 'r':
         case 'R':

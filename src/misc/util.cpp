@@ -28,7 +28,6 @@
 #include <cstring>
 
 #include "cave/colors.hpp"
-#include "misc/printf.hpp"
 #include "misc/logger.hpp"
 
 #include "misc/util.hpp"

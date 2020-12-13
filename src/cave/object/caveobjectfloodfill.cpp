@@ -92,6 +92,5 @@ PropertyDescription const *CaveFloodFill::get_description_array() const {
 }
 
 std::string CaveFloodFill::get_description_markup() const {
-    return SPrintf(_("Flood fill from %d,%d of <b>%ms</b>, replacing <b>%ms</b>"))
-           % start.x % start.y % visible_name_lowercase(fill_element) % visible_name_lowercase(search_element);
+    return Printf(_("Flood fill from %d,%d of <b>%ms</b>, replacing <b>%ms</b>"), start.x, start.y, visible_name_lowercase(fill_element), visible_name_lowercase(search_element));
 }

@@ -54,8 +54,8 @@ void save_highscore(CaveSet const & caveset) {
     CaveStored defaultcave;     /* for the reflective comparison */
 
     /* caveset: only highscore */
-    out.push_back(SPrintf("; Caveset: %s") % caveset.name);
-    out.push_back(SPrintf("Index=%d") % -1);
+    out.push_back(Printf("; Caveset: %s", caveset.name));
+    out.push_back(Printf("Index=%d", -1));
     for (unsigned int i = 0; i < caveset.highscore.size(); i++)
         out.push_back(BdcffFormat("Highscore") << caveset.highscore[i].score << caveset.highscore[i].name);
     out.push_back("");
@@ -63,8 +63,8 @@ void save_highscore(CaveSet const & caveset) {
     /* for all caves: stat & highscore */
     for (unsigned int i = 0; i < caveset.caves.size(); ++i) {
         CaveStored *cave = caveset.caves.at(i);
-        out.push_back(SPrintf("; Cave: %s") % cave->name);
-        out.push_back(SPrintf("Index=%d") % i);
+        out.push_back(Printf("; Cave: %s", cave->name));
+        out.push_back(Printf("Index=%d", i));
         for (unsigned int i = 0; i < cave->highscore.size(); i++)
             out.push_back(BdcffFormat("Highscore") << cave->highscore[i].score << cave->highscore[i].name);
         save_properties(out, *cave, defaultcave, 0, CaveStored::cave_statistics_data);
@@ -114,7 +114,7 @@ bool load_highscore(CaveSet & caveset) {
         }
         else {
             if (!struct_set_property(*caveset.caves.at(caveindex), ap.attrib, ap.param, 0, CaveStored::cave_statistics_data)) {
-                gd_debug(CPrintf("No such property: %s") % ap.attrib);
+                gd_debug("No such property: %s", ap.attrib);
             }
         }
     }

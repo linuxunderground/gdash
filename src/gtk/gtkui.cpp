@@ -127,7 +127,7 @@ static GList *image_load_filters() {
             gtk_file_filter_set_name(filter, gdk_pixbuf_format_get_description(frm));
             char **extensions = gdk_pixbuf_format_get_extensions(frm);
             for (int i = 0; extensions[i] != NULL; i++) {
-                std::string pattern = SPrintf("*.%s") % extensions[i];
+                std::string pattern = Printf("*.%s", extensions[i]);
                 gtk_file_filter_add_pattern(filter, pattern.c_str());
                 gtk_file_filter_add_pattern(all_filter, pattern.c_str());
             }
@@ -314,7 +314,7 @@ void gd_save_caveset_as(CaveSet &caveset) {
     gtk_file_filter_add_pattern(filter, "*");
     gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
 
-    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog), CPrintf("%s.bd") % caveset.name);
+    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog), Printf("%s.bd", caveset.name).c_str());
 
     std::string filename;
     if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT)
@@ -325,7 +325,7 @@ void gd_save_caveset_as(CaveSet &caveset) {
     if (filename != "") {
         /* if it has no .bd extension, add one */
         if (!g_str_has_suffix(filename.c_str(), ".bd"))
-            filename = SPrintf("%s.bd") % filename;
+            filename = Printf("%s.bd", filename);
         caveset_save(filename.c_str(), caveset);
     }
 }

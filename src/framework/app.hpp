@@ -177,9 +177,6 @@ public:
     void clear_screen();
     /** Set the color of the next text drawn. */
     void set_color(const GdColor &color);
-    /** Draw some text with narrow characters on the screen.
-     * The text may contain color setting characters. */
-    int blittext_n(int x, int y, const char *text);
     /** Set the title line, which is the topmost line on the screen. */
     void title_line(const char *text);
     /** Set the status line, which is the bottom line on the screen. */

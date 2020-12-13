@@ -27,7 +27,6 @@
 
 #include <memory>
 
-#include "misc/printf.hpp"
 #include "misc/logger.hpp"
 #include "gfx/pixbuf.hpp"
 #include "gfx/pixbuffactory.hpp"
@@ -48,7 +47,7 @@ std::vector<Pixbuf *> get_title_animation_pixbuf(const GdString &title_screen, c
         if (screen.get() != NULL && title_screen_scroll != "")
             tile = PixbufPtr(pixbuf_factory.create_from_base64(title_screen_scroll.c_str()));
     } catch (std::exception &e) {
-        gd_message(CPrintf("Caveset is storing an invalid title screen image: %s") % e.what());
+        gd_message("Caveset is storing an invalid title screen image: %s", e.what());
         return animation;
     }
 

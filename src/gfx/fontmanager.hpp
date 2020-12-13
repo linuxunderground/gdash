@@ -57,7 +57,6 @@ class Screen;
 #define GD_FULL_BOX_CHAR char(13)
 #define GD_DIAMOND_CHAR char(14)
 
-
 #define GD_ACUTE_CHAR char(16)
 #define GD_UMLAUT_CHAR char(17)
 #define GD_DOUBLE_ACUTE_CHAR char(18)
@@ -147,29 +146,43 @@ public:
     }
 
     /// @brief Write text on the screen with the wide font.
-    /// For more info, look at blittext_internal.
-    int blittext(int x, int y, char const *text) {
-        return blittext_internal(x, y, text, true);
+    /// @param text Text to write. If there are more arguments, it is treated as a Printf format string.
+    /// For more info, see blittext_internal.
+    template <typename ... ARGS>
+    int blittext(int x, int y, char const *text, ARGS const & ... args) {
+        if (sizeof...(args) == 0)
+            return blittext_internal(x, y, text, true);
+        else
+            return blittext_internal(x, y, Printf(text, args...).c_str(), true);
     }
 
     /// @brief Write text on the screen with the wide font.
-    /// For more info, look at blittext_internal.
-    int blittext(int x, int y, const GdColor &color, char const *text) {
+    /// @param text Text to write. If there are more arguments, it is treated as a Printf format string.
+    /// For more info, see blittext_internal.
+    template <typename ... ARGS>
+    int blittext(int x, int y, const GdColor &color, char const *text, ARGS const & ... args) {
         set_color(color);
-        return blittext_internal(x, y, text, true);
+        return blittext(x, y, text, args...);
     }
 
     /// @brief Write text on the screen with the narrow font.
-    /// For more info, look at blittext_internal.
-    int blittext_n(int x, int y, char const *text) {
-        return blittext_internal(x, y, text, false);
+    /// @param text Text to write. If there are more arguments, it is treated as a Printf format string.
+    /// For more info, see blittext_internal.
+    template <typename ... ARGS>
+    int blittext_n(int x, int y, char const *text, ARGS const & ... args) {
+        if (sizeof...(args) == 0)
+            return blittext_internal(x, y, text, false);
+        else
+            return blittext_internal(x, y, Printf(text, args...).c_str(), false);
     }
 
     /// @brief Write text on the screen with the narrow font.
-    /// For more info, look at blittext_internal.
-    int blittext_n(int x, int y, const GdColor &color, char const *text) {
+    /// @param text Text to write. If there are more arguments, it is treated as a Printf format string.
+    /// For more info, see blittext_internal.
+    template <typename ... ARGS>
+    int blittext_n(int x, int y, const GdColor &color, char const *text, ARGS const & ... args) {
         set_color(color);
-        return blittext_internal(x, y, text, false);
+        return blittext_n(x, y, text, args...);
     }
 
     /// @brief Set font of the manager.

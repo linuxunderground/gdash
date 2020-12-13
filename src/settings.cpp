@@ -28,7 +28,6 @@
 #include <map>
 
 #include "misc/logger.hpp"
-#include "misc/printf.hpp"
 #include "misc/autogfreeptr.hpp"
 #include "cave/colors.hpp"
 #include "misc/util.hpp"
@@ -534,7 +533,7 @@ void gd_settings_set_locale() {
     if (result == NULL) {
         /* failed to set. switch to system default */
         if (gd_language != 0)
-            gd_message(CPrintf("Failed to set language to '%s'. Switching to system default locale.") % gd_languages_names[gd_language]);
+            gd_message("Failed to set language to '%s'. Switching to system default locale.", gd_languages_names[gd_language]);
         setlocale(LC_ALL, "");
     }
 }
@@ -582,7 +581,7 @@ void gd_load_settings() {
     gboolean success = g_key_file_load_from_data(ini, data, length, G_KEY_FILE_NONE, &error);
     g_free(data);
     if (!success) {
-        gd_message(CPrintf("INI file contents error: %s") % error->message);
+        gd_message("INI file contents error: %s", error->message);
         g_error_free(error);
         return;
     }
@@ -645,7 +644,7 @@ void gd_save_settings() {
     g_key_file_free(ini);
     if (error) {
         /* this is highly unlikely - why would g_key_file_to_data report error? docs do not mention. */
-        gd_warning(CPrintf("Unable to save settings: %s") % error->message);
+        gd_warning("Unable to save settings: %s", error->message);
         g_error_free(error);
         return;
     }
@@ -655,7 +654,7 @@ void gd_save_settings() {
     g_file_set_contents(filename, data, -1, &error);
     if (error) {
         /* error saving the file */
-        gd_warning(CPrintf("Unable to save settings: %s") % error->message);
+        gd_warning("Unable to save settings: %s", error->message);
         g_error_free(error);
         return;
     }

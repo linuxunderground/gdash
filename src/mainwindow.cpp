@@ -29,7 +29,6 @@
 #include "gtk/gtkmainwindow.hpp"
 #include "sdl/sdlmainwindow.hpp"
 #include "misc/logger.hpp"
-#include "misc/printf.hpp"
 #include "mainwindow.hpp"
 #include "settings.hpp"
 
@@ -70,7 +69,7 @@ void main_window_run_title_screen(CaveSet *caveset, NextAction &na) {
                 break;
         }
     } catch (ScreenConfigureException const & ex) {
-        gd_warning(CPrintf("Screen error: %s. Switching to default graphics engine.") % ex.what());
+        gd_warning("Screen error: %s. Switching to default graphics engine.", ex.what());
         gd_graphics_engine = 0;
     }
 }
@@ -100,7 +99,7 @@ void main_window_run_a_game(std::unique_ptr<GameControl> game) {
                 break;
         }
     } catch (ScreenConfigureException const & ex) {
-        gd_warning(CPrintf("Screen error: %s. Switching to default graphics engine.") % ex.what());
+        gd_warning("Screen error: %s. Switching to default graphics engine.", ex.what());
         gd_graphics_engine = 0;
     }
 }

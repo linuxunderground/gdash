@@ -38,7 +38,7 @@ CaveFill::CaveFill(CaveObject::Type _type, Coordinate _start, GdElementEnum _fil
 }
 
 std::string CaveFill::get_coordinates_text() const {
-    return SPrintf("%d,%d") % start.x % start.y;
+    return Printf("%d,%d", start.x, start.y);
 }
 
 GdElementEnum CaveFill::get_characteristic_element() const {

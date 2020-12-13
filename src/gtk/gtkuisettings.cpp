@@ -67,7 +67,7 @@ static GList *image_load_filters()
         gtk_file_filter_set_name(filter, gdk_pixbuf_format_get_description(frm));
         char **extensions=gdk_pixbuf_format_get_extensions(frm);
         for (int i=0; extensions[i]!=NULL; i++) {
-            std::string pattern = SPrintf("*.%s") % extensions[i];
+            std::string pattern = Printf("*.%s", extensions[i]);
             gtk_file_filter_add_pattern(filter, pattern.c_str());
             gtk_file_filter_add_pattern(all_filter, pattern.c_str());
         }
@@ -178,7 +178,7 @@ void SettingsWindow::keysim_button_clicked_cb(GtkWidget *button, gpointer data) 
     gtk_container_set_border_width(GTK_CONTAINER(table), 6);
     gtk_box_pack_start_defaults(GTK_BOX(GTK_DIALOG(dialog)->vbox), table);
     gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(_("Press key for action:")), 0, 1, 0, 1);
-    gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(CPrintf("<b>%s</b>") % what_for), 0, 1, 1, 2);
+    gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(Printf("<b>%s</b>", what_for).c_str()), 0, 1, 1, 2);
     g_signal_connect(G_OBJECT(dialog), "key_press_event", G_CALLBACK(keysim_button_keypress_event), dialog);
 
     gtk_window_set_resizable(GTK_WINDOW(dialog), FALSE);
@@ -202,7 +202,7 @@ GtkWidget *SettingsWindow::gd_keysim_button(Setting *setting) {
     GtkWidget *button = gtk_button_new_with_label(gdk_keyval_name(*keyval));
     g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(keysim_button_clicked_cb), keyval);
     g_object_set_data(G_OBJECT(button), GDASH_KEYSIM_WHAT_FOR, (gpointer) what_for);
-    gtk_widget_set_tooltip_text(button, CPrintf(_("Click here to set the key for action: %s")) % what_for);
+    gtk_widget_set_tooltip_text(button, Printf(_("Click here to set the key for action: %s"), what_for).c_str());
 
     return button;
 }

@@ -101,7 +101,7 @@ PropertyDescription const *CaveJoin::get_description_array() const {
 }
 
 std::string CaveJoin::get_coordinates_text() const {
-    return SPrintf("%+d,%+d") % dist.x % dist.y;
+    return Printf("%+d,%+d", dist.x, dist.y);
 }
 
 /// Drag a join object in the editor.
@@ -126,9 +126,7 @@ void CaveJoin::move(Coordinate displacement) {
 }
 
 std::string CaveJoin::get_description_markup() const {
-    return SPrintf(_("Join <b>%ms</b> to every <b>%ms</b>, distance %+d,%+d"))
-           % visible_name_lowercase(put_element)
-           % visible_name_lowercase(search_element) % dist.x % dist.y;
+    return Printf(_("Join <b>%ms</b> to every <b>%ms</b>, distance %+d,%+d"), visible_name_lowercase(put_element), visible_name_lowercase(search_element), dist.x, dist.y);
 }
 
 GdElementEnum CaveJoin::get_characteristic_element() const {

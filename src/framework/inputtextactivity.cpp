@@ -51,14 +51,14 @@ void InputTextActivity::redraw_event(bool full) const {
     int width = cw / app->font_manager->get_font_width_narrow();
 
     app->set_color(GD_GDASH_WHITE);
-    app->blittext_n(-1, y1 + app->font_manager->get_line_height(), title.c_str());
+    app->font_manager->blittext_n(-1, y1 + app->font_manager->get_line_height(), title.c_str());
     int len = g_utf8_strlen(text->str, -1);
     int x;
     if (len < width - 1)
         x = -1; /* if fits on screen (+1 for cursor), centered */
     else
         x = cx + cw - (len + 1) * app->font_manager->get_font_width_narrow(); /* otherwise show end, +1 for cursor */
-    app->blittext_n(x, y1 + 3 * app->font_manager->get_line_height(), CPrintf("%s%c") % text->str % (blink ? '_' : ' '));
+    app->font_manager->blittext_n(x, y1 + 3 * app->font_manager->get_line_height(), "%s%c", text->str, blink ? '_' : ' ');
     app->screen->remove_clip_rect();
     app->screen->drawing_finished();
 }

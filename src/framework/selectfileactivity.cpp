@@ -148,11 +148,11 @@ void SelectFileActivity::jump_to_directory(char const *jump_to) {
              * original directory as well. cannot read any of them. this is critical, the
              * selectfileactivity cannot continue, so it deletes itself. */
             app->enqueue_command(std::make_unique<PopActivityCommand>(app));
-            app->show_message(SPrintf(_("Cannot change to directory: %s.")) % jump_to, SPrintf("Jumped back to directory: %s.") % directory_of_process);
+            app->show_message(Printf(_("Cannot change to directory: %s."), jump_to), Printf("Jumped back to directory: %s.", directory_of_process));
         } else {
             /* cannot read the new directory, but managed to jump back to the original. issue
              * an error then continue in the original dir. */
-            app->show_message(SPrintf(_("Cannot change to directory: %s.")) % jump_to, SPrintf("Jumped back to directory: %s.") % directory_of_process);
+            app->show_message(Printf(_("Cannot change to directory: %s."), jump_to), Printf("Jumped back to directory: %s.", directory_of_process));
         }
     }
     /* now get the directory we have stepped into, and it is readable as well. remember! */
@@ -319,7 +319,7 @@ void SelectFileActivity::redraw_event(bool full) const {
     /* show current directory */
     app->title_line(title.c_str());
     app->set_color(GD_GDASH_YELLOW);
-    app->blittext_n(-1, 1 * yd, filename_to_utf8(directory).c_str());
+    app->font_manager->blittext_n(-1, 1 * yd, filename_to_utf8(directory).c_str());
     if (for_save) {
         // TRANSLATORS: 40 chars max
         app->status_line(_("Crsr:select  N:new  J:jump  Esc:cancel"));   /* for saving, we allow the user to select a new filename. */
@@ -331,7 +331,7 @@ void SelectFileActivity::redraw_event(bool full) const {
     for (i = 0, cur = page * names_per_page; i < names_per_page; i++, cur++) {
         if (cur < files.size()) {  /* may not be as much filenames as it would fit on the screen */
             app->set_color((cur == unsigned(sel)) ? GD_GDASH_YELLOW : GD_GDASH_LIGHTBLUE);
-            app->blittext_n(app->font_manager->get_font_width_narrow(), (i + 3)*yd, files[cur].c_str());
+            app->font_manager->blittext_n(app->font_manager->get_font_width_narrow(), (i + 3)*yd, files[cur].c_str());
         }
     }
 
