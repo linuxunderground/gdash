@@ -158,8 +158,8 @@ public:
     StatusBarState statusbartype;
     int statusbarsince;               ///< The number of milliseconds since the last status bar change. If zero, just changed.
 
-    CaveMapFast<int> gfx_buffer;      ///< contains the indexes to the cells; created by *start_level, deleted by *stop_game
-    CaveMapFast<bool> covered;        ///< a map which stores which cells of the cave are still covered
+    CaveMap<int> gfx_buffer;      ///< contains the indexes to the cells; created by *start_level, deleted by *stop_game
+    CaveMap<bool> covered;        ///< a map which stores which cells of the cave are still covered
 
     int replay_no_more_movements;
     bool story_shown;           ///< variable to remember if the story for a particular cave is to be shown.

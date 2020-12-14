@@ -89,7 +89,7 @@ CaveMaze *CaveMaze::clone() const {
 
 /* create a maze in a bool map. */
 /* recursive algorithm. */
-void CaveMaze::mazegen(CaveMapFast<bool> &maze, RandomGenerator &rand, int x, int y, int horiz) {
+void CaveMaze::mazegen(CaveMap<bool> &maze, RandomGenerator &rand, int x, int y, int horiz) {
     int dirmask = 15;
 
     maze(x, y) = true;
@@ -141,7 +141,7 @@ void CaveMaze::mazegen(CaveMapFast<bool> &maze, RandomGenerator &rand, int x, in
 
 
 void
-CaveMaze::braidmaze(CaveMapFast<bool> &maze, RandomGenerator &rand) {
+CaveMaze::braidmaze(CaveMap<bool> &maze, RandomGenerator &rand) {
     int w = maze.width();
     int h = maze.height();
 
@@ -197,7 +197,7 @@ CaveMaze::braidmaze(CaveMapFast<bool> &maze, RandomGenerator &rand) {
 }
 
 
-void CaveMaze::unicursalmaze(CaveMapFast<bool> &maze, int &w, int &h) {
+void CaveMaze::unicursalmaze(CaveMap<bool> &maze, int &w, int &h) {
     /* convert to unicursal maze */
     /* original:
         xxx x
@@ -213,7 +213,7 @@ void CaveMaze::unicursalmaze(CaveMapFast<bool> &maze, int &w, int &h) {
         x         x
         xxxxxxxxxxx
     */
-    CaveMapFast<bool> unicursal(w * 2 + 1, h * 2 + 1, false);
+    CaveMap<bool> unicursal(w * 2 + 1, h * 2 + 1, false);
 
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
@@ -323,7 +323,7 @@ void CaveMaze::draw(CaveRendered &cave) const {
      * places maze objects during mouse click&drag with no size! */
 
     /* draw maze. */
-    CaveMapFast<bool> map(w, h, false);
+    CaveMap<bool> map(w, h, false);
     if (w >= 1 && h >= 1)
         mazegen(map, rand, 0, 0, horiz);
     /* if braid maze, turn the above to a braid one. */

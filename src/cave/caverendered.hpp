@@ -126,7 +126,7 @@ public:
     void set_ckdelay_extra_for_animation();
 
     /* game playing helpers */
-    void draw_indexes(CaveMapFast<int> &gfx_buffer, CaveMapFast<bool> const &covered, bool bonus_life_flash, int animcycle, bool hate_invisible_outbox);
+    void draw_indexes(CaveMap<int> &gfx_buffer, CaveMap<bool> const &covered, bool bonus_life_flash, int animcycle, bool hate_invisible_outbox);
     int time_visible(int internal_time) const;
     void set_seconds_sound();
     void sound_play(GdSound sound, int x, int y);
@@ -146,9 +146,9 @@ public:
     void do_fall_roll_or_stop(int x, int y, GdDirectionEnum fall_dir, GdElementEnum bouncing);
 
     // Cave maps
-    CaveMapFast<CaveObject *> objects_order;    ///< two-dimensional map of cave; each cell is a pointer to the drawing object, which created this element. NULL if map or random.
-    CaveMapClever<int> hammered_reappear;         ///< integer map of cave; if non-zero, a brick wall will appear there
-    CaveMapClever<GdElementEnum> map;             ///< cave map
+    CaveMap<CaveObject *> objects_order;    ///< two-dimensional map of cave; each cell is a pointer to the drawing object, which created this element. NULL if map or random.
+    CaveMap<int> hammered_reappear;         ///< integer map of cave; if non-zero, a brick wall will appear there
+    CaveMap<GdElementEnum> map;             ///< cave map
 
     // Variables for random number generation
     GdInt render_seed;                ///< the seed value, which was used to render the cave, is saved here. will be used by record&playback

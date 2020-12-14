@@ -119,8 +119,8 @@ static GtkWidget *element_button, *fillelement_button;
 static GtkWidget *label_coordinate, *label_object, *label_first_element, *label_second_element;
 static GHashTable *cave_pixbufs;    /* currently better choice than std::map as it has a destroy notifier to free the pixbufs */
 
-static CaveMapFast<int> gfx_buffer;
-static CaveMapFast<bool> object_highlight_map;
+static CaveMap<int> gfx_buffer;
+static CaveMap<bool> object_highlight_map;
 
 static GtkListStore *object_list;
 static GtkWidget *object_list_tree_view;
@@ -2754,7 +2754,7 @@ flatten_cave_cb(GtkWidget *widget, gpointer data) {
 
 
 static void shiftmap(int dx, int dy) {
-    CaveMapClever<GdElementEnum> mapcopy(edited_cave->map);
+    CaveMap<GdElementEnum> mapcopy(edited_cave->map);
     mapcopy.set_wrap_type(CaveMapFuncs::Perfect);
     for (int y = 0; y < edited_cave->h; y++)
         for (int x = 0; x < edited_cave->w; x++)

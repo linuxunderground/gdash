@@ -29,7 +29,7 @@
 
 /* forward declarations for maze object */
 class RandomGenerator;
-template <class T> class CaveMapFast;
+template <class T> class CaveMap;
 
 /// Cave maze objects.
 ///
@@ -68,9 +68,9 @@ private:
     GdInt horiz;            ///< 0..100, with greater numbers, horizontal paths are preferred
     GdIntLevels seed;       ///< Seed values for difficulty levels.
 
-    static void mazegen(CaveMapFast<bool> &maze, RandomGenerator &rand, int x, int y, int horiz);
-    static void braidmaze(CaveMapFast<bool> &maze, RandomGenerator &rand);
-    static void unicursalmaze(CaveMapFast<bool> &maze, int &w, int &h);
+    static void mazegen(CaveMap<bool> &maze, RandomGenerator &rand, int x, int y, int horiz);
+    static void braidmaze(CaveMap<bool> &maze, RandomGenerator &rand);
+    static void unicursalmaze(CaveMap<bool> &maze, int &w, int &h);
 
 public:
     CaveMaze(Coordinate _p1, Coordinate _p2, GdElementEnum _wall, GdElementEnum _path, MazeType _type);

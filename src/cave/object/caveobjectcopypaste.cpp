@@ -104,7 +104,7 @@ void CaveCopyPaste::draw(CaveRendered &cave) const {
         std::swap(y1, y2);
     w = x2 - x1 + 1;
     h = y2 - y1 + 1;
-    CaveMapFast<GdElementEnum> clipboard(w, h);
+    CaveMap<GdElementEnum> clipboard(w, h);
 
     /* copy to "clipboard" */
     for (int y = 0; y < h; y++)

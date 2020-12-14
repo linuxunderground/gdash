@@ -170,7 +170,7 @@ void CaveRendered::count_diamonds() {
 /// @param bonus_life_flash Set to true, if the player got a bonus life. The space element will change accordingly.
 /// @param animcycle Animation cycle - an integer between 0 and 7 to select animated frames.
 /// @param hate_invisible_outbox Show invisible outboxes as visible (blinking) ones.
-void CaveRendered::draw_indexes(CaveMapFast<int> &gfx_buffer, CaveMapFast<bool> const &covered, bool bonus_life_flash, int animcycle, bool hate_invisible_outbox) {
+void CaveRendered::draw_indexes(CaveMap<int> &gfx_buffer, CaveMap<bool> const &covered, bool bonus_life_flash, int animcycle, bool hate_invisible_outbox) {
     int elemdrawing[O_MAX_INDEX];
 
     g_assert(!map.empty());
@@ -377,13 +377,13 @@ void CaveRendered::store_rc(int x, int y, GdElementEnum element, CaveObject cons
     /* if objects wrap around (mainly in imported caves), correct the coordinates */
     if (wraparound_objects) {
         if (lineshift)
-            CaveMapFuncs::lineshift_wrap_coords_only_x(w, x, y);
+            CaveMapFuncs::lineshift_wrap_coords_only_x(w, h, x, y);
         else
             CaveMapFuncs::perfect_wrap_coords(w, h, x, y);
     }
 
     /* if the above wraparound code fixed the coordinates, this will always be true. */
-    /* but see the above comment for lineshifting y coordinate */
+    /* if lineshift drawing is enabled, y might be negative or overflow. */
     if (x >= 0 && x < w && y >= 0 && y < h) {
         map(x, y) = element;
         objects_order(x, y) = const_cast<CaveObject *>(order);

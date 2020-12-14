@@ -85,7 +85,7 @@ public:
     std::list<CaveReplay> replays;              ///< List of replays (demos) to this cave
 
     // Cave elements data - map + objects
-    CaveMapClever<GdElementEnum> map;                   ///< cave map
+    CaveMap<GdElementEnum> map;                   ///< cave map
     CaveObjectStore objects;                    ///< Stores cave drawing objects
 
     /// Returns true, if it has different levels.
