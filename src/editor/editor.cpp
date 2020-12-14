@@ -1071,7 +1071,7 @@ static gboolean drawing_area_draw_timeout(gpointer data) {
                 } else {
                     if (object_highlight_map(x, y)) /* if it is a selected object, make it colored */
                         draw += 2 * NUM_OF_CELLS;
-                    else if (gd_colored_objects && rendered_cave->objects_order(x, y) != 0)
+                    else if (gd_colored_objects && rendered_cave->objects_order(x, y) != NULL)
                         /* if it belongs to any other element, make it colored a bit */
                         draw += NUM_OF_CELLS;
                 }
@@ -1235,7 +1235,7 @@ drawing_area_button_press_event(GtkWidget *widget, GdkEventButton *event, gpoint
      * (if mouse if over an element, the first click selected it.) */
     /* do not allow this doubleclick for visible region mode as that one does not select objects */
     if (event->type == GDK_2BUTTON_PRESS && action != TOOL_VISIBLE_REGION) {
-        if (rendered_cave->objects_order(clicked_x, clicked_y))
+        if (rendered_cave->objects_order(clicked_x, clicked_y) != NULL)
             object_properties(rendered_cave->objects_order(clicked_x, clicked_y));
         else
             cave_properties(edited_cave, TRUE);
@@ -1249,7 +1249,7 @@ drawing_area_button_press_event(GtkWidget *widget, GdkEventButton *event, gpoint
                 CaveObject *clicked_on_object = rendered_cave->objects_order(clicked_x, clicked_y);
                 /* CONTROL or SHIFT PRESSED: multiple selection */
                 /* check if clicked on an object. */
-                if (clicked_on_object != 0) {
+                if (clicked_on_object != NULL) {
                     if (object_list_is_selected(clicked_on_object))
                         object_list_remove_from_selection(clicked_on_object);
                     else

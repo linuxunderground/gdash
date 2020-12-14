@@ -25,12 +25,13 @@
 
 #include "config.h"
 
+#include "cave/helper/cavemap.hpp"
 #include "cave/object/caveobjectfill.hpp"
 
 /// A cave objects which fills the inside of an area set by a border.
 class CaveBoundaryFill : public CaveFill {
     GdElement border_element;       ///< The border of the area is this element.
-    void draw_proc(CaveRendered &cave, int x, int y) const;
+    void draw_proc(CaveRendered &cave, CaveMap<bool> &filled, int x, int y) const;
 
 public:
     CaveBoundaryFill(Coordinate _start, GdElementEnum _border_element, GdElementEnum _fill_element);

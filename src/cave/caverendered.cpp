@@ -461,7 +461,7 @@ void CaveRendered::create_map(CaveStored const &data, int level) {
     else
         map.set_wrap_type(CaveMapFuncs::Perfect);
     /* then draw objects */
-    objects_order.fill(0);
+    objects_order.fill(NULL);
     for (CaveObjectStore::const_iterator it = data.objects.begin(); it != data.objects.end(); ++it) {
         if ((*it)->seen_on[rendered_on])
             (*it)->draw(*this);
@@ -475,7 +475,6 @@ void CaveRendered::create_map(CaveStored const &data, int level) {
 CaveRendered::CaveRendered(CaveStored const &data, int level, int seed)
     :
     CaveBase(data),
-    objects_order(),
     amoeba_state(GD_AM_SLEEPING),
     amoeba_2_state(GD_AM_SLEEPING),
     magic_wall_state(GD_MW_DORMANT),
