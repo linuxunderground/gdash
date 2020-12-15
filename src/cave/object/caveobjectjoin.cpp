@@ -59,7 +59,7 @@ CaveJoin::CaveJoin(Coordinate _dist, GdElementEnum _search_element, GdElementEnu
         backwards(_backward) {
 }
 
-void CaveJoin::draw(CaveRendered &cave) const {
+void CaveJoin::draw(CaveRendered &cave, int order_idx) const {
     /* find every object, and put fill_element next to it. relative coordinates dx,dy */
     if (!backwards) {
         /* from top to bottom */
@@ -68,7 +68,7 @@ void CaveJoin::draw(CaveRendered &cave) const {
                 if (cave.map(x, y) == search_element) {
                     /* these new coordinates should wrap around, too. that is needed by profi boulder caves. */
                     /* but they will be wrapped around by store_rc */
-                    cave.store_rc(x + dist.x, y + dist.y, put_element, this);
+                    cave.store_rc(x + dist.x, y + dist.y, put_element, order_idx);
                 }
     } else {
         /* from bottom to top */
@@ -77,7 +77,7 @@ void CaveJoin::draw(CaveRendered &cave) const {
                 if (cave.map(x, y) == search_element) {
                     /* these new coordinates should wrap around, too. that is needed by profi boulder caves. */
                     /* but they will be wrapped around by store_rc */
-                    cave.store_rc(x + dist.x, y + dist.y, put_element, this);
+                    cave.store_rc(x + dist.x, y + dist.y, put_element, order_idx);
                 }
     }
 }

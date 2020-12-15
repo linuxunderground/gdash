@@ -31,12 +31,12 @@
 class CaveFloodFill : public CaveFill {
 private:
     GdElement search_element;       ///< Replace this element when filling.
-    void draw_proc(CaveRendered &cave, int x, int y) const;
+    void draw_proc(CaveRendered &cave, int x, int y, int order_idx) const;
 
 public:
     CaveFloodFill(Coordinate _start, GdElementEnum _fill_element, GdElementEnum _search_element);
     CaveFloodFill(): CaveFill(GD_FLOODFILL_REPLACE) {}
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveFloodFill *clone() const;
     virtual std::string get_bdcff() const;
     virtual CaveFloodFill *clone_from_bdcff(const std::string &name, std::istream &is) const;

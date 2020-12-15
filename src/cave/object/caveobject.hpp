@@ -64,7 +64,7 @@ public:
     void disable_on_all();
 
     /// Virtual destructor.
-    virtual ~CaveObject() {}
+    virtual ~CaveObject() = default;
 
     /// Clone object - create a newly allocated, exact copy.
     /// This will be the virtual constructor. All derived objects must implement this.
@@ -72,7 +72,7 @@ public:
 
     /// Draw the object on a specified level, in the specified cave. All derived objects implement this.
     /// @param cave The mapped (for game) cave to draw on
-    virtual void draw(CaveRendered &cave) const = 0;
+    virtual void draw(CaveRendered &cave, int order_idx) const = 0;
 
     /// Get BDCFF description of object. All derived objects must implement.
     virtual std::string get_bdcff() const = 0;

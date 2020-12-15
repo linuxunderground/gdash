@@ -148,7 +148,7 @@ void CaveRandomFill::set_seed(int s1, int s2, int s3, int s4, int s5) {
     seed[4] = s5;
 }
 
-void CaveRandomFill::draw(CaveRendered &cave) const {
+void CaveRandomFill::draw(CaveRendered &cave, int order_idx) const {
     /* -1 means that it should be different every time played. */
     guint32 s;
     if (seed[cave.rendered_on] == -1)
@@ -191,7 +191,7 @@ void CaveRandomFill::draw(CaveRendered &cave) const {
             if (randm < random_fill_probability_4)
                 element = random_fill_4;
             if (replace_only == O_NONE || cave.map(x, y) == replace_only)
-                cave.store_rc(x, y, element, this);
+                cave.store_rc(x, y, element, order_idx);
         }
 }
 

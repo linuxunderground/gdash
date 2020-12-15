@@ -56,8 +56,8 @@ CavePoint *CavePoint::clone() const {
     return new CavePoint(*this);
 };
 
-void CavePoint::draw(CaveRendered &cave) const {
-    cave.store_rc(p.x, p.y, element, this);
+void CavePoint::draw(CaveRendered &cave, int order_idx) const {
+    cave.store_rc(p.x, p.y, element, order_idx);
 }
 
 PropertyDescription const CavePoint::descriptor[] = {

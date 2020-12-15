@@ -36,7 +36,7 @@ private:
 public:
     CaveRaster(Coordinate _p1, Coordinate _p2, Coordinate _dist, GdElementEnum _element);
     CaveRaster(): CaveRectangular(GD_RASTER) {}
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveRaster *clone() const;
     virtual std::string get_bdcff() const;
     virtual CaveRaster *clone_from_bdcff(const std::string &name, std::istream &is) const;

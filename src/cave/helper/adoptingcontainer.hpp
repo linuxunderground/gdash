@@ -42,17 +42,17 @@ class AdoptingContainer: private std::vector<T *> {
 private:
     typedef std::vector<T *> _my_base;
 public:
-    AdoptingContainer();
+    AdoptingContainer() = default;
     AdoptingContainer(const AdoptingContainer &orig);
     AdoptingContainer &operator=(const AdoptingContainer &rhs);
     ~AdoptingContainer();
 
     /// Return last element
-    T *const back() const {
+    T * back() const {
         return _my_base::back();
     }
     /// Return nth element
-    T *const at(unsigned n) const {
+    T * at(unsigned n) const {
         return _my_base::at(n);
     }
 
@@ -69,31 +69,24 @@ public:
     void push_back_adopt(T *x) {
         this->push_back(x);
     }
+    
+    void push_front_adopt(T *x) {
+        this->insert(_my_base::begin(), x);
+    }
+    
+    /// Removes one objects at pos.
+    /// @param pos Index of object to be removed.
+    void erase(size_t pos) {
+        delete _my_base::at(pos);
+        _my_base::erase(_my_base::begin() + pos);
+    }
 
     typedef typename _my_base::const_iterator const_iterator;
     using _my_base::begin;
     using _my_base::end;
-
-    template <class PRED> void remove_if(PRED p);
+    using _my_base::rbegin;
+    using _my_base::rend;
 };
-
-/// Remove elements from store, if p is true.
-/// Only needed by the editor, to be able to remove some objects.
-/// @param p Predicate to decide if a given element should be removed.
-template <class T>
-template <class PRED>
-void AdoptingContainer<T>::remove_if(PRED p) {
-    typename _my_base::iterator bound = std::stable_partition(begin(), end(), p);
-    for (const_iterator it = begin(); it != bound; ++it) {
-        delete(*it);
-    }
-    _my_base::erase(begin(), bound);
-}
-
-/// Creates an empty store
-template <class T>
-AdoptingContainer<T>::AdoptingContainer() {
-}
 
 /// Copy constructor
 template <class T>

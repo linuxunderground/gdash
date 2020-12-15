@@ -368,8 +368,8 @@ int gd_cave_check_replays(CaveStored &cave, bool report, bool remove, bool repai
 /// @param x The x coordinate to draw at.
 /// @param y The y coordinate to draw at.
 /// @param element The element to draw.
-/// @param order Pointer to the object which draws this element, or 0 if none.
-void CaveRendered::store_rc(int x, int y, GdElementEnum element, CaveObject const *order) {
+/// @param order_idx Index the object which draws this element, or -1 if none.
+void CaveRendered::store_rc(int x, int y, GdElementEnum element, int order_idx) {
     /* if we do not need to draw, exit now */
     if (element == O_NONE)
         return;
@@ -386,7 +386,7 @@ void CaveRendered::store_rc(int x, int y, GdElementEnum element, CaveObject cons
     /* if lineshift drawing is enabled, y might be negative or overflow. */
     if (x >= 0 && x < w && y >= 0 && y < h) {
         map(x, y) = element;
-        objects_order(x, y) = const_cast<CaveObject *>(order);
+        objects_order(x, y) = order_idx;
     }
 }
 
@@ -448,7 +448,7 @@ void CaveRendered::create_map(CaveStored const &data, int level) {
             map(x, h - 1) = data.initial_border;
         }
     } else {
-        /* IF CAVE HAS A MAP, SIMPLY USE IT... no need to fill with random elements */
+        /* if the cave has a map, simply use it, no need to fill with random elements */
         map = data.map;
         /* initialize c64 predictable random for slime. the values were taken from afl bd, see docs/internals.txt */
         c64_rand.set_seed(0, 0x1e);
@@ -461,10 +461,11 @@ void CaveRendered::create_map(CaveStored const &data, int level) {
     else
         map.set_wrap_type(CaveMapFuncs::Perfect);
     /* then draw objects */
-    objects_order.fill(NULL);
-    for (CaveObjectStore::const_iterator it = data.objects.begin(); it != data.objects.end(); ++it) {
-        if ((*it)->seen_on[rendered_on])
-            (*it)->draw(*this);
+    objects_order.fill(-1);
+    for (int order_idx = 0; order_idx < (int)data.objects.size(); ++order_idx) {
+        CaveObject *object = data.objects.at(order_idx);
+        if (object->seen_on[rendered_on])
+            object->draw(*this, order_idx);
     }
 }
 

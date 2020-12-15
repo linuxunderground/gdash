@@ -67,7 +67,7 @@ CaveFillRect::CaveFillRect(Coordinate _p1, Coordinate _p2, GdElementEnum _elemen
         fill_element(_fill_element) {
 }
 
-void CaveFillRect::draw(CaveRendered &cave) const {
+void CaveFillRect::draw(CaveRendered &cave, int order_idx) const {
     /* reorder coordinates if not drawing from northwest to southeast */
     int x1 = p1.x;
     int y1 = p1.y;
@@ -80,7 +80,7 @@ void CaveFillRect::draw(CaveRendered &cave) const {
 
     for (int y = y1; y <= y2; y++)
         for (int x = x1; x <= x2; x++)
-            cave.store_rc(x, y, (y == y1 || y == y2 || x == x1 || x == x2) ? border_element : fill_element, this);
+            cave.store_rc(x, y, (y == y1 || y == y2 || x == x1 || x == x2) ? border_element : fill_element, order_idx);
 }
 
 PropertyDescription const CaveFillRect::descriptor[] = {

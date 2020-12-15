@@ -76,7 +76,7 @@ public:
     CaveMaze(Coordinate _p1, Coordinate _p2, GdElementEnum _wall, GdElementEnum _path, MazeType _type);
     CaveMaze(): CaveRectangular(GD_MAZE), maze_type(Perfect) {}
     virtual CaveMaze *clone() const;
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     void set_horiz(int _horiz) {
         horiz = _horiz;
     }

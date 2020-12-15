@@ -41,7 +41,7 @@ private:
 public:
     CaveCopyPaste(Coordinate _p1, Coordinate _p2, Coordinate _dest);
     CaveCopyPaste(): CaveObject(GD_COPY_PASTE) {}
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveCopyPaste *clone() const;
     void set_mirror_flip(bool _mirror, bool _flip);
     virtual std::string get_bdcff() const;

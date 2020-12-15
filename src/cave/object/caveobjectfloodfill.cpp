@@ -59,23 +59,23 @@ CaveFloodFill *CaveFloodFill::clone() const {
 };
 
 /// Standard recursive floodfill algorithm.
-void CaveFloodFill::draw_proc(CaveRendered &cave, int x, int y) const {
-    cave.store_rc(x, y, fill_element, this);
+void CaveFloodFill::draw_proc(CaveRendered &cave, int x, int y, int order_idx) const {
+    if (x < 0 || y < 0 || x >= cave.w || y >= cave.h)
+        return;
+    if (cave.map(x, y) == search_element)
+        return;
+    cave.store_rc(x, y, fill_element, order_idx);
 
-    if (x > 0 && cave.map(x - 1, y) == search_element) draw_proc(cave, x - 1, y);
-    if (y > 0 && cave.map(x, y - 1) == search_element) draw_proc(cave, x, y - 1);
-    if (x < cave.w - 1 && cave.map(x + 1, y) == search_element) draw_proc(cave, x + 1, y);
-    if (y < cave.h - 1 && cave.map(x, y + 1) == search_element) draw_proc(cave, x, y + 1);
+    draw_proc(cave, x - 1, y, order_idx);
+    draw_proc(cave, x, y - 1, order_idx);
+    draw_proc(cave, x + 1, y, order_idx);
+    draw_proc(cave, x, y + 1, order_idx);
 }
 
-void CaveFloodFill::draw(CaveRendered &cave) const {
-    /* check bounds */
-    if (start.x < 0 || start.y < 0 || start.x >= cave.w || start.y >= cave.h)
-        return;
+void CaveFloodFill::draw(CaveRendered &cave, int order_idx) const {
     if (search_element == fill_element)
         return;
-    /* this procedure fills the area with the object->element. */
-    draw_proc(cave, start.x, start.y);
+    draw_proc(cave, start.x, start.y, order_idx);
 }
 
 PropertyDescription const CaveFloodFill::descriptor[] = {

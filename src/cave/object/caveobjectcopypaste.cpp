@@ -93,7 +93,7 @@ void CaveCopyPaste::set_mirror_flip(bool _mirror, bool _flip) {
     flip = _flip;
 }
 
-void CaveCopyPaste::draw(CaveRendered &cave) const {
+void CaveCopyPaste::draw(CaveRendered &cave, int order_idx) const {
     int x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
     int w, h;
 
@@ -116,7 +116,7 @@ void CaveCopyPaste::draw(CaveRendered &cave) const {
         for (int x = 0; x < w; x++) {
             int xdisp = mirror ? w - 1 - x : x;
             /* dx and dy are used here are "paste to" coordinates */
-            cave.store_rc(dest.x + xdisp, dest.y + ydisp, clipboard(x, y), this);
+            cave.store_rc(dest.x + xdisp, dest.y + ydisp, clipboard(x, y), order_idx);
         }
     }
 }

@@ -124,7 +124,7 @@ static CaveMap<bool> object_highlight_map;
 
 static GtkListStore *object_list;
 static GtkWidget *object_list_tree_view;
-static std::set<CaveObject *> selected_objects;
+static std::set<int> selected_objects;
 
 static bool restart_editor;
 
@@ -137,7 +137,6 @@ enum ObjectListColumns {
     TYPE_PIXBUF_COLUMN,
     ELEMENT_PIXBUF_COLUMN,
     TEXT_COLUMN,
-    POINTER_COLUMN,
     NUM_EDITOR_COLUMNS
 };
 
@@ -226,12 +225,8 @@ static struct NewObjectVisibleOn {
 
 static gboolean object_list_selection_changed_signal_disabled = FALSE;
 
-static bool object_list_is_selected(CaveObject *o) {
-    return selected_objects.count(o) != 0;
-}
-
-static bool object_list_is_not_selected(CaveObject *o) {
-    return selected_objects.count(o) == 0;
+static bool object_list_is_selected(int order_idx) {
+    return selected_objects.count(order_idx) != 0;
 }
 
 static CaveObjectStore
@@ -239,10 +234,19 @@ object_list_copy_of_selected() {
     g_assert(edited_cave != NULL);
     CaveObjectStore l;
 
-    for (std::set<CaveObject *>::const_iterator it = selected_objects.begin(); it != selected_objects.end(); ++it)
-        l.push_back_adopt((*it)->clone());    /* save copy in list */
+    for (auto it = selected_objects.begin(); it != selected_objects.end(); ++it) {
+        int order_idx = *it;
+        l.push_back_adopt(edited_cave->objects.at(order_idx)->clone());    /* save copy in list */
+    }
 
     return l;
+}
+
+static void
+object_list_delete_selected() {
+    g_assert(edited_cave != NULL);
+    for (auto it = selected_objects.rbegin(); it != selected_objects.rend(); ++it)
+        edited_cave->objects.erase(*it);
 }
 
 static int
@@ -258,64 +262,45 @@ object_list_is_any_selected() {
 /* this function is to be used only when there is one object in the set. */
 static CaveObject *
 object_list_first_selected() {
-    if (!object_list_is_any_selected())
+    if (selected_objects.empty())
         return NULL;
-
-    return *selected_objects.begin();
+    int order_idx = *selected_objects.begin();
+    return edited_cave->objects.at(order_idx);
 }
 
 static void
 object_list_clear_selection() {
-    if (object_list_is_any_selected()) {
-        selected_objects.clear();
-        object_list_selection_changed_signal_disabled = TRUE;
-        gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view)));
-        object_list_selection_changed_signal_disabled = FALSE;
-        render_cave();
-    }
-}
-
-
-/* check if current iter points to the same object as data. if it is, select the iter */
-static gboolean
-object_list_select_object_func(GtkTreeModel *model, GtkTreePath *path, GtkTreeIter *iter, gpointer data) {
-    CaveObject *object;
-    gtk_tree_model_get(model, iter, POINTER_COLUMN, &object, -1);
-    if (object == data) {
-        gtk_tree_selection_select_iter(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view)), iter);
-        return TRUE;
-    }
-    return FALSE;
-}
-
-static void
-object_list_add_to_selection(CaveObject *object) {
-    gtk_tree_model_foreach(GTK_TREE_MODEL(object_list), (GtkTreeModelForeachFunc) object_list_select_object_func, object);
-}
-
-/* check if current iter points to the same object as data. if it is, select the iter */
-static gboolean
-object_list_unselect_object_func(GtkTreeModel *model, GtkTreePath *path, GtkTreeIter *iter, gpointer data) {
-    CaveObject *object;
-
-    gtk_tree_model_get(model, iter, POINTER_COLUMN, &object, -1);
-    if (object == data) {
-        gtk_tree_selection_unselect_iter(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view)), iter);
-        return TRUE;
-    }
-    return FALSE;
-}
-
-static void
-object_list_remove_from_selection(CaveObject *object) {
-    gtk_tree_model_foreach(GTK_TREE_MODEL(object_list), (GtkTreeModelForeachFunc) object_list_unselect_object_func, object);
+    if (!object_list_is_any_selected())
+        return;
+    selected_objects.clear();
+    object_list_selection_changed_signal_disabled = TRUE;
+    gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view)));
+    object_list_selection_changed_signal_disabled = FALSE;
+    render_cave();
 }
 
 
 static void
-object_list_select_one_object(CaveObject *object) {
+object_list_add_to_selection(int order_idx) {
+    // select nth row. this is possible because child idx in the tree view is the same as the order idx.
+    GtkTreeIter iter;
+    if (gtk_tree_model_iter_nth_child(GTK_TREE_MODEL(object_list), &iter, NULL, order_idx))
+        gtk_tree_selection_select_iter(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view)), &iter);
+}
+
+static void
+object_list_remove_from_selection(int order_idx) {
+    // unselect nth row. this is possible because child idx in the tree view is the same as the order idx.
+    GtkTreeIter iter;
+    if (gtk_tree_model_iter_nth_child(GTK_TREE_MODEL(object_list), &iter, NULL, order_idx))
+        gtk_tree_selection_unselect_iter(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view)), &iter);
+}
+
+
+static void
+object_list_select_one_object(int order_idx) {
     object_list_clear_selection();
-    object_list_add_to_selection(object);
+    object_list_add_to_selection(order_idx);
 }
 
 static void
@@ -331,23 +316,19 @@ object_list_selection_changed_signal(GtkTreeSelection *selection, gpointer data)
         GtkTreePath *path = (GtkTreePath *) siter->data;
         GtkTreeIter iter;
         gtk_tree_model_get_iter(model, &iter, path);
-        CaveObject *object;
-        gtk_tree_model_get(model, &iter, POINTER_COLUMN, &object, -1);
-        selected_objects.insert(object);
+        int order_idx;
+        gtk_tree_model_get(model, &iter, INDEX_COLUMN, &order_idx, -1);
+        selected_objects.insert(order_idx);
     }
     g_list_foreach(selected_rows, (GFunc) gtk_tree_path_free, NULL);
     g_list_free(selected_rows);
 
-    /* object highlight all to false */
-    object_highlight_map.fill(false);
-
     /* check all selected objects, and set all selected objects to highlighted */
-    for (std::set<CaveObject *>::const_iterator it = selected_objects.begin(); it != selected_objects.end(); ++it) {
-        for (int y = 0; y < rendered_cave->h; y++)
-            for (int x = 0; x < rendered_cave->w; x++)
-                if (rendered_cave->objects_order(x, y) == (*it)) /* if element at x,y was created by this object... */
-                    object_highlight_map(x, y) = true;
-    }
+    object_highlight_map.fill(false);
+    for (int y = 0; y < rendered_cave->h; y++)
+        for (int x = 0; x < rendered_cave->w; x++)
+            if (object_list_is_selected(rendered_cave->objects_order(x, y)))
+                object_highlight_map(x, y) = true;
 
     /* how many selected objects? */
     int count = selected_objects.size();
@@ -363,7 +344,6 @@ object_list_selection_changed_signal(GtkTreeSelection *selection, gpointer data)
     } else if (count == 1) {
         /* exactly ONE object is selected */
         CaveObject *object = object_list_first_selected();
-
         std::string text = object->get_description_markup();
         gtk_label_set_markup(GTK_LABEL(label_object), text.c_str());
     } else if (count > 1)
@@ -391,7 +371,6 @@ object_list_button_press_event(GtkWidget *widget, GdkEventButton *event, gpointe
 /*
  * SIGNALS which are used when the object list is reordered by drag and drop.
  *
- * non-trivial.
  * drag and drop emits the following signals: insert, changed, and delete.
  * so there is a moment when the reordered row has TWO copies in the model.
  * therefore we cannot use the changed signal to see the new order.
@@ -400,7 +379,7 @@ object_list_button_press_event(GtkWidget *widget, GdkEventButton *event, gpointe
  * rendering the cave.
  *
  * instead, we connect to the changed and the delete signal. we have a flag,
- * named "rowchangedbool", which is set to true by the changed signal, and
+ * named object_list_row_changed_bool, which is set to true by the changed signal, and
  * therefore we know that the next delete signal is emitted by a reordering.
  * at that point, we have the new order, and _AFTER_ resetting the flag,
  * we rerender the cave.
@@ -416,10 +395,10 @@ object_list_row_changed(GtkTreeModel *model, GtkTreePath *changed_path, GtkTreeI
 static gboolean
 object_list_new_order_func(GtkTreeModel *model, GtkTreePath *path, GtkTreeIter *iter, gpointer data) {
     CaveObjectStore *list = static_cast<CaveObjectStore *>(data);
-    CaveObject *object;
+    int order_idx;
 
-    gtk_tree_model_get(model, iter, POINTER_COLUMN, &object, -1);
-    list->push_back_adopt(object->clone());
+    gtk_tree_model_get(model, iter, INDEX_COLUMN, &order_idx, -1);
+    list->push_back_adopt(edited_cave->objects.at(order_idx)->clone());
 
     return FALSE;   /* continue traversing */
 }
@@ -449,11 +428,10 @@ static void
 object_list_row_activated(GtkTreeView *tree_view, GtkTreePath *path, GtkTreeViewColumn *column, gpointer user_data) {
     GtkTreeModel *model = gtk_tree_view_get_model(tree_view);
     GtkTreeIter iter;
-    CaveObject *object;
-
     gtk_tree_model_get_iter(model, &iter, path);
-    gtk_tree_model_get(model, &iter, POINTER_COLUMN, &object, -1);
-    object_properties(object);
+    int order_idx;
+    gtk_tree_model_get(model, &iter, INDEX_COLUMN, &order_idx, -1);
+    object_properties(edited_cave->objects.at(order_idx));
     /* render cave after changing object properties */
     render_cave();
 }
@@ -685,7 +663,7 @@ static bool edit_properties(const char *title, Reflective *str, Reflective *def_
     int result = gtk_dialog_run(GTK_DIALOG(dialog));
     gtk_widget_destroy(dialog);
 
-    for (std::list<EditorAutoUpdate *>::const_iterator it = eau_s.begin(); it != eau_s.end(); ++it)
+    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
         delete *it;
 
     return result == GTK_RESPONSE_ACCEPT;
@@ -857,9 +835,8 @@ static void render_cave() {
     /* fill object list store with the objects. */
     gtk_list_store_clear(object_list);
 
-    int i = 0;
-    for (CaveObjectStore::const_iterator it = edited_cave->objects.begin(); it != edited_cave->objects.end(); ++it) {
-        CaveObject *object = *it;
+    for (int order_idx = 0; order_idx < (int)edited_cave->objects.size(); ++order_idx) {
+        CaveObject *object = edited_cave->objects.at(order_idx);
         GdkPixbuf *element = NULL;
 
         GdElementEnum characteristic = object->get_characteristic_element();
@@ -878,15 +855,13 @@ static void render_cave() {
         std::string text = object->get_coordinates_text();
         /* use atomic insert with values */
         GtkTreeIter treeiter;
-        gtk_list_store_insert_with_values(object_list, &treeiter, i, INDEX_COLUMN, i, LEVELS_PIXBUF_COLUMN, levels_stock,
+        gtk_list_store_insert_with_values(object_list, &treeiter, order_idx, INDEX_COLUMN, order_idx, LEVELS_PIXBUF_COLUMN, levels_stock,
                                           TYPE_PIXBUF_COLUMN, action_objects[object->type].stock_id,
-                                          ELEMENT_PIXBUF_COLUMN, element, TEXT_COLUMN, text.c_str(), POINTER_COLUMN, object, -1);
+                                          ELEMENT_PIXBUF_COLUMN, element, TEXT_COLUMN, text.c_str(), -1);
 
         /* also do selection as now we have the iter in hand */
-        if (selected_objects.count(object) != 0)
+        if (object_list_is_selected(order_idx))
             gtk_tree_selection_select_iter(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view)), &treeiter);
-
-        i++;
     }
     gtk_tree_view_columns_autosize(GTK_TREE_VIEW(object_list_tree_view));
 
@@ -932,7 +907,7 @@ static void object_properties(CaveObject *object) {
     } else
         undo_do_one_step_but_no_redo();
 
-    for (std::list<EditorAutoUpdate *>::const_iterator it = eau_s.begin(); it != eau_s.end(); ++it)
+    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
         delete(*it);
 }
 
@@ -1021,7 +996,7 @@ static gboolean drawing_area_draw_timeout(gpointer data) {
 
     /* when mouse over a drawing object, cursor changes */
     if (mouse_x >= 0 && mouse_y >= 0) {
-        bool new_hand_cursor = rendered_cave->objects_order(mouse_x, mouse_y) != NULL;
+        bool new_hand_cursor = rendered_cave->objects_order(mouse_x, mouse_y) != -1;
 
         if (hand_cursor != new_hand_cursor) {
             hand_cursor = new_hand_cursor;
@@ -1071,7 +1046,7 @@ static gboolean drawing_area_draw_timeout(gpointer data) {
                 } else {
                     if (object_highlight_map(x, y)) /* if it is a selected object, make it colored */
                         draw += 2 * NUM_OF_CELLS;
-                    else if (gd_colored_objects && rendered_cave->objects_order(x, y) != NULL)
+                    else if (gd_colored_objects && rendered_cave->objects_order(x, y) != -1)
                         /* if it belongs to any other element, make it colored a bit */
                         draw += NUM_OF_CELLS;
                 }
@@ -1104,11 +1079,12 @@ static gboolean drawing_area_draw_timeout(gpointer data) {
         /* draw a mark for fill objects */
         for (int y = 0; y < rendered_cave->h; y++) {
             for (int x = 0; x < rendered_cave->w; x++) {
-                /* for fill objects, we show their origin */
-                if (object_highlight_map(x, y)
-                        && (rendered_cave->objects_order(x, y)->type == CaveObject::GD_FLOODFILL_BORDER
-                            || rendered_cave->objects_order(x, y)->type == CaveObject::GD_FLOODFILL_REPLACE)) {
-                    Coordinate c = dynamic_cast<CaveFill &>(*rendered_cave->objects_order(x, y)).get_start_coordinate();
+                int order_idx = rendered_cave->objects_order(x, y);
+                if (order_idx == -1)
+                    continue;
+                CaveObject *object = edited_cave->objects.at(order_idx);
+                if (object->type == CaveObject::GD_FLOODFILL_BORDER || object->type == CaveObject::GD_FLOODFILL_REPLACE) {
+                    Coordinate c = dynamic_cast<CaveFill &>(*object).get_start_coordinate();
                     /* if this one is the starting coordinate, mark it */
                     if (c.x == x && c.y == y) {
                         cairo_rectangle(cr, x * cs + 0.5, y * cs + 0.5, cs - 1, cs - 1);
@@ -1196,7 +1172,7 @@ edited_cave_add_object(CaveObject *object) {
 
     edited_cave->push_back_adopt(object);
     render_cave();      /* new object created, so re-render cave */
-    object_list_select_one_object(edited_cave->objects.back()); /* also make it selected; so it can be edited further */
+    object_list_select_one_object(edited_cave->objects.size() - 1); /* also make it selected; so it can be edited further */
 }
 
 
@@ -1235,8 +1211,8 @@ drawing_area_button_press_event(GtkWidget *widget, GdkEventButton *event, gpoint
      * (if mouse if over an element, the first click selected it.) */
     /* do not allow this doubleclick for visible region mode as that one does not select objects */
     if (event->type == GDK_2BUTTON_PRESS && action != TOOL_VISIBLE_REGION) {
-        if (rendered_cave->objects_order(clicked_x, clicked_y) != NULL)
-            object_properties(rendered_cave->objects_order(clicked_x, clicked_y));
+        if (rendered_cave->objects_order(clicked_x, clicked_y) != -1)
+            object_properties(edited_cave->objects.at(rendered_cave->objects_order(clicked_x, clicked_y)));
         else
             cave_properties(edited_cave, TRUE);
         return TRUE;
@@ -1246,26 +1222,27 @@ drawing_area_button_press_event(GtkWidget *widget, GdkEventButton *event, gpoint
         case TOOL_MOVE:
             /* action=move: now the user is selecting an object by the mouse click */
             if ((event->state & GDK_CONTROL_MASK) || (event->state & GDK_SHIFT_MASK)) {
-                CaveObject *clicked_on_object = rendered_cave->objects_order(clicked_x, clicked_y);
+                int clicked_on_object = rendered_cave->objects_order(clicked_x, clicked_y);
                 /* CONTROL or SHIFT PRESSED: multiple selection */
                 /* check if clicked on an object. */
-                if (clicked_on_object != NULL) {
+                if (clicked_on_object != -1) {
                     if (object_list_is_selected(clicked_on_object))
                         object_list_remove_from_selection(clicked_on_object);
                     else
                         object_list_add_to_selection(clicked_on_object);
                 }
             } else {
-                CaveObject *clicked_on_object = rendered_cave->objects_order(clicked_x, clicked_y);
+                int clicked_on_object = rendered_cave->objects_order(clicked_x, clicked_y);
                 /* CONTROL NOT PRESSED: single selection */
                 /* if the object clicked is not currently selected, we select it. if it is, do nothing, so a multiple selection remains. */
-                if (clicked_on_object) {
+                if (clicked_on_object != -1) {
                     /* check if currently selected. if yes, do nothing, as it would make multi-object drag&drops impossible. */
                     if (!object_list_is_selected(clicked_on_object))
                         object_list_select_one_object(clicked_on_object);
-                } else
+                } else {
                     /* if clicking on a non-object, deselect all */
                     object_list_clear_selection();
+                }
             }
 
             /* prepare for undo */
@@ -1275,7 +1252,7 @@ drawing_area_button_press_event(GtkWidget *widget, GdkEventButton *event, gpoint
         case TOOL_FREEHAND:
             /* freehand tool: draw points in each place. */
             /* if already the same element there, which is placed by an object, skip! */
-            if (rendered_cave->map(clicked_x, clicked_y) != gd_element_button_get(element_button) || rendered_cave->objects_order(clicked_x, clicked_y) == NULL)
+            if (rendered_cave->map(clicked_x, clicked_y) != gd_element_button_get(element_button) || rendered_cave->objects_order(clicked_x, clicked_y) == -1)
                 /* it places a point. and later, when dragging the mouse, it may place another points. */
                 edited_cave_add_object(new CavePoint(Coordinate(clicked_x, clicked_y), gd_element_button_get(element_button)));
             break;
@@ -1460,10 +1437,10 @@ drawing_area_motion_event(GtkWidget *widget, GdkEventMotion *event, gpointer dat
     if (action == TOOL_FREEHAND) {
         /* the freehand tool is different a bit. it draws single points automatically */
         /* but only to places where there is no such object already. */
-        if (rendered_cave->map(x, y) != gd_element_button_get(element_button) || rendered_cave->objects_order(x, y) == NULL) {
+        if (rendered_cave->map(x, y) != gd_element_button_get(element_button) || rendered_cave->objects_order(x, y) == -1) {
             edited_cave->push_back_adopt(new CavePoint(Coordinate(x, y), gd_element_button_get(element_button)));
             render_cave();  /* we do this here by hand; do not use changed flag; otherwise object_list_add_to_selection wouldn't work */
-            object_list_add_to_selection(edited_cave->objects.back());  /* this way all points will be selected together when using freehand */
+            object_list_add_to_selection(edited_cave->objects.size() - 1);  /* this way all points will be selected together when using freehand */
         }
         return TRUE;
     }
@@ -1512,8 +1489,8 @@ drawing_area_motion_event(GtkWidget *widget, GdkEventMotion *event, gpointer dat
             undo_move_flag = TRUE;
         }
 
-        for (std::set<CaveObject *>::iterator it = selected_objects.begin(); it != selected_objects.end(); ++it)
-            (*it)->move(Coordinate(dx, dy));
+        for (auto it = selected_objects.begin(); it != selected_objects.end(); ++it)
+            edited_cave->objects.at(*it)->move(Coordinate(dx, dy));
     }
 
     clicked_x = x;
@@ -1985,7 +1962,7 @@ cave_random_setup_cb(GtkWidget *widget, gpointer data) {
     int result = gtk_dialog_run(GTK_DIALOG(dialog));
     gtk_widget_destroy(dialog);
 
-    for (std::list<EditorAutoUpdate *>::const_iterator it = eau_s.begin(); it != eau_s.end(); ++it)
+    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
         delete *it;
 
     /* if not accepted by user, revert to original */
@@ -2155,8 +2132,7 @@ element_statistics_cb(GtkWidget *widget, gpointer data) {
     gtk_table_set_col_spacings(GTK_TABLE(table), 6);
     int row = 0;
     gtk_table_attach(GTK_TABLE(table), gd_label_new_leftaligned(_("<b>Size of visible area</b>")), 0, 1, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
-    // TRANSLATORS: like "visible size: 880 cells" in the cave statistics
-    gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf(_("%d cells"), size).c_str()), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
+    gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf("%d", size).c_str()), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
     row++;
     for (int i = 0; numwhat[i].what[0] != O_NONE; ++i) {
         gtk_table_attach(GTK_TABLE(table), gd_label_new_leftaligned(Printf("<b>%ms</b>", visible_name_no_attribute(numwhat[i].what[0])).c_str()), 0, 1, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
@@ -2353,7 +2329,7 @@ cave_colors_random_combo_cb(GtkWidget *widget, gpointer data) {
 
     /* and update combo boxes from cave */
     cave_colors_colorchange_update_disabled = TRUE; /* this is needed, otherwise all combos would want to update the pixbufs, one by one */
-    for (std::list<EditorAutoUpdate *>::const_iterator it = eau_s->begin(); it != eau_s->end(); ++it)
+    for (auto it = eau_s->begin(); it != eau_s->end(); ++it)
         (*it)->reload();
     cave_colors_colorchange_update_disabled = FALSE;
     cave_colors_update_element_pixbufs();
@@ -2396,7 +2372,7 @@ static void cave_colors_cb(GtkWidget *widget, gpointer data) {
     int result = gtk_dialog_run(GTK_DIALOG(dialog));
     gtk_widget_destroy(dialog);
 
-    for (std::list<EditorAutoUpdate *>::const_iterator it = eau_s.begin(); it != eau_s.end(); ++it)
+    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
         delete *it;
     /* if the new colors were not accepted by the user (escape pressed), we undo the changes. */
     if (result != GTK_RESPONSE_ACCEPT)
@@ -2462,20 +2438,26 @@ delete_selected_cb(GtkWidget *widget, gpointer data) {
         undo_save();
 
         /* delete all objects */
-        edited_cave->objects.remove_if(object_list_is_selected);
+        object_list_delete_selected();
         object_list_clear_selection();
         render_cave();
     }
 }
 
-/* put selected drawing elements to bottom.
-*/
+/* put selected drawing elements to bottom. */
 static void send_to_back_selected_cb(GtkWidget *widget, gpointer data) {
     g_return_if_fail(object_list_is_any_selected());
 
     undo_save();
-    std::stable_partition(edited_cave->objects.begin(), edited_cave->objects.end(), object_list_is_selected);
+
+    CaveObjectStore l = object_list_copy_of_selected();
+    object_list_delete_selected();
+    object_list_clear_selection();
+    for (auto it = l.rbegin(); it != l.rend(); ++it)            // reverse, as push_front also reverses order
+        edited_cave->objects.push_front_adopt((*it)->clone());
     render_cave();
+    for (int i = 0; i < (int)l.size(); ++i)
+        object_list_add_to_selection(i);
 }
 
 /* bring selected drawing element to top. */
@@ -2483,8 +2465,15 @@ static void bring_to_front_selected_cb(GtkWidget *widget, gpointer data) {
     g_return_if_fail(object_list_is_any_selected());
 
     undo_save();
-    std::stable_partition(edited_cave->objects.begin(), edited_cave->objects.end(), object_list_is_not_selected);
+
+    CaveObjectStore l = object_list_copy_of_selected();
+    object_list_delete_selected();
+    object_list_clear_selection();
+    for (auto it = l.begin(); it != l.end(); ++it)
+        edited_cave->objects.push_back_adopt((*it)->clone());
     render_cave();
+    for (int i = edited_cave->objects.size() - l.size(); i < (int)edited_cave->objects.size(); ++i)
+        object_list_add_to_selection(i);
 }
 
 /* enable currently selected objects on the currently viewed level only. */
@@ -2494,9 +2483,8 @@ show_object_this_level_only_cb(GtkWidget *widget, gpointer data) {
 
     undo_save();
 
-    for (std::set<CaveObject *>::iterator it = selected_objects.begin(); it != selected_objects.end(); ++it) {
-        CaveObject *obj = *it;
-
+    for (auto it = selected_objects.begin(); it != selected_objects.end(); ++it) {
+        CaveObject *obj = edited_cave->objects.at(*it);
         obj->disable_on_all();
         obj->seen_on[edit_level] = true;
     }
@@ -2510,9 +2498,8 @@ show_object_all_levels_cb(GtkWidget *widget, gpointer data) {
 
     undo_save();
 
-    for (std::set<CaveObject *>::iterator it = selected_objects.begin(); it != selected_objects.end(); ++it) {
-        CaveObject *obj = *it;
-
+    for (auto it = selected_objects.begin(); it != selected_objects.end(); ++it) {
+        CaveObject *obj = edited_cave->objects.at(*it);
         obj->enable_on_all();
     }
     render_cave();
@@ -2525,9 +2512,8 @@ show_object_on_this_level_cb(GtkWidget *widget, gpointer data) {
 
     undo_save();
 
-    for (std::set<CaveObject *>::iterator it = selected_objects.begin(); it != selected_objects.end(); ++it) {
-        CaveObject *obj = *it;
-
+    for (auto it = selected_objects.begin(); it != selected_objects.end(); ++it) {
+        CaveObject *obj = edited_cave->objects.at(*it);
         obj->seen_on[edit_level] = true;
     }
     render_cave();
@@ -2541,9 +2527,8 @@ hide_object_on_this_level_cb(GtkWidget *widget, gpointer data) {
     undo_save();
 
     int disappear = 0;
-    for (std::set<CaveObject *>::iterator it = selected_objects.begin(); it != selected_objects.end(); ++it) {
-        CaveObject *obj = *it;
-
+    for (auto it = selected_objects.begin(); it != selected_objects.end(); ++it) {
+        CaveObject *obj = edited_cave->objects.at(*it);
         obj->seen_on[edit_level] = false;
         /* an object should be visible on at least one level. */
         /* if it disappeared, switch it back, and remember that we will show an error message. */
@@ -2608,7 +2593,7 @@ paste_clipboard_cb(GtkWidget *widget, gpointer data) {
         /* WE ARE IN THE CAVESET ICON VIEW */
         GtkListStore *store = GTK_LIST_STORE(gtk_icon_view_get_model(GTK_ICON_VIEW(iconview_cavelist)));
 
-        for (std::list<CaveStored>::const_iterator it = cave_clipboard.begin(); it != cave_clipboard.end(); ++it)
+        for (auto it = cave_clipboard.begin(); it != cave_clipboard.end(); ++it)
             icon_view_add_cave(store, new CaveStored(*it));
         icon_view_update_pixbufs();
 
@@ -2616,23 +2601,18 @@ paste_clipboard_cb(GtkWidget *widget, gpointer data) {
         caveset->edited = TRUE;
     } else {
         /* WE ARE IN THE CAVE EDITOR */
-        std::list<CaveObject *> newly_added_objects;
-
         g_return_if_fail(!object_clipboard.empty());
 
-        /* we have a list of newly added (pasted) objects, so after pasting we can
-           select them. this is necessary, as only after pasting is render_cave() called,
-           which adds the new objects to the gtkliststore. otherwise that one would not
-           contain cave objects. the clipboard also cannot be used, as pointers are different */
-        for (CaveObjectStore::const_iterator it = object_clipboard.begin(); it != object_clipboard.end(); ++it) {
-            CaveObject *cloned = (*it)->clone();
-            edited_cave->objects.push_back_adopt(cloned);
-            newly_added_objects.push_back(cloned);
+        /* paste objects to cave */
+        for (auto it = object_clipboard.begin(); it != object_clipboard.end(); ++it) {
+            edited_cave->objects.push_back_adopt((*it)->clone());
         }
-
+        /* call render so that the object list is regenerated */
         render_cave();
+        /* select newly pasted objects, which are at the end of the container */
         object_list_clear_selection();
-        for_each(newly_added_objects.begin(), newly_added_objects.end(), object_list_add_to_selection);
+        for (int i = edited_cave->objects.size() - object_clipboard.size(); i < (int)edited_cave->objects.size(); ++i)
+            object_list_add_to_selection(i);
     }
 }
 
@@ -2692,7 +2672,7 @@ cut_selected_cb(GtkWidget *widget, gpointer data) {
         object_clipboard.clear();
 
         object_clipboard = object_list_copy_of_selected();
-        edited_cave->objects.remove_if(object_list_is_selected);
+        object_list_delete_selected();
 
         /* enable pasting */
         gtk_action_group_set_sensitive(actions_clipboard_paste, TRUE);
@@ -3992,7 +3972,7 @@ static void create_cave_editor(CaveSet *cs) {
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(scroll_window_objects), GTK_SHADOW_ETCHED_IN);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll_window_objects), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
 
-    object_list = gtk_list_store_new(NUM_EDITOR_COLUMNS, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_POINTER);
+    object_list = gtk_list_store_new(NUM_EDITOR_COLUMNS, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING, GDK_TYPE_PIXBUF, G_TYPE_STRING);
     object_list_tree_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(object_list));
     g_object_unref(object_list);
     g_signal_connect(G_OBJECT(gtk_tree_view_get_selection(GTK_TREE_VIEW(object_list_tree_view))), "changed", G_CALLBACK(object_list_selection_changed_signal), NULL);

@@ -62,7 +62,7 @@ CaveLine *CaveLine::clone() const {
 
 /// Draws the line.
 /// Uses Bresenham's algorithm, as descriped in Wikipedia.
-void CaveLine::draw(CaveRendered &cave) const {
+void CaveLine::draw(CaveRendered &cave, int order_idx) const {
     int x1 = p1.x;
     int y1 = p1.y;
     int x2 = p2.x;
@@ -84,9 +84,9 @@ void CaveLine::draw(CaveRendered &cave) const {
     int y = y1;
     for (int x = x1; x <= x2; x++) {
         if (steep)
-            cave.store_rc(y, x, element, this); /* and here we change them back, if needed */
+            cave.store_rc(y, x, element, order_idx); /* and here we change them back, if needed */
         else
-            cave.store_rc(x, y, element, this);
+            cave.store_rc(x, y, element, order_idx);
         error += dy;
         if (error * 2 >= dx) {
             y += ystep;

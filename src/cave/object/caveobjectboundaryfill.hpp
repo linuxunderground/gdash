@@ -37,7 +37,7 @@ public:
     CaveBoundaryFill(Coordinate _start, GdElementEnum _border_element, GdElementEnum _fill_element);
     CaveBoundaryFill(): CaveFill(GD_FLOODFILL_BORDER) {}
     virtual CaveBoundaryFill *clone() const;
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual std::string get_bdcff() const;
     virtual CaveBoundaryFill *clone_from_bdcff(const std::string &name, std::istream &is) const;
 

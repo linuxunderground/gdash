@@ -62,7 +62,7 @@ CaveRaster::CaveRaster(Coordinate _p1, Coordinate _p2, Coordinate _dist, GdEleme
         element(_element) {
 }
 
-void CaveRaster::draw(CaveRendered &cave) const {
+void CaveRaster::draw(CaveRendered &cave, int order_idx) const {
     /* reorder coordinates if not drawing from northwest to southeast */
     int x1 = p1.x, y1 = p1.y;
     int x2 = p2.x, y2 = p2.y;
@@ -77,7 +77,7 @@ void CaveRaster::draw(CaveRendered &cave) const {
 
     for (int y = y1; y <= y2; y += dy)
         for (int x = x1; x <= x2; x += dx)
-            cave.store_rc(x, y, element, this);
+            cave.store_rc(x, y, element, order_idx);
 }
 
 PropertyDescription const CaveRaster::descriptor[] = {

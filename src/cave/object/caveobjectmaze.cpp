@@ -273,7 +273,7 @@ void CaveMaze::set_seed(int s1, int s2, int s3, int s4, int s5) {
  * - if needed, convert it to braid maze or unicursal maze.
  * - resize the maze to the given path and wall width.
  */
-void CaveMaze::draw(CaveRendered &cave) const {
+void CaveMaze::draw(CaveRendered &cave, int order_idx) const {
     /* change coordinates if not in correct order */
     int x1 = p1.x;
     int y1 = p1.y;
@@ -348,11 +348,11 @@ void CaveMaze::draw(CaveRendered &cave) const {
             int xk = x1;
             for (int x = 0; x < w; x++)
                 for (int j = 0; j < (x % 2 == 0 ? path : wall); j++)
-                    cave.store_rc(xk++, yk, map(x, y) ? path_element : wall_element, this);
+                    cave.store_rc(xk++, yk, map(x, y) ? path_element : wall_element, order_idx);
 
             /* if width is smaller than requested, fill with wall */
             for (int x = xk; x <= x2; x++)
-                cave.store_rc(x, yk, wall_element, this);
+                cave.store_rc(x, yk, wall_element, order_idx);
 
             yk++;
         }
@@ -360,7 +360,7 @@ void CaveMaze::draw(CaveRendered &cave) const {
     /* if height is smaller than requested, fill with wall */
     for (int y = yk; y <= y2; y++)
         for (int x = x1; x <= x2; x++)
-            cave.store_rc(x, y, wall_element, this);
+            cave.store_rc(x, y, wall_element, order_idx);
 }
 
 PropertyDescription const CaveMaze::descriptor[] = {

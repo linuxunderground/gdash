@@ -132,7 +132,7 @@ public:
     void sound_play(GdSound sound, int x, int y);
     void clear_sounds();
     GdDirectionEnum iterate(GdDirectionEnum player_move, bool player_fire, bool suicide);
-    void store_rc(int x, int y, GdElementEnum element, CaveObject const *order);
+    void store_rc(int x, int y, GdElementEnum element, int order_idx);
 
     bool do_teleporter(int px, int py, GdDirectionEnum player_move);
     bool do_push(int x, int y, GdDirectionEnum player_move, bool player_fire);
@@ -146,12 +146,12 @@ public:
     void do_fall_roll_or_stop(int x, int y, GdDirectionEnum fall_dir, GdElementEnum bouncing);
 
     // Cave maps
-    CaveMap<CaveObject *> objects_order;    ///< two-dimensional map of cave; each cell is a pointer to the drawing object, which created this element. NULL if map or random.
-    CaveMap<int> hammered_reappear;         ///< integer map of cave; if non-zero, a brick wall will appear there
-    CaveMap<GdElementEnum> map;             ///< cave map
+    CaveMap<int> objects_order;         ///< two-dimensional map of cave; each cell is an index to the drawing object, which created this element. -1 if map or random
+    CaveMap<int> hammered_reappear;     ///< integer map of cave; if non-zero, a brick wall will appear there
+    CaveMap<GdElementEnum> map;         ///< cave map
 
     // Variables for random number generation
-    GdInt render_seed;                ///< the seed value, which was used to render the cave, is saved here. will be used by record&playback
+    GdInt render_seed;                  ///< the seed value, which was used to render the cave, is saved here. will be used by record&playback
     RandomGenerator random;             ///< random number generator of rendered cave
     C64RandomGenerator c64_rand;        ///< used for predictable random generator during the game.
 

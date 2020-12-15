@@ -56,7 +56,7 @@ CaveRectangle::CaveRectangle(Coordinate _p1, Coordinate _p2, GdElementEnum _elem
 }
 
 /* rectangle, frame only */
-void CaveRectangle::draw(CaveRendered &cave) const {
+void CaveRectangle::draw(CaveRendered &cave, int order_idx) const {
     /* reorder coordinates if not drawing from northwest to southeast */
     int x1 = p1.x;
     int y1 = p1.y;
@@ -68,12 +68,12 @@ void CaveRectangle::draw(CaveRendered &cave) const {
         std::swap(x1, x2);
 
     for (int x = x1; x <= x2; x++) {
-        cave.store_rc(x, y1, element, this);
-        cave.store_rc(x, y2, element, this);
+        cave.store_rc(x, y1, element, order_idx);
+        cave.store_rc(x, y2, element, order_idx);
     }
     for (int y = y1; y <= y2; y++) {
-        cave.store_rc(x1, y, element, this);
-        cave.store_rc(x2, y, element, this);
+        cave.store_rc(x1, y, element, order_idx);
+        cave.store_rc(x2, y, element, order_idx);
     }
 }
 

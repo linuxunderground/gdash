@@ -47,7 +47,7 @@ private:
 public:
     CaveRandomFill(Coordinate _p1, Coordinate _p2);
     CaveRandomFill(): CaveRectangular(GD_RANDOM_FILL) {}
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveRandomFill *clone() const;
     void set_random_fill(GdElementEnum initial, GdElementEnum e1, GdElementEnum e2, GdElementEnum e3, GdElementEnum e4);
     void set_random_prob(int i1, int i2, int i3, int i4);

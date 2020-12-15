@@ -46,7 +46,7 @@ private:
 public:
     CaveJoin(Coordinate _dist, GdElementEnum _search_element, GdElementEnum _put_element, bool _backward = false);
     CaveJoin(): CaveObject(GD_JOIN) {}
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveJoin *clone() const;
     virtual std::string get_bdcff() const;
     virtual CaveJoin *clone_from_bdcff(const std::string &name, std::istream &is) const;

@@ -38,7 +38,7 @@ public:
     CaveFillRect(Coordinate _p1, Coordinate _p2, GdElementEnum _element, GdElementEnum _fill_element);
     CaveFillRect(): CaveRectangular(GD_FILLED_RECTANGLE) {}
     virtual CaveFillRect *clone() const;
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual std::string get_bdcff() const;
     virtual CaveFillRect *clone_from_bdcff(const std::string &name, std::istream &is) const;
 

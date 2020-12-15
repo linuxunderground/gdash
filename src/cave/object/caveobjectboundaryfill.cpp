@@ -80,7 +80,7 @@ void CaveBoundaryFill::draw_proc(CaveRendered &cave, CaveMap<bool> &filled, int 
 /// Then it draws the final fill elements using this map.
 /// @param cave The cave to draw in.
 /// @param level The level the cave is rendered on.
-void CaveBoundaryFill::draw(CaveRendered &cave) const {
+void CaveBoundaryFill::draw(CaveRendered &cave, int order_idx) const {
     /* draw_proc fills the area 'true'. */
     /* after the fill, we change all filled cells to the fill_element. */
     CaveMap<bool> filled(cave.w, cave.h);
@@ -88,7 +88,7 @@ void CaveBoundaryFill::draw(CaveRendered &cave) const {
     for (int y = 0; y < cave.h; y++)
         for (int x = 0; x < cave.w; x++)
             if (filled(x, y))
-                cave.store_rc(x, y, fill_element, this);
+                cave.store_rc(x, y, fill_element, order_idx);
 }
 
 PropertyDescription const CaveBoundaryFill::descriptor[] = {

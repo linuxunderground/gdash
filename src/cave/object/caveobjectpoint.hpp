@@ -36,7 +36,7 @@ private:
 public:
     CavePoint(Coordinate _p, GdElementEnum _element);
     CavePoint(): CaveObject(GD_POINT) {}
-    virtual void draw(CaveRendered &cave) const;
+    virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CavePoint *clone() const;
     virtual std::string get_bdcff() const;
     virtual CavePoint *clone_from_bdcff(const std::string &name, std::istream &is) const;
