@@ -345,7 +345,7 @@ static int crli_export(CaveStored const &to_convert, const int level, guint8 *co
 }
 
 void
-gd_export_cave_to_crli_cavefile(CaveStored *cave, int level, const char *filename) {
+gd_export_cave_to_crli_cavefile(CaveStored const &cave, int level, const char *filename) {
     guint8 data[1024];
     int size;
     GError *error = NULL;
@@ -355,7 +355,7 @@ gd_export_cave_to_crli_cavefile(CaveStored *cave, int level, const char *filenam
     data[0x2] = 'D';
     data[0x3] = 'L';
     data[0x4] = 'P';
-    size = crli_export(*cave, level, data + 5);
+    size = crli_export(cave, level, data + 5);
     if (!g_file_set_contents(filename, (gchar *)data, size + 5, &error)) {
         /* could not save properly */
         gd_warning("%s: %s", filename, error->message);
@@ -364,7 +364,7 @@ gd_export_cave_to_crli_cavefile(CaveStored *cave, int level, const char *filenam
 }
 
 
-void gd_export_caves_to_crli_cavepack(const std::vector<CaveStored *> &caves, int level, const char *filename) {
+void gd_export_caves_to_crli_cavepack(const std::vector<CaveStored> &caves, int level, const char *filename) {
     GError *error = NULL;
     const int start = 0x6ffa;
     guint8 out[0xcc00 - start + 1024]; /* max number of cavepack + 1024 so dont worry about buffer overrun :P */
@@ -392,18 +392,13 @@ void gd_export_caves_to_crli_cavepack(const std::vector<CaveStored *> &caves, in
     pos = 0x70a2; /* first available byte; before that we have space for the name */
 
     for (unsigned n = 0; n < caves.size(); ++n) {
-        CaveStored *cave = caves[n];
-        int bytes;
-        gunichar ch;
-        const char *namepos;
-        gboolean exportname;
-
-        if (i >= 48) {
+        if (n >= 48) {
             gd_critical("maximum of 48 caves in a crli cavepack");
             break;
         }
 
-        bytes = crli_export(*cave, level, out + pos - start);
+        CaveStored const &cave = caves[n];
+        int bytes = crli_export(cave, level, out + pos - start);
 
         if (pos + bytes > 0xcbff) {
             gd_critical("run out of data space, not writing this cave");
@@ -412,16 +407,16 @@ void gd_export_caves_to_crli_cavepack(const std::vector<CaveStored *> &caves, in
 
         out[0x7000 - start + i] = pos % 256; /* lsb */
         out[0x7030 - start + i] = pos / 256; /* msb */
-        out[0x7060 - start + i] = cave->selectable ? 0 : 1; /* selection table (inverted!) */
+        out[0x7060 - start + i] = cave.selectable ? 0 : 1; /* selection table (inverted!) */
 
         /* write name */
         for (int c = 0; c < 14; c++) /* fill with space */
             out[pos - start - 14 + c] = 0x20;
 
-        exportname = TRUE;
-        namepos = cave->name.c_str();
+        gboolean exportname = TRUE;
+        const char *namepos = cave.name.c_str();
         int c = 0;
-        ch = g_utf8_get_char(namepos);
+        gunichar ch = g_utf8_get_char(namepos);
         while (c < 14 && ch != 0) {
             bool succ = false;
 

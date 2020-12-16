@@ -89,7 +89,7 @@ public:
     CaveObjectStore objects;                    ///< Stores cave drawing objects
 
     /// Returns true, if it has different levels.
-    bool has_levels();
+    bool has_levels() const;
     void set_gdash_defaults();
 
     /// For convenience - add object to cave.

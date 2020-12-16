@@ -98,7 +98,7 @@ void ShowHighScoreCommand::execute() {
 
     for (int i = -1; i < (int) app->caveset->caves.size(); ++i) {
         /* is this one a cave? if so, store its pointer. */
-        CaveStored *cave = (i == -1) ? NULL : &app->caveset->cave(i);
+        CaveStored *cave = (i == -1) ? NULL : &app->caveset->caves[i];
         /* select the highscore table; for the caveset or for the cave */
         HighScoreTable *scores = (cave == NULL) ? &app->caveset->highscore : &cave->highscore;
 
@@ -132,7 +132,7 @@ void ShowStatisticsCommand::execute() {
     /* make table */
     std::string text;
     for (unsigned i = 0; i < app->caveset->caves.size(); ++i) {
-        CaveStored &cave = app->caveset->cave(i);
+        CaveStored &cave = app->caveset->caves[i];
         if (i != 0)
             text += "\n";
         text += Printf("%c%s: %c%s%c\n", GD_COLOR_INDEX_WHITE, _("Cave"), GD_COLOR_INDEX_YELLOW, cave.name, GD_COLOR_INDEX_LIGHTBLUE);
@@ -191,9 +191,9 @@ void ShowCaveInfoCommand::execute() {
     if (app->caveset->remark != "")
         s += Printf("%c%s\n", GD_COLOR_INDEX_LIGHTBLUE, app->caveset->remark);
     for (unsigned i = 0; i < app->caveset->caves.size(); ++i) {
+        CaveStored &cave = app->caveset->caves[i];
         if (s != "")
             s += "\n";
-        CaveStored &cave = app->caveset->cave(i);
         s += caveinfo_text(cave);
     }
 

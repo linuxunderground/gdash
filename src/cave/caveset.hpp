@@ -25,10 +25,11 @@
 
 #include "config.h"
 
+#include <vector>
+
 #include "cave/cavetypes.hpp"
 #include "cave/helper/cavehighscore.hpp"
 #include "cave/helper/reflective.hpp"
-#include "cave/helper/adoptingcontainer.hpp"
 #include "cave/cavestored.hpp"
 
 /// @ingroup Cave
@@ -61,20 +62,16 @@ public:
     GdInt last_selected_cave;       ///< If running a game, the index of the selected gave is stored here
     GdInt last_selected_level;      ///< If running a game, the level of the selected gave is stored here
 
-    AdoptingContainer<CaveStored> caves;
+    std::vector<CaveStored> caves;
 
     void save_to_file(const char *filename);
     void set_name_from_filename(const char *filename);
 
-    bool has_replays() const;
     bool has_caves() const {
         return !caves.empty();
     }
     bool has_levels() const;
-    CaveStored &cave(unsigned i) const {
-        return *(caves.at(i));
-    }
-    int cave_index(CaveStored const *cave) const;
+    bool has_replays() const;
     int first_selectable_cave_index() const;
     unsigned checksum() const;
 

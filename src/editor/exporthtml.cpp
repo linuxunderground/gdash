@@ -126,7 +126,7 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
     /* cave names, descriptions, hrefs */
     contents += "<DL>\n";
     for (unsigned n = 0; n < caveset.caves.size(); n++) {
-        CaveStored &cave = caveset.cave(n);
+        CaveStored &cave = caveset.caves[n];
 
         contents += Printf("<DT><A HREF=\"#cave%03d\">%s</A></DT>\n", n + 1, cave.name);
         if (cave.description != "")
@@ -145,7 +145,7 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
         }
 
         /* rendering cave for png: seed=0 */
-        CaveStored &cave = caveset.cave(i);
+        CaveStored &cave = caveset.caves[i];
         CaveRendered rendered(cave, 0, 0);
 
         /* check cave to see if we have amoeba or magic wall. properties will be shown in html, if so. */

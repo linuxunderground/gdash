@@ -34,6 +34,6 @@ struct PropertyDescription;
 
 void save_to_bdcff(CaveSet &caveset, std::list<std::string> &out);
 
-void save_properties(std::list<std::string> &out, Reflective &str, Reflective &str_def, int ratio, PropertyDescription const *prop_desc);
+void save_properties(std::list<std::string> &out, Reflective const &str, Reflective const &str_def, int ratio, PropertyDescription const *prop_desc);
 
 #endif

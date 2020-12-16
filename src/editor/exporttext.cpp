@@ -50,7 +50,7 @@ void gd_save_text(char *textname, CaveSet &caveset) {
         std::string contents;
         GError *error = NULL;
 
-        CaveStored &cave = caveset.cave(i);
+        CaveStored &cave = caveset.caves[i];
         CaveRendered rendered(cave, 0, 0);
 
         int w = cave.w;

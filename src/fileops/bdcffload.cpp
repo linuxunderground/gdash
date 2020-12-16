@@ -763,10 +763,7 @@ CaveSet load_from_bdcff(const char *contents) {
     /* PROCESS CAVES */
     /* xxx const iterator cannot be used */
     for (std::list<BdcffFile::CaveInfo>::iterator it = file.caves.begin(); it != file.caves.end(); ++it) {
-        CaveStored *pcave = new CaveStored(default_cave);
-        CaveStored &cave = *pcave;          /* use it as a reference, too */
-
-        cs.caves.push_back_adopt(pcave);   /* add new cave */
+        CaveStored cave = default_cave;
 
         cave_process_all_tags(cave, it->properties);
 
@@ -871,6 +868,8 @@ CaveSet load_from_bdcff(const char *contents) {
             replay.player_name = "???";
             replay_process_tag(replay, "Movements", *dit);  /* try to interpret it as a bdcff replay */
         }
+        
+        cs.caves.push_back(std::move(cave));   /* add new cave */
     }
 
     /* old bdcff files hack. explanation follows. */
@@ -885,7 +884,7 @@ CaveSet load_from_bdcff(const char *contents) {
         gd_message("No BDCFF version, or 0.32. Using unspecified-intermission-size hack.");
 
         for (unsigned int i = 0; i < cs.caves.size(); ++i) {
-            CaveStored &cav = cs.cave(i);
+            CaveStored &cav = cs.caves[i];
 
             /* only applies to intermissions */
             /* not applied to mapped caves, as maps are filled with initial border, if the map read is smaller */
@@ -910,7 +909,7 @@ CaveSet load_from_bdcff(const char *contents) {
 
     // check for replays which are problematic
     for (unsigned int i = 0; i < cs.caves.size(); ++i)
-        gd_cave_check_replays(cs.cave(i), true, false, false);
+        gd_cave_check_replays(cs.caves[i], true, false, false);
 
     // return the created caveset.
     return cs;

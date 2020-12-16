@@ -52,7 +52,7 @@ static void write_highscore_func(std::list<std::string> &out, HighScoreTable con
 ///                 i.e. if a property in str has the same value as in str_def, it is not saved.
 /// @param ratio The cave size, for ratio types. Set to cave->w*cave->h when calling.
 /// @todo rename
-void save_properties(std::list<std::string> &out, Reflective &str, Reflective &str_def, int ratio, PropertyDescription const *prop_desc) {
+void save_properties(std::list<std::string> &out, Reflective const &str, Reflective const &str_def, int ratio, PropertyDescription const *prop_desc) {
     bool should_write = false;
     const char *identifier = NULL;
     BdcffFormat line;
@@ -313,7 +313,7 @@ void save_to_bdcff(CaveSet &caveset, std::list<std::string> &out) {
     for (unsigned int i = 0; i < O_MAX; i++)
         gd_element_properties[i].character_new = gd_element_properties[i].character;
     for (unsigned int i = 0; i < caveset.caves.size(); i++) {
-        CaveStored &cave = caveset.cave(i);
+        CaveStored &cave = caveset.caves[i];
 
         // if they have a map (random elements+object based maps do not need characters)
         if (!cave.map.empty()) {
@@ -347,7 +347,7 @@ void save_to_bdcff(CaveSet &caveset, std::list<std::string> &out) {
 
     // caves data
     for (unsigned int i = 0; i < caveset.caves.size(); ++i)
-        outfile.caves.push_back(caveset_save_cave_func(caveset.cave(i)));
+        outfile.caves.push_back(caveset_save_cave_func(caveset.caves[i]));
 
     // now convert it to an output file.
     // move all strings created to the output list of strings in sections.

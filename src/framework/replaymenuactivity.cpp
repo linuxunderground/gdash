@@ -49,7 +49,7 @@ ReplayMenuActivity::ReplayMenuActivity(App *app)
 
     /* for all caves */
     for (unsigned n = 0; n < app->caveset->caves.size(); ++n) {
-        CaveStored &cave = app->caveset->cave(n);
+        CaveStored &cave = app->caveset->caves[n];
 
         /* if cave has replays... */
         if (!cave.replays.empty()) {

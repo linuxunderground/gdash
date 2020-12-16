@@ -590,7 +590,7 @@ CaveStored::CaveStored() {
 }
 
 
-bool CaveStored::has_levels() {
+bool CaveStored::has_levels() const {
     PropertyDescription const *prop_desc = get_description_array();
     
     /* if we find any cave variable which has levels AND one of the levels
@@ -600,7 +600,7 @@ bool CaveStored::has_levels() {
         switch (prop.type)  {
             case GD_TYPE_BOOLEAN_LEVELS:
                 {
-                    GdBool *arr = this->get<GdBoolLevels>(prop.prop);
+                    GdBool const *arr = this->get<GdBoolLevels>(prop.prop);
                     for (unsigned j = 1; j < 5; ++j)
                         if (arr[0] != arr[j])
                             return true;
@@ -608,7 +608,7 @@ bool CaveStored::has_levels() {
                 break;
             case GD_TYPE_INT_LEVELS:
                 {
-                    GdInt *arr = this->get<GdIntLevels>(prop.prop);
+                    GdInt const *arr = this->get<GdIntLevels>(prop.prop);
                     for (unsigned j = 1; j < 5; ++j)
                         if (arr[0] != arr[j])
                             return true;
@@ -616,7 +616,7 @@ bool CaveStored::has_levels() {
                 break;
             case GD_TYPE_PROBABILITY_LEVELS:
                 {
-                    GdProbability *arr = this->get<GdProbabilityLevels>(prop.prop);
+                    GdProbability const *arr = this->get<GdProbabilityLevels>(prop.prop);
                     for (unsigned j = 1; j < 5; ++j)
                         if (arr[0] != arr[j])
                             return true;

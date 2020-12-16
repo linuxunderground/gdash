@@ -1876,9 +1876,9 @@ int C64Import::cave_copy_from_crli(CaveStored &cave, const guint8 *data, int rem
 
 
 /** deluxe caves 3 effect */
-static void deluxe_caves_3_add_specials(std::vector<CaveStored *> & caveset) {
+static void deluxe_caves_3_add_specials(std::vector<CaveStored> & caveset) {
     for (size_t i = 0; i < caveset.size(); ++i) {
-        CaveStored &cave = *caveset[i];
+        CaveStored &cave = caveset[i];
         SetLoggerContextForFunction scf(cave.name);
 
         cave.snap_element = O_EXPLODE_1;
@@ -1904,9 +1904,9 @@ static void deluxe_caves_3_add_specials(std::vector<CaveStored *> & caveset) {
 }
 
 /// Crazy Dream 7 hacks
-static void crazy_dream_7_add_specials(std::vector<CaveStored *> & caveset) {
+static void crazy_dream_7_add_specials(std::vector<CaveStored> & caveset) {
     for (size_t i = 0; i < caveset.size(); ++i) {
-        CaveStored &cave = *caveset[i];
+        CaveStored &cave = caveset[i];
 
         if (cave.name == "Crazy maze")
             cave.skeletons_needed_for_pot = 0;
@@ -1917,9 +1917,9 @@ static void crazy_dream_7_add_specials(std::vector<CaveStored *> & caveset) {
 /// This function adds some hardcoded elements to a Crazy Dream 9 cave.
 /// Crazy Dream 9 had some caves and random fills, which were not encoded in the
 /// cave data.
-static void crazy_dream_9_add_specials(std::vector<CaveStored *> & caveset) {
+static void crazy_dream_9_add_specials(std::vector<CaveStored> & caveset) {
     for (size_t i = 0; i < caveset.size(); ++i) {
-        CaveStored &cave = *caveset[i];
+        CaveStored &cave = caveset[i];
 
         /* check cave name and the checksum. both are hardcoded here */
         if (cave.name == "Rockfall") {
@@ -1970,9 +1970,9 @@ static void crazy_dream_9_add_specials(std::vector<CaveStored *> & caveset) {
 }
 
 
-static void masters_boulder_add_hack(std::vector<CaveStored *> & caveset) {
+static void masters_boulder_add_hack(std::vector<CaveStored> & caveset) {
     for (size_t i = 0; i < caveset.size(); ++i) {
-        CaveStored &cave = *caveset[i];
+        CaveStored &cave = caveset[i];
         SetLoggerContextForFunction scf(cave.name);
 
         switch (i) {
@@ -1999,11 +1999,11 @@ C64Import::GdCavefileFormat C64Import::imported_get_format(const guint8 *buf) {
 /// Load caveset from memory buffer.
 /// Loads the caveset from a memory buffer.
 /// @return a vector of newly created caves.
-std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf, int length) {
+std::vector<CaveStored> C64Import::caves_import_from_buffer(const guint8 *buf, int length) {
     gboolean numbering;
     int intermissionnum, num;
     int cavelength;
-    std::vector<CaveStored *> caveset;
+    std::vector<CaveStored> caveset;
 
     if (length != -1 && length < 12) {
         gd_critical("buffer too short to be a GDash datafile");
@@ -2045,8 +2045,7 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
     while (bufp < length) {
         int insertpos = -1; /* default is to append cave to caveset */
 
-        CaveStored *new_cave_p = new CaveStored;
-        CaveStored &newcave = *new_cave_p;
+        CaveStored newcave;
 
         cavelength = 0; /* to avoid compiler warning */
 
@@ -2129,14 +2128,13 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
         }
 
         if (cavelength == -1) {
-            delete new_cave_p;
             gd_critical("Aborting cave import.");
             break;
         }
         if (insertpos < 0)
-            caveset.push_back(new_cave_p);
+            caveset.push_back(std::move(newcave));
         else
-            caveset.insert(caveset.begin() + insertpos, new_cave_p);
+            caveset.insert(caveset.begin() + insertpos, std::move(newcave));
         cavenum++;
         bufp += cavelength;
 
@@ -2155,13 +2153,13 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
         if ((buf[2 + 0x1f0] != buf[2 + 0x1f1] - 1) || (buf[2 + 0x1f0] != 0x19 && buf[2 + 0x1f0] != 0x0e)) {
             bool standard = (caveset.size() % 5) == 0; /* cave count % 5 != 0 -> nonstandard */
             for (unsigned n = 0; standard && n < caveset.size(); ++n)
-                if ((n % 5 == 4 && !caveset[n]->intermission) || (n % 5 != 4 && caveset[n]->intermission))
+                if ((n % 5 == 4 && !caveset[n].intermission) || (n % 5 != 4 && caveset[n].intermission))
                     standard = false; /* 4 cave, 1 intermission */
 
             /* if test passed, update selectability */
             if (standard)
                 for (unsigned n = 0; n < caveset.size(); ++n)
-                    caveset[n]->selectable = (n % 5) == 0;
+                    caveset[n].selectable = (n % 5) == 0;
         }
 
     /* try to give some names for the caves */
@@ -2171,25 +2169,24 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
     /* use numbering instead of letters, if following formats or too many caves (as we would run out of letters) */
     numbering = format == GD_FORMAT_PLC || format == GD_FORMAT_CRLI || caveset.size() > 26;
     for (unsigned n = 0; n < caveset.size(); ++n) {
-        if (caveset[n]->name != "") /* if it already has a name, skip */
+        CaveStored &cave = caveset[n];
+        if (cave.name != "") /* if it already has a name, skip */
             continue;
 
-        if (caveset[n]->intermission) {
-            /* intermission */
+        if (cave.intermission) {
             if (numbering)
-                caveset[n]->name = Printf(_("Intermission %02d"), num);
+                cave.name = Printf(_("Intermission %02d"), num);
             else
-                caveset[n]->name = Printf(_("Intermission %d"), intermissionnum);
+                cave.name = Printf(_("Intermission %d"), intermissionnum);
         } else {
-            /* normal cave */
             if (numbering)
-                caveset[n]->name = Printf(_("Cave %02d"), num);
+                cave.name = Printf(_("Cave %02d"), num);
             else
-                caveset[n]->name = Printf(_("Cave %c"), char('A' - 1 + cavenum));
+                cave.name = Printf(_("Cave %c"), char('A' - 1 + cavenum));
         }
 
         num++;
-        if (caveset[n]->intermission)
+        if (cave.intermission)
             intermissionnum++;
         else
             cavenum++;
@@ -2200,7 +2197,7 @@ std::vector<CaveStored *> C64Import::caves_import_from_buffer(const guint8 *buf,
         for (unsigned n = 0; n < caveset.size(); ++n)
             /* make selectable if not an intermission. */
             /* also selectable, if it was selectable originally, for some reason. */
-            caveset[n]->selectable = caveset[n]->selectable || !caveset[n]->intermission;
+            caveset[n].selectable = caveset[n].selectable || !caveset[n].intermission;
 
     /* add hacks */
     if (hack == Deluxe_Caves_3)

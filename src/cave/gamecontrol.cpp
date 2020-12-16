@@ -192,7 +192,7 @@ void GameControl::load_cave() {
     switch (type) {
         case TYPE_NORMAL:
             /* specified cave from memory; render the cave with a randomly selected seed */
-            original_cave = &caveset->cave(cave_num);
+            original_cave = &caveset->caves[cave_num];
             /* for playing: seed=random */
             seed = g_random_int_range(0, GD_CAVE_SEED_MAX);
             played_cave = std::make_unique<CaveRendered>(*original_cave, level_num, seed);

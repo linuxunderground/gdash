@@ -204,7 +204,7 @@ int main(int argc, char *argv[]) {
         }
 
         /* rendering cave for png: seed=0 */
-        CaveRendered renderedcave(caveset.cave(0), 0, 0);
+        CaveRendered renderedcave(caveset.caves[0], 0, 0);
         GTKPixbufFactory pf;
         GTKScreen scr(pf, NULL);
         EditorCellRenderer cr(scr, gd_theme);

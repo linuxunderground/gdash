@@ -45,7 +45,7 @@ public:
     template <class KLASS, class MEMBERTYPE, unsigned COUNT>
     static std::unique_ptr<GetterBase> create_new(MEMBERTYPE(KLASS::*ptr)[COUNT]);
 
-    virtual ~GetterBase() {}
+    virtual ~GetterBase() = default;
 
 protected:
     /** Create a GetterBase, which remembers the size or
@@ -104,7 +104,7 @@ GetterForType<MEMBERTYPE>::GetterForType(unsigned count)
 template <class KLASS, class MEMBERTYPE>
 class Getter: public GetterForType<MEMBERTYPE> {
 private:
-    MEMBERTYPE KLASS::*const ptr;      ///< The pointer to the member of the given object (class)
+    MEMBERTYPE KLASS::* const ptr;      ///< The pointer to the member of the given object (class)
 public:
     explicit Getter(MEMBERTYPE KLASS::*ptr, unsigned count);
     virtual MEMBERTYPE &get(Reflective &o) const;
@@ -145,7 +145,7 @@ MEMBERTYPE &Getter<KLASS, MEMBERTYPE>::get(Reflective &o) const {
  */
 template <class KLASS, class MEMBERTYPE>
 std::unique_ptr<GetterBase> GetterBase::create_new(MEMBERTYPE KLASS::*ptr) {
-    return std::unique_ptr<GetterBase>(new Getter<KLASS, MEMBERTYPE>(ptr, 1));
+    return std::make_unique<Getter<KLASS, MEMBERTYPE>>(ptr, 1);
 }
 
 /**
@@ -159,7 +159,7 @@ std::unique_ptr<GetterBase> GetterBase::create_new(MEMBERTYPE KLASS::*ptr) {
  */
 template <class KLASS, class MEMBERTYPE, unsigned COUNT>
 std::unique_ptr<GetterBase> GetterBase::create_new(MEMBERTYPE(KLASS::*ptr)[COUNT]) {
-    return std::unique_ptr<GetterBase>(new Getter<KLASS, MEMBERTYPE[COUNT]>(ptr, COUNT));
+    return std::make_unique<Getter<KLASS, MEMBERTYPE[COUNT]>>(ptr, COUNT);
 }
 
 /**
@@ -199,14 +199,17 @@ struct PropertyDescription {
  * A base class for reflective classes.
  *
  * A requirement for reflective classes is to be able to
- * provide an array of PropertyDescriptions, which describe
- * their data members.
+ * provide an array of PropertyDescriptions,
+ * which describe their data members.
  */
 class Reflective {
 public:
     virtual PropertyDescription const *get_description_array() const = 0;
-    virtual ~Reflective() {}
-    template <class MEMBERTYPE> MEMBERTYPE &get(std::unique_ptr<GetterBase> const &prop);
+    virtual ~Reflective() = default;
+    template <class MEMBERTYPE> MEMBERTYPE & get(std::unique_ptr<GetterBase> const & prop);
+    template <class MEMBERTYPE> MEMBERTYPE const & get(std::unique_ptr<GetterBase> const & prop) const {
+        return const_cast<Reflective *>(this)->get<MEMBERTYPE>(prop);
+    }
 };
 
 /**

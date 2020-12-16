@@ -178,9 +178,9 @@ void TitleScreenActivity::redraw_event(bool full) const {
     } else {
         // TRANSLATORS: Cave is the name of the cave to play
         if (caveset_has_levels) {
-            app->font_manager->blittext_n(0, y_caveline, _("%cCave: %c%s%c/%c%d"), GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, app->caveset->cave(cavenum).name, GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, levelnum + 1);
+            app->font_manager->blittext_n(0, y_caveline, _("%cCave: %c%s%c/%c%d"), GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, app->caveset->caves[cavenum].name, GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, levelnum + 1);
         } else {
-            app->font_manager->blittext_n(0, y_caveline, _("%cCave: %c%s%c"), GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, app->caveset->cave(cavenum).name);
+            app->font_manager->blittext_n(0, y_caveline, _("%cCave: %c%s%c"), GD_COLOR_INDEX_WHITE, GD_COLOR_INDEX_YELLOW, app->caveset->caves[cavenum].name);
         }
     }
 
@@ -192,7 +192,7 @@ static int previous_selectable_cave(CaveSet &caveset, unsigned cavenum) {
     unsigned cn = cavenum;
     while (cn > 0) {
         cn--;
-        if (gd_all_caves_selectable || caveset.cave(cn).selectable)
+        if (gd_all_caves_selectable || caveset.caves[cn].selectable)
             return cn;
     }
 
@@ -205,7 +205,7 @@ static int next_selectable_cave(CaveSet &caveset, unsigned cavenum) {
     unsigned cn = cavenum;
     while (cn + 1 < caveset.caves.size()) {
         cn++;
-        if (gd_all_caves_selectable || caveset.cave(cn).selectable)
+        if (gd_all_caves_selectable || caveset.caves[cn].selectable)
             return cn;
     }
 
