@@ -209,7 +209,7 @@ int main(int argc, char *argv[]) {
         GTKScreen scr(pf, NULL);
         EditorCellRenderer cr(scr, gd_theme);
 
-        GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(&renderedcave, cr, size_x, size_y, true, false);
+        GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(renderedcave, cr, size_x, size_y, true, false);
         GError *error = NULL;
         if (!gdk_pixbuf_save(pixbuf, png_filename, "png", &error, "compression", "9", NULL)) {
             gd_critical("Error saving PNG image %s: %s", png_filename, error->message);

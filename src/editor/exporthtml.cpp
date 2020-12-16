@@ -164,7 +164,7 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
 
         /* save image */
         char *pngname = g_strdup_printf("%s_%03d.png", pngoutbasename, i + 1);
-        GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(&rendered, cr, 0, 0, true, false);
+        GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(rendered, cr, 0, 0, true, false);
         GError *error = NULL;
         gdk_pixbuf_save(pixbuf, pngname, "png", &error, "compression", "9", NULL);
         if (error) {

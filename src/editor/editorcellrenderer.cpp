@@ -260,27 +260,27 @@ GdkPixbuf *EditorCellRenderer::combo_pixbuf_simple(GdElementEnum element) {
  * @param game_view If true, a more simplistic view is generated (no arrows on creatures)
  * @param border If true, a 2pixel black border is added
  */
-GdkPixbuf *gd_drawcave_to_pixbuf(const CaveRendered *cave, EditorCellRenderer &cr, int width, int height, bool game_view, bool border) {
+GdkPixbuf *gd_drawcave_to_pixbuf(const CaveRendered &cave, EditorCellRenderer &cr, int width, int height, bool game_view, bool border) {
 
     int x1, y1, x2, y2;
     int borderadd = border ? 4 : 0, borderpos = border ? 2 : 0;
 
-    g_assert(!cave->map.empty());
+    g_assert(!cave.map.empty());
     if (game_view) {
         /* if showing the visible part only */
-        x1 = cave->x1;
-        y1 = cave->y1;
-        x2 = cave->x2;
-        y2 = cave->y2;
+        x1 = cave.x1;
+        y1 = cave.y1;
+        x2 = cave.x2;
+        y2 = cave.y2;
     } else {
         /* showing entire cave - for example, overview in editor */
         x1 = 0;
         y1 = 0;
-        x2 = cave->w - 1;
-        y2 = cave->h - 1;
+        x2 = cave.w - 1;
+        y2 = cave.h - 1;
     }
 
-    cr.select_pixbuf_colors(cave->color0, cave->color1, cave->color2, cave->color3, cave->color4, cave->color5);
+    cr.select_pixbuf_colors(cave.color0, cave.color1, cave.color2, cave.color3, cave.color4, cave.color5);
 
     /* get size of one cell in the original pixbuf */
     int cell_size = cr.get_cell_pixbuf_size();
@@ -293,14 +293,14 @@ GdkPixbuf *gd_drawcave_to_pixbuf(const CaveRendered *cave, EditorCellRenderer &c
     /* take visible part into consideration */
     for (int y = y1; y <= y2; y++)
         for (int x = x1; x <= x2; x++) {
-            GdElementEnum element = cave->map(x, y);
+            GdElementEnum element = cave.map(x, y);
             int draw;
 
             if (game_view) {
                 /* visual effects */
                 switch (element) {
                     case O_DIRT:
-                        element = cave->dirt_looks_like;
+                        element = cave.dirt_looks_like;
                         break;
                     case O_EXPANDING_WALL:
                     case O_H_EXPANDING_WALL:
@@ -308,11 +308,11 @@ GdkPixbuf *gd_drawcave_to_pixbuf(const CaveRendered *cave, EditorCellRenderer &c
                         /* only change the view, if it is not brick wall (the default value). */
                         /* so arrows remain - as well as they always remaing for the steel expanding wall,
                            which has no visual effect. */
-                        if (cave->expanding_wall_looks_like != O_BRICK)
-                            element = cave->expanding_wall_looks_like;
+                        if (cave.expanding_wall_looks_like != O_BRICK)
+                            element = cave.expanding_wall_looks_like;
                         break;
                     case O_AMOEBA_2:
-                        element = cave->amoeba_2_looks_like;
+                        element = cave.amoeba_2_looks_like;
                         break;
                     default:
                         /* we check that this element has no visual effect. */

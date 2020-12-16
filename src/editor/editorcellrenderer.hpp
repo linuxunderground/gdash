@@ -90,6 +90,6 @@ public:
     GdkPixbuf *combo_pixbuf_simple(GdElementEnum element);
 };
 
-GdkPixbuf *gd_drawcave_to_pixbuf(const CaveRendered *cave, EditorCellRenderer &cr, int width, int height, bool game_view, bool border);
+GdkPixbuf *gd_drawcave_to_pixbuf(const CaveRendered &cave, EditorCellRenderer &cr, int width, int height, bool game_view, bool border);
 
 #endif

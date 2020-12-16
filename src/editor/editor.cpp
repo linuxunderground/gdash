@@ -27,6 +27,7 @@
 #include <list>
 #include <set>
 #include <algorithm>
+#include <memory>
 #include <glib/gi18n.h>
 
 #include "cave/caverendered.hpp"
@@ -134,7 +135,7 @@ static inline CaveStored & edited_cave() {
     return caveset->caves[edited_cave_idx];
 }
 
-static CaveRendered *rendered_cave;   /* a cave with all objects rendered, and to be drawn */
+static std::unique_ptr<CaveRendered> rendered_cave;   /* a cave with all objects rendered, and to be drawn */
 
 /* objects index */
 enum ObjectListColumns {
@@ -810,8 +811,7 @@ static void render_cave() {
     /* rendering cave for editor: seed=random, so the user sees which elements are truly random */
     if (!rendered_cave) {
         // if does not exist at all, create now
-        delete rendered_cave;
-        rendered_cave = new CaveRendered(edited_cave(), edit_level, g_random_int_range(0, GD_CAVE_SEED_MAX));
+        rendered_cave.reset(new CaveRendered(edited_cave(), edit_level, g_random_int_range(0, GD_CAVE_SEED_MAX)));
     } else
         // otherwise only recreate the map
         rendered_cave->create_map(edited_cave(), edit_level);
@@ -1115,7 +1115,7 @@ static gboolean drawing_area_draw_timeout(gpointer data) {
  */
 static gboolean
 drawing_area_expose_event(GtkWidget *widget, GdkEventExpose *event, gpointer data) {
-    if (!widget->window || gfx_buffer.empty() || rendered_cave == NULL)
+    if (!widget->window || gfx_buffer.empty() || !rendered_cave)
         return FALSE;
     int cs = editor_cell_renderer->get_cell_size();
 
@@ -1505,8 +1505,7 @@ editor_window_destroy_event(GtkWidget *widget, gpointer data) {
     /* remove drawing interrupt. */
     g_source_remove(timeout_id);
     /* if cave is drawn, free. */
-    delete rendered_cave;
-    rendered_cave = NULL;
+    rendered_cave.reset();
 
     delete editor_cell_renderer;
     editor_cell_renderer = NULL;
@@ -1582,7 +1581,7 @@ icon_view_update_pixbufs_timeout(gpointer data) {
         if (!pixbuf) {
             pixbuf_in_icon_view = NULL; /* to force update below */
             CaveRendered rendered(*cave, 0, 0); /* render at level 1, seed=0 */
-            pixbuf = gd_drawcave_to_pixbuf(&rendered, *editor_cell_renderer, 128, 128, true, true); /* draw 128x128 icons at max */
+            pixbuf = gd_drawcave_to_pixbuf(rendered, *editor_cell_renderer, 128, 128, true, true); /* draw 128x128 icons at max */
             if (!cave->selectable) {
                 GdkPixbuf *colored = gdk_pixbuf_composite_color_simple(pixbuf, gdk_pixbuf_get_width(pixbuf), gdk_pixbuf_get_height(pixbuf), GDK_INTERP_NEAREST, 160, 1, gd_flash_color.get_uint_0rgb(), gd_flash_color.get_uint_0rgb());
                 g_object_unref(pixbuf); /* forget original */
@@ -1887,8 +1886,7 @@ select_cave_for_edit(int cave_idx) {
 
             screen->set_drawing_area(drawing_area);
         }
-        delete rendered_cave;
-        rendered_cave = NULL;
+        rendered_cave.reset();
         render_cave();
         int cs = editor_cell_renderer->get_cell_size();
         screen->set_size(edited_cave().w * cs, edited_cave().h * cs, false);
@@ -1899,8 +1897,7 @@ select_cave_for_edit(int cave_idx) {
 
         gfx_buffer.remove();
         object_highlight_map.remove();
-        delete rendered_cave;
-        rendered_cave = NULL;
+        rendered_cave.reset();
 
         gtk_list_store_clear(object_list);
         gtk_widget_hide(scroll_window_objects);
@@ -2031,7 +2028,7 @@ save_cave_png(GdkPixbuf *pixbuf) {
    it is then presented to the user, with the option to save it in png */
 static void cave_overview(gboolean simple_view) {
     /* view the RENDERED one, and the entire cave */
-    GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(rendered_cave, *editor_cell_renderer, 0, 0, simple_view, true), *scaled;
+    GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(*rendered_cave, *editor_cell_renderer, 0, 0, simple_view, true);
 
     /* be careful not to use entire screen, there are window title and close button */
     int sx = gdk_screen_get_width(gdk_screen_get_default()) - 64;
@@ -2051,6 +2048,7 @@ static void cave_overview(gboolean simple_view) {
     if (fy < fx)
         fx = fy;
     /* if we have to make it smaller */
+    GdkPixbuf *scaled;
     if (fx != 1.0 || fy != 1.0)
         scaled = gdk_pixbuf_scale_simple(pixbuf, gdk_pixbuf_get_width(pixbuf) * fx, gdk_pixbuf_get_height(pixbuf) * fy, GDK_INTERP_BILINEAR);
     else {
@@ -2157,7 +2155,7 @@ element_statistics_cb(GtkWidget *widget, gpointer data) {
     after this, ew and eh will contain the effective width and height.
  */
 static void
-rendered_cave_auto_shrink(CaveRendered *cave) {
+rendered_cave_auto_shrink(CaveRendered &cave) {
     enum {
         STEEL_ONLY,
         STEEL_OR_OTHER,
@@ -2165,19 +2163,19 @@ rendered_cave_auto_shrink(CaveRendered *cave) {
     } empty;
 
     /* set to maximum size, then try to shrink */
-    cave->x1 = 0;
-    cave->y1 = 0;
-    cave->x2 = cave->w - 1;
-    cave->y2 = cave->h - 1;
+    cave.x1 = 0;
+    cave.y1 = 0;
+    cave.x2 = cave.w - 1;
+    cave.y2 = cave.h - 1;
 
     /* search for empty, steel-wall-only last rows. */
     /* clear all lines, which are only steel wall.
      * and clear only one line, which is steel wall, but also has a player or an outbox. */
     empty = STEEL_ONLY;
     while (empty == STEEL_ONLY) {
-        for (int y = cave->y2 - 1; y <= cave->y2; y++)
-            for (int x = cave->x1; x <= cave->x2; x++)
-                switch (cave->map(x, y)) {
+        for (int y = cave.y2 - 1; y <= cave.y2; y++)
+            for (int x = cave.x1; x <= cave.x2; x++)
+                switch (cave.map(x, y)) {
                     case O_STEEL:   /* if steels only, this is to be deleted. */
                         break;
                     case O_PRE_OUTBOX:
@@ -2193,15 +2191,15 @@ rendered_cave_auto_shrink(CaveRendered *cave) {
                         break;
                 }
         if (empty != NO_SHRINK) /* shrink if full steel or steel and player/outbox. */
-            cave->y2--;         /* one row shorter */
+            cave.y2--;         /* one row shorter */
     }
 
     /* search for empty, steel-wall-only first rows. */
     empty = STEEL_ONLY;
     while (empty == STEEL_ONLY) {
-        for (int y = cave->y1; y <= cave->y1 + 1; y++)
-            for (int x = cave->x1; x <= cave->x2; x++)
-                switch (cave->map(x, y)) {
+        for (int y = cave.y1; y <= cave.y1 + 1; y++)
+            for (int x = cave.x1; x <= cave.x2; x++)
+                switch (cave.map(x, y)) {
                     case O_STEEL:
                         break;
                     case O_PRE_OUTBOX:
@@ -2218,15 +2216,15 @@ rendered_cave_auto_shrink(CaveRendered *cave) {
                         break;
                 }
         if (empty != NO_SHRINK)
-            cave->y1++;
+            cave.y1++;
     }
 
     /* empty last columns. */
     empty = STEEL_ONLY;
     while (empty == STEEL_ONLY) {
-        for (int y = cave->y1; y <= cave->y2; y++)
-            for (int x = cave->x2 - 1; x <= cave->x2; x++)
-                switch (cave->map(x, y)) {
+        for (int y = cave.y1; y <= cave.y2; y++)
+            for (int x = cave.x2 - 1; x <= cave.x2; x++)
+                switch (cave.map(x, y)) {
                     case O_STEEL:
                         break;
                     case O_PRE_OUTBOX:
@@ -2242,15 +2240,15 @@ rendered_cave_auto_shrink(CaveRendered *cave) {
                         break;
                 }
         if (empty != NO_SHRINK)
-            cave->x2--;         /* just remember that one column shorter. g_free will know the size of memchunk, no need to realloc! */
+            cave.x2--;         /* just remember that one column shorter. g_free will know the size of memchunk, no need to realloc! */
     }
 
     /* empty first columns. */
     empty = STEEL_ONLY;
     while (empty == STEEL_ONLY) {
-        for (int y = cave->y1; y <= cave->y2; y++)
-            for (int x = cave->x1; x <= cave->x1 + 1; x++)
-                switch (cave->map(x, y)) {
+        for (int y = cave.y1; y <= cave.y2; y++)
+            for (int x = cave.x1; x <= cave.x1 + 1; x++)
+                switch (cave.map(x, y)) {
                     case O_STEEL:
                         break;
                     case O_PRE_OUTBOX:
@@ -2266,7 +2264,7 @@ rendered_cave_auto_shrink(CaveRendered *cave) {
                         break;
                 }
         if (empty != NO_SHRINK)
-            cave->x1++;
+            cave.x1++;
     }
 }
 
@@ -2278,7 +2276,7 @@ static void
 auto_shrink_cave_cb(GtkWidget *widget, gpointer data) {
     undo_save();
     /* shrink the rendered cave, as it has all object and the like converted to a map. */
-    rendered_cave_auto_shrink(rendered_cave);
+    rendered_cave_auto_shrink(*rendered_cave);
     /* then copy the results to the original */
     edited_cave().x1 = rendered_cave->x1;
     edited_cave().y1 = rendered_cave->y1;
