@@ -61,19 +61,21 @@ public:
         GD_TITLE_SCROLL_MAX_HEIGHT = 32
     };
 
-    /* reflective class function reimplementations */
 private:
+    /* reflective class function reimplementations */
     static PropertyDescription const descriptor[];
+
 public:
     virtual PropertyDescription const *get_description_array() const {
         return descriptor;
     }
 
     /* other reflective dialogs */
-public:
     static PropertyDescription const color_dialog[];
     static PropertyDescription const random_dialog[];
     static PropertyDescription const cave_statistics_data[];
+
+public:
 
     // Player's data
     HighScoreTable highscore;                   ///< Highscore table

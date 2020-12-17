@@ -68,15 +68,12 @@ typedef enum {
 static GdkPixbuf *
 color_combo_pixbuf_for_gd_color(const GdColor &col) {
     int x, y;
-    guint32 pixel;
-    GdkPixbuf *pixbuf;
-
     gtk_icon_size_lookup(GTK_ICON_SIZE_MENU, &x, &y);
 
-    pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, x, y);
+    GdkPixbuf *pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, x, y);
     unsigned char r, g, b;
     col.get_rgb(r, g, b);
-    pixel = (guint32(r) << 24) + (guint32(g) << 16) + (guint32(b) << 8);
+    guint32 pixel = (guint32(r) << 24) + (guint32(g) << 16) + (guint32(b) << 8);
     gdk_pixbuf_fill(pixbuf, pixel);
 
     return pixbuf;
@@ -92,16 +89,14 @@ gd_color_combo_set(GtkComboBox *combo, const GdColor &color) {
     *pcolor = color;  /* set its own object to be a copy of the requested color */
 
     if (color.is_c64()) {
-        GtkTreeIter iter;
-
         char *path = g_strdup_printf("0:%d", color.get_c64_index());
+        GtkTreeIter iter;
         gtk_tree_model_get_iter_from_string(gtk_combo_box_get_model(combo), &iter, path);
         g_free(path);
         gtk_combo_box_set_active_iter(combo, &iter);
     } else {
         GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(combo));
         GtkTreeIter iter;
-
         gtk_tree_model_get_iter(model, &iter, selected_color_path);
 
         GdkPixbuf *pixbuf = color_combo_pixbuf_for_gd_color(color);
@@ -172,10 +167,6 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
 
         case COLOR_ACTION_SELECT_ATARI:
         case COLOR_ACTION_SELECT_DTV: {
-            GtkWidget *dialog, *table, *frame;
-            GdColor prevcol;
-            int i;
-            int result;
             GdColor(*colorfunc)(unsigned int i);
             const char *title;
 
@@ -194,9 +185,9 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
                     g_assert_not_reached();
             }
 
-            dialog = gtk_dialog_new_with_buttons(title, GTK_WINDOW(gtk_widget_get_toplevel(combo)), GTK_DIALOG_NO_SEPARATOR, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
-            table = gtk_table_new(16, 16, TRUE);
-            for (i = 0; i < 256; i++) {
+            GtkWidget *dialog = gtk_dialog_new_with_buttons(title, GTK_WINDOW(gtk_widget_get_toplevel(combo)), GTK_DIALOG_NO_SEPARATOR, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
+            GtkWidget *table = gtk_table_new(16, 16, TRUE);
+            for (int i = 0; i < 256; i++) {
                 GdkColor color;
 
                 GtkWidget *da = gtk_drawing_area_new();
@@ -214,15 +205,15 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
                 gtk_widget_set_size_request(da, 16, 16);
                 gtk_table_attach_defaults(GTK_TABLE(table), da, i % 16, i % 16 + 1, i / 16, i / 16 + 1);
             }
-            frame = gtk_frame_new(NULL);
+            GtkWidget *frame = gtk_frame_new(NULL);
             gtk_container_set_border_width(GTK_CONTAINER(frame), 6);
             gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
             gtk_container_add(GTK_CONTAINER(frame), table);
             gtk_box_pack_start_defaults(GTK_BOX(GTK_DIALOG(dialog)->vbox), frame);
             gtk_widget_show_all(GTK_DIALOG(dialog)->vbox);
 
-            prevcol = *pcolor;
-            result = gtk_dialog_run(GTK_DIALOG(dialog));
+            GdColor prevcol = *pcolor;
+            int result = gtk_dialog_run(GTK_DIALOG(dialog));
             if (result >= 0)
                 gd_color_combo_set(GTK_COMBO_BOX(combo), colorfunc(result));
             else
@@ -235,7 +226,6 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
 
         case COLOR_ACTION_SELECT_C64: {
             int i;
-
             gtk_tree_model_get(model, &iter, COL_COLOR_C64_INDEX, &i, -1);
             *pcolor = GdColor::from_c64(i);  /* set the stored color to the c64 color[i] */
         }
@@ -251,11 +241,8 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
 /* we use a non-visible, non-selectable row for the currently selected color (unless it is a c64 color). */
 static gboolean
 color_combo_is_separator(GtkTreeModel *model, GtkTreeIter  *iter, gpointer data) {
-    GtkTreePath *path;
-    gboolean result;
-
-    path = gtk_tree_model_get_path(model, iter);
-    result = !gtk_tree_path_compare(path, selected_color_path);
+    GtkTreePath *path = gtk_tree_model_get_path(model, iter);
+    gboolean result = !gtk_tree_path_compare(path, selected_color_path);
     gtk_tree_path_free(path);
 
     return result;
@@ -267,7 +254,6 @@ static void color_combo_set_sensitive(GtkCellLayout *cell_layout, GtkCellRendere
 
 static void color_combo_destroyed(GtkWidget *combo, gpointer data) {
     GdColor *pcolor = static_cast<GdColor *>(g_object_get_data(G_OBJECT(combo), GDASH_COLOR));
-
     delete pcolor;
 }
 
@@ -275,21 +261,16 @@ static void color_combo_destroyed(GtkWidget *combo, gpointer data) {
 GtkWidget *gd_color_combo_new(const GdColor &initial) {
     /* this is the base of the cave editor element combo box.
         categories are autodetected by their integer values being >O_MAX */
-    GtkTreeStore *store;
-    GtkWidget *combo;
-    GtkCellRenderer *renderer;
     GtkTreeIter iter, parent;
 
     /* tree store for colors. every combo has its own, as the custom color can be different. */
-    store = gtk_tree_store_new(COL_COLOR_MAX, G_TYPE_INT, G_TYPE_STRING, GDK_TYPE_PIXBUF, G_TYPE_INT);
+    GtkTreeStore *store = gtk_tree_store_new(COL_COLOR_MAX, G_TYPE_INT, G_TYPE_STRING, GDK_TYPE_PIXBUF, G_TYPE_INT);
 
     /* add 16 c64 colors */
     gtk_tree_store_append(store, &parent, NULL);
     gtk_tree_store_set(store, &parent, COL_COLOR_NAME, _("C64 Colors"), COL_COLOR_PIXBUF, NULL, -1);
     for (int i = 0; i < 16; i++) {
-        GdkPixbuf *pixbuf;
-
-        pixbuf = color_combo_pixbuf_for_gd_color(GdColor::from_c64(i));
+        GdkPixbuf *pixbuf = color_combo_pixbuf_for_gd_color(GdColor::from_c64(i));
         gtk_tree_store_append(store, &iter, &parent);
         gtk_tree_store_set(store, &iter, COL_COLOR_ACTION, COLOR_ACTION_SELECT_C64, COL_COLOR_NAME, visible_name(GdColor::from_c64(i)).c_str(), COL_COLOR_PIXBUF, pixbuf, COL_COLOR_C64_INDEX, i, -1);
         g_object_unref(pixbuf);
@@ -304,9 +285,9 @@ GtkWidget *gd_color_combo_new(const GdColor &initial) {
     gtk_tree_store_append(store, &iter, NULL);
     gtk_tree_store_set(store, &iter, COL_COLOR_ACTION, COLOR_ACTION_SELECT_RGB, COL_COLOR_NAME, _("RGB color..."), COL_COLOR_PIXBUF, NULL, -1);
 
-    combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
+    GtkWidget *combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
     /* first column, object image */
-    renderer = gtk_cell_renderer_pixbuf_new();
+    GtkCellRenderer *renderer = gtk_cell_renderer_pixbuf_new();
     gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(combo), renderer, FALSE);
     gtk_cell_layout_set_attributes(GTK_CELL_LAYOUT(combo), renderer, "pixbuf", COL_COLOR_PIXBUF, NULL);
     gtk_cell_layout_set_cell_data_func(GTK_CELL_LAYOUT(combo), renderer, color_combo_set_sensitive, NULL, NULL);
@@ -382,15 +363,12 @@ static gboolean element_button_redraw_timeout(gpointer data) {
 
     for (GList *iter = areas; iter != NULL; iter = iter->next) {
         GtkWidget *da = (GtkWidget *)iter->data;
-        GdElementEnum element;
-        int draw;
-        gboolean hover;
 
         /* which element is drawn? */
-        element = (GdElementEnum)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(da), GDASH_ELEMENT));
-        hover = (gboolean)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(da), GDASH_HOVER));
+        GdElementEnum element = (GdElementEnum)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(da), GDASH_ELEMENT));
+        gboolean hover = (gboolean)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(da), GDASH_HOVER));
         /* get pixbuf index */
-        draw = gd_element_properties[element].image;
+        int draw = gd_element_properties[element].image;
         if (draw < 0)
             draw = -draw + element_button_animcycle;
         if (hover)
@@ -506,7 +484,6 @@ static void element_button_clicked_func(GtkWidget *button, gboolean stay_open) {
     GtkWidget *dialog = (GtkWidget *)(g_object_get_data(G_OBJECT(button), GDASH_DIALOG));
     if (dialog) {
         gtk_window_present(GTK_WINDOW(dialog));
-
         return;
     }
 
@@ -754,20 +731,15 @@ GdDirectionEnum gd_direction_combo_get_direction(GtkWidget *combo) {
 
 
 GtkWidget *gd_scheduling_combo_new(GdSchedulingEnum initial) {
-    GtkWidget *combo;
-
     /* no icons, so a simple text combo box will suffice. */
-    combo = gtk_combo_box_new_text();
-
+    GtkWidget *combo = gtk_combo_box_new_text();
     for (int i = 0; i < GD_SCHEDULING_MAX; i++)
         gtk_combo_box_append_text(GTK_COMBO_BOX(combo), visible_name((GdSchedulingEnum) i));
-
     gtk_combo_box_set_active(GTK_COMBO_BOX(combo), initial);
-
     return combo;
 }
 
 GdSchedulingEnum gd_scheduling_combo_get_scheduling(GtkWidget *combo) {
-    return (GdSchedulingEnum)(gtk_combo_box_get_active(GTK_COMBO_BOX(combo)));
+    return (GdSchedulingEnum) gtk_combo_box_get_active(GTK_COMBO_BOX(combo));
 }
 

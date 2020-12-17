@@ -576,17 +576,12 @@ static void edit_properties_create_window(const char *title, bool show_cancel, G
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(dialog)->vbox), notebook, TRUE, TRUE, 6);
 }
 
-static void edit_properties_set_random_max(GtkWidget *widget, gpointer data) {
-    GtkSpinButton *spin = GTK_SPIN_BUTTON(widget);
-    EditorAutoUpdate *next_eau = static_cast<EditorAutoUpdate *>(data);
-    // the maximum of the next spin button is the current value of this
-    gtk_spin_button_set_range(GTK_SPIN_BUTTON(next_eau->widget), 0, gtk_spin_button_get_value_as_int(spin));
-}
 
-static void edit_properties_add_widgets(GtkWidget *notebook, std::vector<EditorAutoUpdate *> &eau_s, PropertyDescription const prop_desc[], Reflective *str, Reflective *def_str, void (*cave_render_cb)()) {
+static std::vector<std::unique_ptr<EditorAutoUpdate>> edit_properties_add_widgets(GtkWidget *notebook, PropertyDescription const prop_desc[], Reflective *str, Reflective *def_str, void (*cave_render_cb)()) {
+    std::vector<std::unique_ptr<EditorAutoUpdate>> eau_s;
     GtkWidget *table = NULL;
     int row = 0;
-    EditorAutoUpdate *previous_random_probability = 0;
+    int previous_random_probability_idx = -1;
 
     /* create the entry widgets */
     for (unsigned i = 0; prop_desc[i].identifier != NULL; i++) {
@@ -617,48 +612,41 @@ static void edit_properties_add_widgets(GtkWidget *notebook, std::vector<EditorA
                              GtkAttachOptions(GTK_FILL | GTK_SHRINK),
                              GtkAttachOptions(GTK_FILL | GTK_SHRINK), 0, 0);
         }
-        EditorAutoUpdate *eau = new EditorAutoUpdate(str, def_str, &prop_desc[i], cave_render_cb);
+        auto eau = std::make_unique<EditorAutoUpdate>(str, def_str, &prop_desc[i], cave_render_cb);
         gtk_table_attach(GTK_TABLE(table), eau->widget, 1, 2, row, row + 1,
                          GtkAttachOptions(GTK_FILL | GTK_EXPAND),
                          GtkAttachOptions(GTK_FILL | (eau->expand_vertically ? GTK_EXPAND : GTK_SHRINK)), 0, 0);
-        eau_s.push_back(eau);
 
-        // if this is setting is for a c64 random generator fill, add an extra changed
+        // if this is setting is for a c64 random generator fill, add an extra changed signal
         if (prop_desc[i].flags & GD_BD_PROBABILITY) {
-            if (previous_random_probability) {
-                g_signal_connect(previous_random_probability->widget, "changed", G_CALLBACK(edit_properties_set_random_max), eau);
-                // and also update right now
-                gtk_spin_button_set_range(GTK_SPIN_BUTTON(eau->widget), 0, gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(previous_random_probability->widget)));
-            }
-            // and remember this for the next iteration
-            previous_random_probability = eau;
+            if (previous_random_probability_idx != -1)
+                eau_s[previous_random_probability_idx]->maximize_widget(*eau);
+            previous_random_probability_idx = eau_s.size();     // this will be the index of the current item
         }
 
+        eau_s.push_back(std::move(eau));
         row++;
     }
+    
+    return eau_s;
 }
 
 /* returns true if edited. */
 /* str is the struct to be edited. */
 /* def_str is another struct of the same type, which holds default values. */
 /* show_cancel: true, then a cancel button is also shown. */
-
-/* ALWAYS EDITS the object given! It is up to the caller to restore the
+/* ALWAYS EDITS the object! It is up to the caller to restore the
  * state of the object if the response is false. */
 static bool edit_properties(const char *title, Reflective *str, Reflective *def_str, bool show_cancel, void (*cave_render_cb)()) {
     GtkWidget *dialog, *notebook;
     edit_properties_create_window(title, show_cancel, dialog, notebook);
 
-    std::vector<EditorAutoUpdate *> eau_s;
-    edit_properties_add_widgets(notebook, eau_s, str->get_description_array(), str, def_str, cave_render_cb);
+    std::vector<std::unique_ptr<EditorAutoUpdate>> eau_s = edit_properties_add_widgets(notebook, str->get_description_array(), str, def_str, cave_render_cb);
 
     /* running the dialog */
     gtk_widget_show_all(dialog);
     int result = gtk_dialog_run(GTK_DIALOG(dialog));
     gtk_widget_destroy(dialog);
-
-    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
-        delete *it;
 
     return result == GTK_RESPONSE_ACCEPT;
 }
@@ -862,13 +850,12 @@ static void object_properties(CaveObject *object) {
         object = object_list_first_selected();  /* select first from list... should be only one selected */
     }
 
-    std::vector<EditorAutoUpdate *> eau_s;
     undo_save();
 
     CaveObject *before_edit = object->clone();
     GtkWidget *dialog, *notebook;
     edit_properties_create_window(_("Object Properties"), true, dialog, notebook);
-    edit_properties_add_widgets(notebook, eau_s, object->get_description_array(), object, before_edit, render_cave);
+    std::vector<std::unique_ptr<EditorAutoUpdate>> eau_s = edit_properties_add_widgets(notebook, object->get_description_array(), object, before_edit, render_cave);
     gtk_widget_show_all(dialog);
     bool changed = gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT;
     gtk_widget_destroy(dialog);
@@ -883,9 +870,6 @@ static void object_properties(CaveObject *object) {
         render_cave();
     } else
         undo_do_one_step_but_no_redo();
-
-    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
-        delete(*it);
 }
 
 
@@ -1953,8 +1937,7 @@ cave_random_setup_cb(GtkWidget *widget, gpointer data) {
     GtkWidget *dialog, *notebook;
     edit_properties_create_window(_("Cave Random Fill"), false, dialog, notebook);
 
-    std::vector<EditorAutoUpdate *> eau_s;
-    edit_properties_add_widgets(notebook, eau_s, CaveStored::random_dialog, &edited_cave(), &edited_cave(), render_cave);
+    std::vector<std::unique_ptr<EditorAutoUpdate>> eau_s = edit_properties_add_widgets(notebook, CaveStored::random_dialog, &edited_cave(), &edited_cave(), render_cave);
 
     /* hint label */
     gd_dialog_add_hint(GTK_DIALOG(dialog), _("Hint: The random fill works by generating a random number between 0 and "
@@ -1965,9 +1948,6 @@ cave_random_setup_cb(GtkWidget *widget, gpointer data) {
     gtk_widget_show_all(dialog);
     int result = gtk_dialog_run(GTK_DIALOG(dialog));
     gtk_widget_destroy(dialog);
-
-    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
-        delete *it;
 
     /* if not accepted by user, revert to original */
     if (result != GTK_RESPONSE_ACCEPT)
@@ -2349,8 +2329,7 @@ static void cave_colors_cb(GtkWidget *widget, gpointer data) {
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(dialog)->action_area), random_combo, FALSE, FALSE, 0);
     gtk_box_reorder_child(GTK_BOX(GTK_DIALOG(dialog)->action_area), random_combo, 0);
 
-    std::vector<EditorAutoUpdate *> eau_s;
-    edit_properties_add_widgets(notebook, eau_s, CaveStored::color_dialog, &edited_cave(), &edited_cave(), cave_colors_update_element_pixbufs);
+    std::vector<std::unique_ptr<EditorAutoUpdate>> eau_s = edit_properties_add_widgets(notebook, CaveStored::color_dialog, &edited_cave(), &edited_cave(), cave_colors_update_element_pixbufs);
 
     /* a combo box which has a callback that sets random colors */
     gtk_combo_box_append_text(GTK_COMBO_BOX(random_combo), _("Set random...")); /* will be active=0 */
@@ -2367,9 +2346,6 @@ static void cave_colors_cb(GtkWidget *widget, gpointer data) {
     cave_colors_colorchange_update_disabled = FALSE;
     int result = gtk_dialog_run(GTK_DIALOG(dialog));
     gtk_widget_destroy(dialog);
-
-    for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
-        delete *it;
 
     /* if the new colors were not accepted by the user (escape pressed), we undo the changes. */
     if (result != GTK_RESPONSE_ACCEPT)
