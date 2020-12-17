@@ -25,12 +25,13 @@
 
 #include "config.h"
 
+#include <memory>
 #include <gtk/gtk.h>
 
 class EditorCellRenderer;
 class CaveSet;
 
-extern EditorCellRenderer *editor_cell_renderer;
+extern std::unique_ptr<EditorCellRenderer> editor_cell_renderer;
 void gd_cave_editor_run(CaveSet *caveset);
 
 #endif

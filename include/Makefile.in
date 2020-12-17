@@ -780,10 +780,10 @@ gdash_icon_48.cpp: $(GDASH_ICON_48) files2c$(EXEEXT) Makefile.am
 	./files2c "" $(GDASH_ICON_48) > $@
 
 c64_gfx.cpp: c64_gfx.png files2c$(EXEEXT) Makefile.am
-	./files2c "" c64_gfx.png > $@
+	./files2c "" $< > $@
 
 c64_font.cpp: c64_font.png files2c$(EXEEXT) Makefile.am
-	./files2c "" c64_font.png > $@
+	./files2c "" $< > $@
 
 for_html.cpp: $(FOR_HTML) files2c$(EXEEXT) Makefile.am
 	./files2c "" $(FOR_HTML) > $@

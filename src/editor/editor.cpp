@@ -25,6 +25,7 @@
 
 #include <gtk/gtk.h>
 #include <list>
+#include <vector>
 #include <set>
 #include <algorithm>
 #include <memory>
@@ -93,8 +94,8 @@ static GtkActionGroup *actions, *actions_edit_tools, *actions_edit_cave, *action
        *actions_edit_random, *actions_edit_object, *actions_edit_one_object, *actions_cave_selector, *actions_toggle,
        *actions_clipboard_paste, *actions_edit_undo, *actions_edit_redo, *actions_clipboard;
 static GtkWidget *gd_editor_window;
-static GTKPixbufFactory *editor_pixbuf_factory;
-EditorCellRenderer *editor_cell_renderer;
+static std::unique_ptr<GTKPixbufFactory> editor_pixbuf_factory;
+std::unique_ptr<EditorCellRenderer> editor_cell_renderer;
 static guint timeout_id;
 
 static EditTool action;  /* activated edit tool, like move, plot, line... can be a gdobject, or there are other indexes which have meanings. */
@@ -111,7 +112,7 @@ static std::vector<CaveStored> cave_clipboard;    /* copied caves */
 
 static GtkWidget *scroll_window, *scroll_window_objects;
 static GtkWidget *iconview_cavelist, *drawing_area;
-static GTKScreen *screen;
+static std::unique_ptr<GTKScreen> screen;
 static GtkWidget *toolbars;
 static GtkWidget *element_button, *fillelement_button;
 static GtkWidget *label_coordinate, *label_object, *label_first_element, *label_second_element;
@@ -466,11 +467,10 @@ undo_free_all() {
 
 /* save a copy of the current state of edited cave. this is to be used
    internally; as it does not delete redo. */
-#define UNDO_STEPS 10
 static void
 undo_save_current_state() {
-    /* if more than four, forget some (should only forget one) */
-    while (undo_caves.size() >= UNDO_STEPS)
+    /* if list too large, forget some (should only forget one) */
+    while (undo_caves.size() >= 10)
         undo_caves.pop_front();
 
     undo_caves.push_back(edited_cave());
@@ -583,7 +583,7 @@ static void edit_properties_set_random_max(GtkWidget *widget, gpointer data) {
     gtk_spin_button_set_range(GTK_SPIN_BUTTON(next_eau->widget), 0, gtk_spin_button_get_value_as_int(spin));
 }
 
-static void edit_properties_add_widgets(GtkWidget *notebook, std::list<EditorAutoUpdate *> &eau_s, PropertyDescription const prop_desc[], Reflective *str, Reflective *def_str, void (*cave_render_cb)()) {
+static void edit_properties_add_widgets(GtkWidget *notebook, std::vector<EditorAutoUpdate *> &eau_s, PropertyDescription const prop_desc[], Reflective *str, Reflective *def_str, void (*cave_render_cb)()) {
     GtkWidget *table = NULL;
     int row = 0;
     EditorAutoUpdate *previous_random_probability = 0;
@@ -646,11 +646,10 @@ static void edit_properties_add_widgets(GtkWidget *notebook, std::list<EditorAut
 /* ALWAYS EDITS the object given! It is up to the caller to restore the
  * state of the object if the response is false. */
 static bool edit_properties(const char *title, Reflective *str, Reflective *def_str, bool show_cancel, void (*cave_render_cb)()) {
-    std::list<EditorAutoUpdate *> eau_s;
-
     GtkWidget *dialog, *notebook;
     edit_properties_create_window(title, show_cancel, dialog, notebook);
 
+    std::vector<EditorAutoUpdate *> eau_s;
     edit_properties_add_widgets(notebook, eau_s, str->get_description_array(), str, def_str, cave_render_cb);
 
     /* running the dialog */
@@ -782,23 +781,9 @@ set_status_label_for_cave(CaveStored &cave) {
 }
 
 
-static gboolean
-set_status_label_for_caveset_count_caves(GtkTreeModel *model, GtkTreePath *path, GtkTreeIter *iter, gpointer data) {
-    int *i = (int *)data;
-
-    (*i)++;
-    return FALSE;   /* to continue counting */
-}
-
 static void
 set_status_label_for_caveset() {
-    int count;
-    if (iconview_cavelist) {
-        count = 0;
-        gtk_tree_model_foreach(gtk_icon_view_get_model(GTK_ICON_VIEW(iconview_cavelist)), (GtkTreeModelForeachFunc) set_status_label_for_caveset_count_caves, &count);
-    } else
-        count = caveset->caves.size();
-
+    int count = caveset->caves.size();
     gtk_label_set_markup(GTK_LABEL(label_object), Printf(ngettext("<b>%ms</b>, %d cave", "<b>%ms</b>, %d caves", count), caveset->name, count).c_str());
 }
 
@@ -877,7 +862,7 @@ static void object_properties(CaveObject *object) {
         object = object_list_first_selected();  /* select first from list... should be only one selected */
     }
 
-    std::list<EditorAutoUpdate *> eau_s;
+    std::vector<EditorAutoUpdate *> eau_s;
     undo_save();
 
     CaveObject *before_edit = object->clone();
@@ -1507,12 +1492,9 @@ editor_window_destroy_event(GtkWidget *widget, gpointer data) {
     /* if cave is drawn, free. */
     rendered_cave.reset();
 
-    delete editor_cell_renderer;
-    editor_cell_renderer = NULL;
-    delete editor_pixbuf_factory;
-    editor_pixbuf_factory = NULL;
-    delete screen;
-    screen = NULL;
+    editor_cell_renderer.reset();
+    editor_pixbuf_factory.reset();
+    screen.reset();
 
     /* we destroy the icon view explicitly. so the caveset gets recreated */
     if (iconview_cavelist)
@@ -1700,27 +1682,51 @@ icon_view_selection_changed_cb(GtkWidget *widget, gpointer data) {
 }
 
 
-/* for caveset icon view */
+/* reorders caves in caveset->caves[] so that the order is matched with that in the icon view.
+ * can also be called when the icon view does not exist. */
 static void
-icon_view_destroyed(GtkWidget *widget, gpointer data) {
-    /* make a new list from the new order obtained from the icon view */
-    std::vector<CaveStored> caves;
+icon_view_reorder_caves() {
+    if (iconview_cavelist == NULL)
+        return;
+    
+    /* make a list of indices from the new order obtained from the icon view */
     GtkTreeModel *model = gtk_icon_view_get_model(GTK_ICON_VIEW(iconview_cavelist));
     GtkTreePath *path = gtk_tree_path_new_first();
     GtkTreeIter iter;
+    std::vector<int> cave_indices;
     while (gtk_tree_model_get_iter(model, &iter, path)) {
         int cave_idx;
         gtk_tree_model_get(model, &iter, CAVE_COLUMN, &cave_idx, -1);
-        caves.push_back(std::move(caveset->caves[cave_idx]));
+        cave_indices.push_back(cave_idx);
         gtk_tree_path_next(path);
     }
     gtk_tree_path_free(path);
-    gtk_list_store_clear(GTK_LIST_STORE(model));
+    g_assert(cave_indices.size() == caveset->caves.size());
     
     /* overwrite caveset with new cave order */
-    caveset->caves = std::move(caves);
-    
-    iconview_cavelist = NULL;
+    bool changed = false;
+    for (int n = 0; n < (int)cave_indices.size(); ++n) {
+        if (cave_indices[n] != n) {
+            changed = true;
+            break;
+        }
+    }
+    if (changed) {
+        std::vector<CaveStored> newcaves;
+        newcaves.reserve(cave_indices.size());
+        for (size_t n = 0; n < cave_indices.size(); ++n) {
+            newcaves.push_back(caveset->caves[cave_indices[n]]);
+        }
+        caveset->caves = std::move(newcaves);
+        caveset->edited = TRUE;
+    }
+}
+
+
+/* for caveset icon view */
+static void
+icon_view_destroyed(GtkWidget *widget, gpointer data) {
+    icon_view_reorder_caves();
 }
 
 
@@ -1771,7 +1777,6 @@ icon_view_delete_selected() {
     g_list_foreach(list, (GFunc) gtk_tree_path_free, NULL);
     g_list_free(list);
     
-    
     /* now check the list of references and get all caves */
     std::set<int> deleted_idx;
     for (GList *listiter = references; listiter != NULL; listiter = listiter->next) {
@@ -1783,7 +1788,6 @@ icon_view_delete_selected() {
         gtk_tree_model_get(model, &iter, CAVE_COLUMN, &cave_idx, -1);
         deleted_idx.insert(cave_idx);
         gtk_list_store_remove(GTK_LIST_STORE(model), &iter);
-        //~ g_hash_table_remove(cave_pixbufs, &caveset->caves[i]);
     }
     g_list_foreach(references, (GFunc) gtk_tree_row_reference_free, NULL);
     g_list_free(references);
@@ -1798,13 +1802,6 @@ icon_view_delete_selected() {
     for (int n = 0; n < (int)caveset->caves.size(); ++n)
         icon_view_add_cave(GTK_LIST_STORE(model), n);
     icon_view_update_pixbufs();
-}
-
-/* does nothing else but sets caveset_edited to true. called by "reordering" (drag&drop), which is implemented by gtk+ by inserting and deleting */
-/* we only connect this signal after adding all caves to the icon view, so it is only activated by the user! */
-static void
-icon_view_row_inserted(GtkTreeModel *model, GtkTreePath *path, GtkTreeIter *iter, gpointer data) {
-    caveset->edited = TRUE;
 }
 
 /* for popup menu, by properties key */
@@ -1903,8 +1900,7 @@ select_cave_for_edit(int cave_idx) {
         gtk_widget_hide(scroll_window_objects);
 
         if (drawing_area)
-            gtk_widget_destroy(drawing_area->parent->parent);
-        /* parent is the align, parent of align is the viewport automatically added. */
+            gtk_widget_destroy(drawing_area->parent->parent);   /* parent is the align, parent of align is the viewport automatically added. */
 
         if (!iconview_cavelist) {
             gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(scroll_window), GTK_SHADOW_IN);
@@ -1913,20 +1909,18 @@ select_cave_for_edit(int cave_idx) {
             GtkListStore *cave_list = gtk_list_store_new(NUM_CAVESET_COLUMNS, G_TYPE_INT, G_TYPE_STRING, GDK_TYPE_PIXBUF);
             for (unsigned n = 0; n < caveset->caves.size(); n++)
                 icon_view_add_cave(cave_list, n);
-            /* we only connect this signal after adding all caves to the icon view, so it is only activated by the user! */
-            g_signal_connect(G_OBJECT(cave_list), "row-inserted", G_CALLBACK(icon_view_row_inserted), NULL);
 
             iconview_cavelist = gtk_icon_view_new_with_model(GTK_TREE_MODEL(cave_list));
             g_object_unref(cave_list);  /* now the icon view holds the reference */
             icon_view_update_pixbufs(); /* create icons */
-            g_signal_connect(G_OBJECT(iconview_cavelist), "destroy", G_CALLBACK(icon_view_destroyed), &iconview_cavelist);
+            g_signal_connect(G_OBJECT(iconview_cavelist), "destroy", G_CALLBACK(icon_view_destroyed), NULL);
             g_signal_connect(G_OBJECT(iconview_cavelist), "destroy", G_CALLBACK(gtk_widget_destroyed), &iconview_cavelist);
             g_signal_connect(G_OBJECT(iconview_cavelist), "popup-menu", G_CALLBACK(icon_view_popup_menu), NULL);
             g_signal_connect(G_OBJECT(iconview_cavelist), "button-press-event", G_CALLBACK(icon_view_button_press_event), NULL);
 
             gtk_icon_view_set_text_column(GTK_ICON_VIEW(iconview_cavelist), NAME_COLUMN);
             gtk_icon_view_set_pixbuf_column(GTK_ICON_VIEW(iconview_cavelist), PIXBUF_COLUMN);
-            gtk_icon_view_set_item_width(GTK_ICON_VIEW(iconview_cavelist), 128 + 24); /* 128 is the size of the icons */
+            gtk_icon_view_set_item_width(GTK_ICON_VIEW(iconview_cavelist), 128 + 20); /* 128 is the size of the icons */
             gtk_icon_view_set_reorderable(GTK_ICON_VIEW(iconview_cavelist), TRUE);
             gtk_icon_view_set_selection_mode(GTK_ICON_VIEW(iconview_cavelist), GTK_SELECTION_MULTIPLE);
             /* item (cave) activated. the enter button activates the menu item; this one is used for doubleclick */
@@ -1959,7 +1953,7 @@ cave_random_setup_cb(GtkWidget *widget, gpointer data) {
     GtkWidget *dialog, *notebook;
     edit_properties_create_window(_("Cave Random Fill"), false, dialog, notebook);
 
-    std::list<EditorAutoUpdate *> eau_s;
+    std::vector<EditorAutoUpdate *> eau_s;
     edit_properties_add_widgets(notebook, eau_s, CaveStored::random_dialog, &edited_cave(), &edited_cave(), render_cave);
 
     /* hint label */
@@ -2320,7 +2314,7 @@ cave_colors_update_element_pixbufs() {
 /* changed colors! */
 static void
 cave_colors_random_combo_cb(GtkWidget *widget, gpointer data) {
-    std::list<EditorAutoUpdate *> *eau_s = static_cast<std::list<EditorAutoUpdate *> *>(data);
+    std::vector<EditorAutoUpdate *> *eau_s = static_cast<std::vector<EditorAutoUpdate *> *>(data);
 
     int new_index = gtk_combo_box_get_active(GTK_COMBO_BOX(widget));
     if (new_index == 0) /* 0 is the "set random..." text, so we do nothing */
@@ -2355,7 +2349,7 @@ static void cave_colors_cb(GtkWidget *widget, gpointer data) {
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(dialog)->action_area), random_combo, FALSE, FALSE, 0);
     gtk_box_reorder_child(GTK_BOX(GTK_DIALOG(dialog)->action_area), random_combo, 0);
 
-    std::list<EditorAutoUpdate *> eau_s;
+    std::vector<EditorAutoUpdate *> eau_s;
     edit_properties_add_widgets(notebook, eau_s, CaveStored::color_dialog, &edited_cave(), &edited_cave(), cave_colors_update_element_pixbufs);
 
     /* a combo box which has a callback that sets random colors */
@@ -2376,6 +2370,7 @@ static void cave_colors_cb(GtkWidget *widget, gpointer data) {
 
     for (auto it = eau_s.begin(); it != eau_s.end(); ++it)
         delete *it;
+
     /* if the new colors were not accepted by the user (escape pressed), we undo the changes. */
     if (result != GTK_RESPONSE_ACCEPT)
         undo_do_one_step_but_no_redo();
@@ -2574,7 +2569,6 @@ static void
 cut_selected_cb(GtkWidget *widget, gpointer data) {
     if (edited_cave_idx == -1) {
         /* WE ARE NOW CUTTING CAVES FROM A CAVESET */
-
         GList *list = gtk_icon_view_get_selected_items(GTK_ICON_VIEW(iconview_cavelist));
         g_return_if_fail(list != NULL); /* list should be not empty. otherwise why was the button not insensitized? */
         
@@ -2705,9 +2699,7 @@ set_engine_default_cb(GtkWidget *widget, gpointer data) {
 
 static void
 save_html_cb(GtkWidget *widget, gpointer data) {
-    /* destroy icon view so it does not interfere with saving */
-    if (iconview_cavelist)
-        gtk_widget_destroy(iconview_cavelist);
+    icon_view_reorder_caves();
 
     GtkWidget *dialog = gtk_file_chooser_dialog_new(_("Save Cave Set in HTML"), GTK_WINDOW(gd_editor_window),
                                                     GTK_FILE_CHOOSER_ACTION_SAVE,
@@ -2737,7 +2729,6 @@ save_html_cb(GtkWidget *widget, gpointer data) {
         gd_show_errors(l, _("Errors - Saving Gallery to File"));
         g_free(htmlname);
     }
-    select_cave_for_edit(edited_cave_idx);   /* go back to edited cave or recreate icon view */
 }
 
 
@@ -2772,9 +2763,7 @@ static void export_cavefile_cb(GtkWidget *widget, gpointer data) {
 
 /* export complete caveset to a crli cave pack */
 static void export_cavepack_cb(GtkWidget *widget, gpointer data) {
-    /* destroy icon view so it does not interfere with saving (when icon view is active, caveset=NULL) */
-    if (iconview_cavelist)
-        gtk_widget_destroy(iconview_cavelist);
+    icon_view_reorder_caves();
 
     GtkWidget *dialog = gtk_file_chooser_dialog_new(_("Export Cave as CrLi Cave Pack"), GTK_WINDOW(gd_editor_window),
                                                     GTK_FILE_CHOOSER_ACTION_SAVE,
@@ -2798,8 +2787,6 @@ static void export_cavepack_cb(GtkWidget *widget, gpointer data) {
         gd_show_errors(l, _("Errors - Exporting Caves to File"));
         g_free(outname);
     }
-
-    select_cave_for_edit(edited_cave_idx);   /* go back to edited cave or recreate icon view */
 }
 
 
@@ -2902,17 +2889,17 @@ new_cave_cb(GtkWidget *widget, gpointer data) {
     if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
         /* set some defaults */
         CaveStored newcave;
-        gd_cave_set_random_colors(newcave, GdColor::Type(gd_preferred_palette));
         newcave.name = gtk_entry_get_text(GTK_ENTRY(entry_name));
         newcave.description = gtk_entry_get_text(GTK_ENTRY(entry_desc));
         newcave.author = g_get_real_name();
-        newcave.intermission = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(intermission_check));
-        if (newcave.intermission) {
+        newcave.date = gd_get_current_date();
+        if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(intermission_check))) {
+            newcave.intermission = TRUE;
             newcave.w = 20;
             newcave.h = 12;
             gd_cave_correct_visible_size(newcave);
         }
-        newcave.date = gd_get_current_date();
+        gd_cave_set_random_colors(newcave, GdColor::Type(gd_preferred_palette));
 
         /* add to caveset. first destory the icon view, so caves are reordered */
         gtk_widget_destroy(iconview_cavelist);
@@ -2952,20 +2939,14 @@ open_installed_caveset_cb(GtkWidget *widget, gpointer data) {
 
 static void
 save_caveset_as_cb(GtkWidget *widget, gpointer data) {
-    /* destroy icon view so it does not interfere with the cave order, and the order of caves is saved */
-    if (iconview_cavelist)
-        gtk_widget_destroy(iconview_cavelist);
+    icon_view_reorder_caves();
     gd_save_caveset_as(*caveset);
-    select_cave_for_edit(edited_cave_idx);   /* go back to edited cave or recreate icon view */
 }
 
 static void
 save_caveset_cb(GtkWidget *widget, gpointer data) {
-    /* destroy icon view so it does not interfere with the cave order, and the order of caves is saved */
-    if (iconview_cavelist)
-        gtk_widget_destroy(iconview_cavelist);
+    icon_view_reorder_caves();
     gd_save_caveset(*caveset);
-    select_cave_for_edit(edited_cave_idx);   /* go back to edited cave or recreate icon view */
 }
 
 static void
@@ -2973,22 +2954,16 @@ new_caveset_cb(GtkWidget *widget, gpointer data) {
     /* destroy icon view so it does not interfere */
     if (iconview_cavelist)
         gtk_widget_destroy(iconview_cavelist);
+
     if (gd_discard_changes(*caveset)) {
         *caveset = CaveSet();
+        caveset->date = gd_get_current_date();
+        caveset->author = g_get_real_name();
+        caveset_properties(false);  /* false=do not show cancel button */
         g_hash_table_remove_all(cave_pixbufs);
     }
     select_cave_for_edit(-1);
 
-    GDate *date = g_date_new();
-    g_date_set_time_t(date, time(NULL));
-    char datestr[128];
-    g_date_strftime(datestr, sizeof(datestr), "%Y-%m-%d", date);
-    caveset->date = datestr;
-    g_date_free(date);
-
-    caveset->author = g_get_real_name();
-
-    caveset_properties(false);  /* false=do not show cancel button */
 }
 
 
@@ -3010,6 +2985,7 @@ selectable_all_cb(GtkWidget *widget, gpointer data) {
         CaveStored &cave = caveset->caves[n];
         if (!cave.selectable) {
             cave.selectable = TRUE;
+            caveset->edited = TRUE;
             g_hash_table_remove(cave_pixbufs, &cave);
         }
     }
@@ -3023,9 +2999,9 @@ selectable_all_but_intermissions_cb(GtkWidget *widget, gpointer data) {
     for (unsigned n = 0; n < caveset->caves.size(); ++n) {
         CaveStored &cave = caveset->caves[n];
         gboolean desired = !cave.intermission;
-
         if (cave.selectable != desired) {
             cave.selectable = desired;
+            caveset->edited = TRUE;
             g_hash_table_remove(cave_pixbufs, &cave);
         }
     }
@@ -3036,14 +3012,14 @@ selectable_all_but_intermissions_cb(GtkWidget *widget, gpointer data) {
 /* make all after intermissions selectable */
 static void
 selectable_all_after_intermissions_cb(GtkWidget *widget, gpointer data) {
-    gboolean was_intermission = TRUE; /* treat the 'zeroth' cave as intermission, so the very first cave will be selectable */
-
-    gtk_widget_destroy(iconview_cavelist);  /* to generate caveset */
+    gtk_widget_destroy(iconview_cavelist);
+    gboolean was_intermission = TRUE; /* treat the first cave as intermission, so the very first cave will be selectable */
     for (unsigned n = 0; n < caveset->caves.size(); ++n) {
         CaveStored &cave = caveset->caves[n];
         gboolean desired = !cave.intermission && was_intermission; /* selectable if this is a normal cave, and the previous one was an interm. */
         if (cave.selectable != desired) {
             cave.selectable = desired;
+            caveset->edited = TRUE;
             g_hash_table_remove(cave_pixbufs, &cave);
         }
 
@@ -3128,13 +3104,6 @@ close_editor_cb(GtkWidget *widget, gpointer data) {
 
 static void
 remove_bad_replays_cb(GtkWidget *widget, gpointer data) {
-    /* if the iconview is active, we destroy it, as it interferes with GList *caveset.
-       after editing, we call editcave(-1) to recreate */
-    gboolean has_iconview = iconview_cavelist != NULL;
-
-    if (has_iconview)
-        gtk_widget_destroy(iconview_cavelist);
-
     GString *report = g_string_new(NULL);
     int sum = 0;
     for (unsigned n = 0; n < caveset->caves.size(); n++) {
@@ -3145,8 +3114,6 @@ remove_bad_replays_cb(GtkWidget *widget, gpointer data) {
             g_string_append_printf(report, _("%s: removed %d replay(s)\n"), cave.name.c_str(), removed);
     }
 
-    if (has_iconview)
-        select_cave_for_edit(-1);
     if (sum > 0) {
         gd_infomessage(_("Some replays were removed."), report->str);
         caveset->edited = TRUE;
@@ -3157,12 +3124,6 @@ remove_bad_replays_cb(GtkWidget *widget, gpointer data) {
 
 static void
 mark_all_replays_as_working_cb(GtkWidget *widget, gpointer data) {
-    /* if the iconview is active, we destroy it, as it interferes with GList *caveset. */
-    gboolean has_iconview = iconview_cavelist != NULL;
-
-    if (has_iconview)
-        gtk_widget_destroy(iconview_cavelist);
-
     GString *report = g_string_new(NULL);
     int sum = 0;
     for (unsigned n = 0; n < caveset->caves.size(); ++n) {
@@ -3173,8 +3134,6 @@ mark_all_replays_as_working_cb(GtkWidget *widget, gpointer data) {
             g_string_append_printf(report, _("%s: marked %d replay(s) as working ones\n"), cave.name.c_str(), changed);
     }
 
-    if (has_iconview)
-        select_cave_for_edit(-1);
     if (sum > 0) {
         gd_warningmessage(_("Some replay checksums were recalculated. This does not mean that those replays actually play correctly!"), report->str);
         caveset->edited = TRUE;
@@ -3674,10 +3633,10 @@ static void create_cave_editor(CaveSet *cs) {
     g_signal_connect(G_OBJECT(gd_editor_window), "destroy", G_CALLBACK(editor_window_destroy_event), NULL);
     g_signal_connect(G_OBJECT(gd_editor_window), "delete-event", G_CALLBACK(editor_window_delete_event), NULL);
 
-    editor_pixbuf_factory = new GTKPixbufFactory();
-    screen = new GTKScreen(*editor_pixbuf_factory, NULL);
+    editor_pixbuf_factory.reset(new GTKPixbufFactory);
+    screen.reset(new GTKScreen(*editor_pixbuf_factory, NULL));
     screen->set_properties(gd_cell_scale_factor_editor, GdScalingType(gd_cell_scale_type_editor), gd_pal_emulation_editor);
-    editor_cell_renderer = new EditorCellRenderer(*screen, gd_theme);
+    editor_cell_renderer.reset(new EditorCellRenderer(*screen, gd_theme));
 
     vbox = gtk_vbox_new(FALSE, 0);
     gtk_container_add(GTK_CONTAINER(gd_editor_window), vbox);
@@ -3894,7 +3853,7 @@ static void create_cave_editor(CaveSet *cs) {
 
 
 void gd_cave_editor_run(CaveSet *caveset) {
-start_again:
+  start_again:
     restart_editor = false;
     create_cave_editor(caveset);
     gtk_main();

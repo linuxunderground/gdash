@@ -22,7 +22,7 @@ std::string to_name(std::string const & fn) {
 void print_file(std::string file_to_name) {
     std::ifstream is(file_to_name, std::ios_base::binary);
     if (!is) {
-        std::cout << "Error opening file " << file_to_name << std::endl;
+        std::cerr << "Error opening file " << file_to_name << std::endl;
         exit(2);
     }
     std::cout << "static unsigned char const " << to_identifier(file_to_name) << "[] = {";
