@@ -36,7 +36,8 @@ private:
 
 public:
     CaveLine(Coordinate _p1, Coordinate _p2, GdElementEnum _element);
-    CaveLine(): CaveObject(GD_LINE) {}
+    CaveLine() = default;
+    Type get_type() const { return GD_LINE; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveLine *clone() const;
     virtual std::string get_bdcff() const;
@@ -46,7 +47,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
 
     virtual void create_drag(Coordinate current, Coordinate displacement);
     virtual void move(Coordinate current, Coordinate displacement);

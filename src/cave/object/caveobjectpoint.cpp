@@ -34,8 +34,7 @@
 
 /* POINT */
 CavePoint::CavePoint(Coordinate _p, GdElementEnum _element)
-    :   CaveObject(GD_POINT),
-        p(_p),
+    :   p(_p),
         element(_element) {
 }
 
@@ -67,10 +66,6 @@ PropertyDescription const CavePoint::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Element"), GetterBase::create_new(&CavePoint::element), N_("The element to draw.")},
     {NULL},
 };
-
-PropertyDescription const *CavePoint::get_description_array() const {
-    return descriptor;
-}
 
 std::string CavePoint::get_coordinates_text() const {
     return Printf("%d,%d", p.x, p.y);

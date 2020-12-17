@@ -60,13 +60,13 @@ public:
     };
 
 private:
-    MazeType const maze_type;     ///< Type of the maze, perfect, braid, unicursal.
-    GdInt wall_width;       ///< Width of the walls in the maze (in cells); >=1
-    GdInt path_width;       ///< Width of the paths in the maze; >=1
-    GdElement wall_element; ///< Walls are made of this element
-    GdElement path_element; ///< Paths are made of this.
-    GdInt horiz;            ///< 0..100, with greater numbers, horizontal paths are preferred
-    GdIntLevels seed;       ///< Seed values for difficulty levels.
+    MazeType const maze_type;   ///< Type of the maze, perfect, braid, unicursal.
+    GdInt wall_width;           ///< Width of the walls in the maze (in cells); >=1
+    GdInt path_width;           ///< Width of the paths in the maze; >=1
+    GdElement wall_element;     ///< Walls are made of this element
+    GdElement path_element;     ///< Paths are made of this.
+    GdInt horiz;                ///< 0..100, with greater numbers, horizontal paths are preferred
+    GdIntLevels seed;           ///< Seed values for difficulty levels.
 
     static void mazegen(CaveMap<bool> &maze, RandomGenerator &rand, int x, int y, int horiz);
     static void braidmaze(CaveMap<bool> &maze, RandomGenerator &rand);
@@ -74,7 +74,12 @@ private:
 
 public:
     CaveMaze(Coordinate _p1, Coordinate _p2, GdElementEnum _wall, GdElementEnum _path, MazeType _type);
-    CaveMaze(): CaveRectangular(GD_MAZE), maze_type(Perfect) {}
+    CaveMaze(): maze_type(Perfect) {}
+    Type get_type() const { 
+        if (maze_type == Braid) return GD_MAZE_BRAID;
+        if (maze_type == Unicursal) return GD_MAZE_UNICURSAL;
+        return GD_MAZE;
+    }
     virtual CaveMaze *clone() const;
     virtual void draw(CaveRendered &cave, int order_idx) const;
     void set_horiz(int _horiz) {
@@ -89,7 +94,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
     virtual GdElementEnum get_characteristic_element() const;
     virtual std::string get_description_markup() const;
 };

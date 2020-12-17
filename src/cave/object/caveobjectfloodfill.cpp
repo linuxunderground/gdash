@@ -37,7 +37,7 @@
 /// @param _search_element Overwrite this element.
 /// @param _fill_element Draw this element.
 CaveFloodFill::CaveFloodFill(Coordinate _start, GdElementEnum _fill_element, GdElementEnum _search_element)
-    :   CaveFill(GD_FLOODFILL_REPLACE, _start, _fill_element),
+    :   CaveFill(_start, _fill_element),
         search_element(_search_element) {
 }
 
@@ -62,7 +62,7 @@ CaveFloodFill *CaveFloodFill::clone() const {
 void CaveFloodFill::draw_proc(CaveRendered &cave, int x, int y, int order_idx) const {
     if (x < 0 || y < 0 || x >= cave.w || y >= cave.h)
         return;
-    if (cave.map(x, y) == search_element)
+    if (cave.map(x, y) != search_element)
         return;
     cave.store_rc(x, y, fill_element, order_idx);
 
@@ -86,10 +86,6 @@ PropertyDescription const CaveFloodFill::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Fill element"), GetterBase::create_new(&CaveFloodFill::fill_element), N_("The element used to fill the area.")},
     {NULL},
 };
-
-PropertyDescription const *CaveFloodFill::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveFloodFill::get_description_markup() const {
     return Printf(_("Flood fill from %d,%d of <b>%ms</b>, replacing <b>%ms</b>"), start.x, start.y, visible_name_lowercase(fill_element), visible_name_lowercase(search_element));

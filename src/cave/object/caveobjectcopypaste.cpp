@@ -78,8 +78,7 @@ CaveCopyPaste *CaveCopyPaste::clone() const {
 /// @param _p2 Other corner of source area
 /// @param _dest Upper left corner of destination area.
 CaveCopyPaste::CaveCopyPaste(Coordinate _p1, Coordinate _p2, Coordinate _dest)
-    :   CaveObject(GD_COPY_PASTE),
-        p1(_p1),
+    :   p1(_p1),
         p2(_p2),
         dest(_dest),
         mirror(false),
@@ -131,10 +130,6 @@ PropertyDescription const CaveCopyPaste::descriptor[] = {
     {"", GD_TYPE_BOOLEAN, 0, N_("Flip"), GetterBase::create_new(&CaveCopyPaste::flip), N_("If checked, the contents will be mirrored vertically.")},
     {NULL},
 };
-
-PropertyDescription const *CaveCopyPaste::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveCopyPaste::get_coordinates_text() const {
     return Printf("%d,%d-%d,%d (%d,%d)", p1.x, p1.y, p2.x, p2.y, dest.x, dest.y);

@@ -37,24 +37,21 @@ public:
     /// The type of the object.
     /// This is an enumeration of all possible object types.
     enum Type {
-        GD_POINT,                ///< single point of object1
+        GD_POINT,               ///< single point of object1
         GD_LINE,                ///< line from (1) to (2) of object1
-        GD_RECTANGLE,            ///< rectangle with corners (1) and (2) of object1
+        GD_RECTANGLE,           ///< rectangle with corners (1) and (2) of object1
         GD_FILLED_RECTANGLE,    ///< rectangle with corners (1) and (2) of object1, filled with object2
-        GD_RASTER,                ///< aligned plots
+        GD_RASTER,              ///< aligned plots
         GD_JOIN,                ///< every object1 has an object2 next to it, relative (dx,dy)
-        GD_FLOODFILL_REPLACE,    ///< fill by replacing
+        GD_FLOODFILL_REPLACE,   ///< fill by replacing
         GD_FLOODFILL_BORDER,    ///< fill to another element, a border
         GD_MAZE,                ///< maze
-        GD_MAZE_UNICURSAL,        ///< unicursal maze
-        GD_MAZE_BRAID,            ///< braid maze
-        GD_RANDOM_FILL,            ///< random fill
-        GD_COPY_PASTE,            ///< copy & paste with optional mirror and flip
+        GD_MAZE_UNICURSAL,      ///< unicursal maze
+        GD_MAZE_BRAID,          ///< braid maze
+        GD_RANDOM_FILL,         ///< random fill
+        GD_COPY_PASTE,          ///< copy & paste with optional mirror and flip
     };
 
-    ///< The type of the object. Set by the constructor, and cannot be changed.
-    ///< Maybe a virtual function should be made, but not worth.
-    Type const type;
     /// Levels on which this object is visible on.
     GdBoolLevels seen_on;
 
@@ -63,8 +60,16 @@ public:
     void enable_on_all();
     void disable_on_all();
 
+    /// By default, the object is seen on all levels.
+    CaveObject() {
+        enable_on_all();
+    }
+
     /// Virtual destructor.
     virtual ~CaveObject() = default;
+    
+    /// Get type enum of object.
+    virtual Type get_type() const = 0;
 
     /// Clone object - create a newly allocated, exact copy.
     /// This will be the virtual constructor. All derived objects must implement this.
@@ -111,13 +116,6 @@ public:
 
     /// Get a string which describes the object in one sentence. It is translated to the current language.
     virtual std::string get_description_markup() const = 0;
-
-protected:
-    /// Protected constructor for all derived classes.
-    /// This class has no default constructor, to make sure the type variable is always set.
-    explicit CaveObject(Type t): type(t) {
-        enable_on_all();
-    }
 };
 
 /// Initializes cave object factory. Must be called at program start.

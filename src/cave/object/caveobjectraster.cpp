@@ -57,7 +57,7 @@ CaveRaster *CaveRaster::clone() const {
 };
 
 CaveRaster::CaveRaster(Coordinate _p1, Coordinate _p2, Coordinate _dist, GdElementEnum _element)
-    :   CaveRectangular(GD_RASTER, _p1, _p2),
+    :   CaveRectangular(_p1, _p2),
         dist(_dist),
         element(_element) {
 }
@@ -89,10 +89,6 @@ PropertyDescription const CaveRaster::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Element"), GetterBase::create_new(&CaveRaster::element), N_("The element to draw.")},
     {NULL},
 };
-
-PropertyDescription const *CaveRaster::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveRaster::get_coordinates_text() const {
     return Printf("%d,%d-%d,%d (%d,%d)", p1.x, p1.y, p2.x, p2.y, dist.x, dist.y);

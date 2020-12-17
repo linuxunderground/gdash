@@ -34,8 +34,8 @@ protected:
     GdElement fill_element;         ///< Fill with this element.
 
 public:
-    CaveFill(CaveObject::Type type, Coordinate _start, GdElementEnum _fill_element);
-    CaveFill(CaveObject::Type type): CaveObject(type) {}
+    CaveFill(Coordinate _start, GdElementEnum _fill_element);
+    CaveFill() = default;
     Coordinate get_start_coordinate() const {
         return start;
     }

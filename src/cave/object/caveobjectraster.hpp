@@ -35,7 +35,8 @@ private:
     GdElement element;
 public:
     CaveRaster(Coordinate _p1, Coordinate _p2, Coordinate _dist, GdElementEnum _element);
-    CaveRaster(): CaveRectangular(GD_RASTER) {}
+    CaveRaster() = default;
+    Type get_type() const { return GD_RASTER; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveRaster *clone() const;
     virtual std::string get_bdcff() const;
@@ -45,7 +46,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
     virtual std::string get_description_markup() const;
     virtual std::string get_coordinates_text() const;
     virtual GdElementEnum get_characteristic_element() const;

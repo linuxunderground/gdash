@@ -28,6 +28,8 @@
 #include <string>
 #include <map>
 #include <stdexcept>
+#include <utility>
+#include <initializer_list>
 #include "misc/util.hpp"
 
 template <typename T>
@@ -43,25 +45,27 @@ private:
     NameToValueMap name_to_value;
 
 public:
+    NameValuePair() = default;
+    NameValuePair(std::initializer_list<std::pair<std::string const, T>> init) : name_to_value(init) {}
+
     bool has_name(const std::string &name) const {
         return name_to_value.find(name) != name_to_value.end();
     }
-    T const &lookup_name(const std::string &name) const;
+    
+    T const &lookup_name(const std::string &name) const {
+        typename NameToValueMap::const_iterator it = name_to_value.find(name);
+        if (it == name_to_value.end())
+            throw std::runtime_error(std::string("Cannot interpret name ") + name);
+        return it->second;
+    }
+    
     void erase(const std::string &name) {
         name_to_value.erase(name);
     }
-    void add(const std::string &name, const T &value) {
-        name_to_value[name] = value;
+    
+    void add(const std::string &name, T value) {
+        name_to_value[name] = std::move(value);
     }
 };
-
-
-template <typename T>
-T const &NameValuePair<T>::lookup_name(const std::string &name) const {
-    typename NameToValueMap::const_iterator it = name_to_value.find(name);
-    if (it == name_to_value.end())
-        throw std::runtime_error(std::string("Cannot interpret name ") + name);
-    return it->second;
-}
 
 #endif

@@ -239,7 +239,7 @@ void CaveMaze::unicursalmaze(CaveMap<bool> &maze, int &w, int &h) {
 
 
 CaveMaze::CaveMaze(Coordinate _p1, Coordinate _p2, GdElementEnum _wall, GdElementEnum _path, MazeType _type)
-    :   CaveRectangular(_type == Perfect ? GD_MAZE : (_type == Braid ? GD_MAZE_BRAID : GD_MAZE_UNICURSAL), _p1, _p2),
+    :   CaveRectangular(_p1, _p2),
         maze_type(_type),
         wall_width(1),
         path_width(1),
@@ -376,10 +376,6 @@ PropertyDescription const CaveMaze::descriptor[] = {
     {"", GD_TYPE_INT, 0, N_("Horizontal %"), GetterBase::create_new(&CaveMaze::horiz), N_("This number controls, how much the algorithm will prefer horizontal routes."), 0, 100},
     {NULL},
 };
-
-PropertyDescription const *CaveMaze::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveMaze::get_description_markup() const {
     return Printf(_("Maze from %d,%d to %d,%d, wall <b>%ms</b>, path <b>%ms</b>"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(wall_element), visible_name_lowercase(path_element));

@@ -46,7 +46,8 @@ private:
     GdInt random_fill_probability_4;        ///< 0..255 "probability" of random fill element 4
 public:
     CaveRandomFill(Coordinate _p1, Coordinate _p2);
-    CaveRandomFill(): CaveRectangular(GD_RANDOM_FILL) {}
+    CaveRandomFill() = default;
+    Type get_type() const { return GD_RANDOM_FILL; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveRandomFill *clone() const;
     void set_random_fill(GdElementEnum initial, GdElementEnum e1, GdElementEnum e2, GdElementEnum e3, GdElementEnum e4);
@@ -65,7 +66,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
     virtual std::string get_description_markup() const;
     virtual GdElementEnum get_characteristic_element() const;
 };

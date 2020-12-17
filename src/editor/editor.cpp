@@ -821,7 +821,7 @@ static void render_cave() {
         /* use atomic insert with values */
         GtkTreeIter treeiter;
         gtk_list_store_insert_with_values(object_list, &treeiter, order_idx, INDEX_COLUMN, order_idx, LEVELS_PIXBUF_COLUMN, levels_stock,
-                                          TYPE_PIXBUF_COLUMN, action_objects[object->type].stock_id,
+                                          TYPE_PIXBUF_COLUMN, action_objects[object->get_type()].stock_id,
                                           ELEMENT_PIXBUF_COLUMN, element, TEXT_COLUMN, text.c_str(), -1);
 
         /* also do selection as now we have the iter in hand */
@@ -1043,9 +1043,9 @@ static gboolean drawing_area_draw_timeout(gpointer data) {
                 int order_idx = rendered_cave->objects_order(x, y);
                 if (order_idx == -1)
                     continue;
-                CaveObject *object = edited_cave().objects.at(order_idx);
-                if (object->type == CaveObject::GD_FLOODFILL_BORDER || object->type == CaveObject::GD_FLOODFILL_REPLACE) {
-                    Coordinate c = dynamic_cast<CaveFill &>(*object).get_start_coordinate();
+                CaveFill *object = dynamic_cast<CaveFill*>(edited_cave().objects.at(order_idx));
+                if (object != NULL) {
+                    Coordinate c = object->get_start_coordinate();
                     /* if this one is the starting coordinate, mark it */
                     if (c.x == x && c.y == y) {
                         cairo_rectangle(cr, x * cs + 0.5, y * cs + 0.5, cs - 1, cs - 1);

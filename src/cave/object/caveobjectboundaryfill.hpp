@@ -34,8 +34,9 @@ class CaveBoundaryFill : public CaveFill {
     void draw_proc(CaveRendered &cave, CaveMap<bool> &filled, int x, int y) const;
 
 public:
+    CaveBoundaryFill() = default;
     CaveBoundaryFill(Coordinate _start, GdElementEnum _border_element, GdElementEnum _fill_element);
-    CaveBoundaryFill(): CaveFill(GD_FLOODFILL_BORDER) {}
+    Type get_type() const { return GD_FLOODFILL_BORDER; }
     virtual CaveBoundaryFill *clone() const;
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual std::string get_bdcff() const;
@@ -45,7 +46,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
 
     virtual std::string get_description_markup() const;
 };

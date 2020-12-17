@@ -40,7 +40,8 @@ private:
 
 public:
     CaveCopyPaste(Coordinate _p1, Coordinate _p2, Coordinate _dest);
-    CaveCopyPaste(): CaveObject(GD_COPY_PASTE) {}
+    CaveCopyPaste() = default;
+    Type get_type() const { return GD_COPY_PASTE; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveCopyPaste *clone() const;
     void set_mirror_flip(bool _mirror, bool _flip);
@@ -51,7 +52,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
 
     virtual void create_drag(Coordinate current, Coordinate displacement);
     virtual void move(Coordinate current, Coordinate displacement);

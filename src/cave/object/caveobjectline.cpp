@@ -38,8 +38,7 @@
 /// @param _p2 Ending point of the line.
 /// @param _element Element to draw.
 CaveLine::CaveLine(Coordinate _p1, Coordinate _p2, GdElementEnum _element)
-    :   CaveObject(GD_LINE),
-        p1(_p1),
+    :   p1(_p1),
         p2(_p2),
         element(_element) {
 }
@@ -103,10 +102,6 @@ PropertyDescription const CaveLine::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Element"), GetterBase::create_new(&CaveLine::element), N_("The element to draw.")},
     {NULL},
 };
-
-PropertyDescription const *CaveLine::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveLine::get_coordinates_text() const {
     return Printf("%d,%d-%d,%d", p1.x, p1.y, p2.x, p2.y);

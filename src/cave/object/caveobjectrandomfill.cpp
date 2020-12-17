@@ -109,7 +109,7 @@ CaveRandomFill *CaveRandomFill::clone() const {
 
 
 CaveRandomFill::CaveRandomFill(Coordinate _p1, Coordinate _p2)
-    :   CaveRectangular(GD_RANDOM_FILL, _p1, _p2),
+    :   CaveRectangular(_p1, _p2),
         replace_only(O_NONE),
         c64_random(false) {
     initial_fill = O_SPACE;
@@ -215,10 +215,6 @@ PropertyDescription const CaveRandomFill::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Random fill 4"), GetterBase::create_new(&CaveRandomFill::random_fill_4), 0},
     {NULL},
 };
-
-PropertyDescription const *CaveRandomFill::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveRandomFill::get_description_markup() const {
     if (replace_only == O_NONE)

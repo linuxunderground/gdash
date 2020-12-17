@@ -45,7 +45,8 @@ private:
     GdBool backwards;           ///< If true, search goes from bottom to top.
 public:
     CaveJoin(Coordinate _dist, GdElementEnum _search_element, GdElementEnum _put_element, bool _backward = false);
-    CaveJoin(): CaveObject(GD_JOIN) {}
+    CaveJoin() = default;
+    Type get_type() const { return GD_JOIN; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveJoin *clone() const;
     virtual std::string get_bdcff() const;
@@ -55,7 +56,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
 
     virtual void create_drag(Coordinate current, Coordinate displacement);
     virtual void move(Coordinate current, Coordinate displacement);

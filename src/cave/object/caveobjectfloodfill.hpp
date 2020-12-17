@@ -35,7 +35,8 @@ private:
 
 public:
     CaveFloodFill(Coordinate _start, GdElementEnum _fill_element, GdElementEnum _search_element);
-    CaveFloodFill(): CaveFill(GD_FLOODFILL_REPLACE) {}
+    CaveFloodFill() = default;
+    Type get_type() const { return GD_FLOODFILL_REPLACE; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual CaveFloodFill *clone() const;
     virtual std::string get_bdcff() const;
@@ -45,7 +46,9 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
     virtual std::string get_description_markup() const;
 };
 

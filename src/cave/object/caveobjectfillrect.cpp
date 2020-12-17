@@ -62,7 +62,7 @@ CaveFillRect *CaveFillRect::clone() const {
 
 /// Create filled rectangle cave object.
 CaveFillRect::CaveFillRect(Coordinate _p1, Coordinate _p2, GdElementEnum _element, GdElementEnum _fill_element)
-    :   CaveRectangular(GD_FILLED_RECTANGLE, _p1, _p2),
+    :   CaveRectangular(_p1, _p2),
         border_element(_element),
         fill_element(_fill_element) {
 }
@@ -92,10 +92,6 @@ PropertyDescription const CaveFillRect::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Fill element"), GetterBase::create_new(&CaveFillRect::fill_element), N_("The insides of the rectangle will be filled with this element.")},
     {NULL},
 };
-
-PropertyDescription const *CaveFillRect::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveFillRect::get_description_markup() const {
     return Printf(_("Rectangle from %d,%d to %d,%d of <b>%ms</b>, filled with <b>%ms</b>"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(border_element), visible_name_lowercase(fill_element));

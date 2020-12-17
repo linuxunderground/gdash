@@ -51,7 +51,7 @@ CaveRectangle *CaveRectangle::clone() const {
 
 
 CaveRectangle::CaveRectangle(Coordinate _p1, Coordinate _p2, GdElementEnum _element)
-    :   CaveRectangular(GD_RECTANGLE, _p1, _p2),
+    :   CaveRectangular(_p1, _p2),
         element(_element) {
 }
 
@@ -85,10 +85,6 @@ PropertyDescription const CaveRectangle::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Element"), GetterBase::create_new(&CaveRectangle::element), N_("The element to draw.")},
     {NULL},
 };
-
-PropertyDescription const *CaveRectangle::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveRectangle::get_description_markup() const {
     return Printf(_("Rectangle from %d,%d to %d,%d of <b>%ms</b>"), p1.x, p1.y, p2.x, p2.y, visible_name_lowercase(element));

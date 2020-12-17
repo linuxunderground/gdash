@@ -54,7 +54,7 @@ CaveBoundaryFill *CaveBoundaryFill::clone() const {
 /// @param _border_element This is the element which is drawn on the outline of the area.
 /// @param _fill_element The inside of the area will be filled with this element.
 CaveBoundaryFill::CaveBoundaryFill(Coordinate _start, GdElementEnum _fill_element, GdElementEnum _border_element)
-    :   CaveFill(GD_FLOODFILL_BORDER, _start, _fill_element),
+    :   CaveFill(_start, _fill_element),
         border_element(_border_element) {
 }
 
@@ -99,10 +99,6 @@ PropertyDescription const CaveBoundaryFill::descriptor[] = {
     {"", GD_TYPE_ELEMENT, 0, N_("Fill element"), GetterBase::create_new(&CaveBoundaryFill::fill_element), N_("This is the element the closed area will be filled with.")},
     {NULL},
 };
-
-PropertyDescription const *CaveBoundaryFill::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveBoundaryFill::get_description_markup() const {
     return Printf(_("Boundary fill from %d,%d of <b>%ms</b>, border <b>%ms</b>"), start.x, start.y, visible_name_lowercase(fill_element), visible_name_lowercase(border_element));

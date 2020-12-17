@@ -31,9 +31,8 @@
 /// Create a new fill object.
 /// @param _start The starting coordinates of the fill.
 /// @param _fill_element The inside of the area will be filled with this element.
-CaveFill::CaveFill(CaveObject::Type _type, Coordinate _start, GdElementEnum _fill_element)
-    :   CaveObject(_type),
-        start(_start),
+CaveFill::CaveFill(Coordinate _start, GdElementEnum _fill_element)
+    :   start(_start),
         fill_element(_fill_element) {
 }
 

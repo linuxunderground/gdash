@@ -36,7 +36,8 @@ class CaveFillRect : public CaveRectangular {
 
 public:
     CaveFillRect(Coordinate _p1, Coordinate _p2, GdElementEnum _element, GdElementEnum _fill_element);
-    CaveFillRect(): CaveRectangular(GD_FILLED_RECTANGLE) {}
+    CaveFillRect() = default;
+    Type get_type() const { return GD_FILLED_RECTANGLE; }
     virtual CaveFillRect *clone() const;
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual std::string get_bdcff() const;
@@ -46,7 +47,10 @@ private:
     static PropertyDescription const descriptor[];
 
 public:
-    virtual PropertyDescription const *get_description_array() const;
+    virtual PropertyDescription const *get_description_array() const {
+        return descriptor;
+    }
+    
     virtual GdElementEnum get_characteristic_element() const;
     virtual std::string get_description_markup() const;
 };

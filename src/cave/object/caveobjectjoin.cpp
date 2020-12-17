@@ -52,8 +52,7 @@ CaveJoin *CaveJoin::clone() const {
 };
 
 CaveJoin::CaveJoin(Coordinate _dist, GdElementEnum _search_element, GdElementEnum _put_element, bool _backward)
-    :   CaveObject(GD_JOIN),
-        dist(_dist),
+    :   dist(_dist),
         search_element(_search_element),
         put_element(_put_element),
         backwards(_backward) {
@@ -95,10 +94,6 @@ PropertyDescription const CaveJoin::descriptor[] = {
     },
     {NULL},
 };
-
-PropertyDescription const *CaveJoin::get_description_array() const {
-    return descriptor;
-}
 
 std::string CaveJoin::get_coordinates_text() const {
     return Printf("%+d,%+d", dist.x, dist.y);
