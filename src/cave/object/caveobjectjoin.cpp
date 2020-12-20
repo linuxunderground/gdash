@@ -106,10 +106,7 @@ std::string CaveJoin::get_coordinates_text() const {
 void CaveJoin::create_drag(Coordinate current, Coordinate displacement) {
     dist += displacement;
     /* when just created, guess backwards flag. */
-    if (dist.y > 0 || (dist.y == 0 && dist.x > 0))
-        backwards = true;
-    else
-        backwards = false;
+    backwards = dist.y > 0 || (dist.y == 0 && dist.x > 0);
 }
 
 void CaveJoin::move(Coordinate current, Coordinate displacement) {

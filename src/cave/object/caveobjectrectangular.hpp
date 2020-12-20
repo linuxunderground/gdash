@@ -33,7 +33,7 @@ protected:
     Coordinate p1, p2;
 
 public:
-    CaveRectangular(Coordinate _p1, Coordinate _p2);
+    CaveRectangular(Coordinate _p1, Coordinate _p2) : p1(_p1), p2(_p2) {}
     CaveRectangular() = default;
 
 public:

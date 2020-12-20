@@ -23,11 +23,12 @@
 
 #include "config.h"
 
-#include <glib.h>
 #include <vector>
 #include <sstream>
 #include <cstdio>
 #include <cstring>
+#include <cctype>
+#include <cassert>
 
 #include "cave/helper/cavereplay.hpp"
 #include "cave/cavebase.hpp"
@@ -65,7 +66,7 @@ CaveReplay::CaveReplay() :
 
 /* store movement in a replay */
 void CaveReplay::store_movement(GdDirectionEnum player_move, bool player_fire, bool suicide) {
-    g_assert(player_move == (player_move & REPLAY_MOVE_MASK));
+    assert(player_move == (player_move & REPLAY_MOVE_MASK));
     movements.push_back((player_move) | (player_fire ? REPLAY_FIRE_MASK : 0) | (suicide ? REPLAY_SUICIDE_MASK : 0));
 }
 
@@ -88,21 +89,6 @@ bool CaveReplay::get_next_movement(GdDirectionEnum &player_move, bool &player_fi
 void CaveReplay::rewind() {
     current_playing_pos = 0;
 }
-
-
-#define REPLAY_BDCFF_UP "u"
-#define REPLAY_BDCFF_UP_RIGHT "ur"
-#define REPLAY_BDCFF_RIGHT "r"
-#define REPLAY_BDCFF_DOWN_RIGHT "dr"
-#define REPLAY_BDCFF_DOWN "d"
-#define REPLAY_BDCFF_DOWN_LEFT "dl"
-#define REPLAY_BDCFF_LEFT "l"
-#define REPLAY_BDCFF_UP_LEFT "ul"
-/* when not moving */
-#define REPLAY_BDCFF_STILL "."
-/* when the fire is pressed */
-#define REPLAY_BDCFF_FIRE "F"
-#define REPLAY_BDCFF_SUICIDE "k"
 
 bool CaveReplay::load_one_from_bdcff(const std::string &str) {
     bool up, down, left, right;
@@ -154,7 +140,7 @@ bool CaveReplay::load_one_from_bdcff(const std::string &str) {
                 break;
 
             default:
-                if (g_ascii_isdigit(str[i])) {
+                if (isdigit(str[i])) {
                     if (num == -1)
                         sscanf(str.c_str() + i, "%d", &num);
                 }
@@ -176,36 +162,34 @@ bool CaveReplay::load_from_bdcff(std::string const &str) {
     bool result = true;
     while (is >> one)
         result = result && load_one_from_bdcff(one);
-
     return result;
 }
 
 
 const char *CaveReplay::direction_to_bdcff(GdDirectionEnum mov) {
     switch (mov) {
-            /* not moving */
+        /* not moving */
         case MV_STILL:
-            return REPLAY_BDCFF_STILL;
-            /* directions */
+            return ".";
+        /* directions */
         case MV_UP:
-            return REPLAY_BDCFF_UP;
+            return "u";
         case MV_UP_RIGHT:
-            return REPLAY_BDCFF_UP_RIGHT;
+            return "ur";
         case MV_RIGHT:
-            return REPLAY_BDCFF_RIGHT;
+            return "r";
         case MV_DOWN_RIGHT:
-            return REPLAY_BDCFF_DOWN_RIGHT;
+            return "dr";
         case MV_DOWN:
-            return REPLAY_BDCFF_DOWN;
+            return "d";
         case MV_DOWN_LEFT:
-            return REPLAY_BDCFF_DOWN_LEFT;
+            return "dl";
         case MV_LEFT:
-            return REPLAY_BDCFF_LEFT;
+            return "l";
         case MV_UP_LEFT:
-            return REPLAY_BDCFF_UP_LEFT;
+            return "ul";
         default:
-            g_assert_not_reached();    /* programmer error */
-            return REPLAY_BDCFF_STILL;
+            assert(false);
     }
 }
 
@@ -216,8 +200,8 @@ const char *CaveReplay::direction_fire_to_bdcff(GdDirectionEnum dir, bool fire) 
     strcpy(mov, direction_to_bdcff(dir));
     if (fire) {
         /* uppercase all letters */
-        for (int i = 0; mov[i] != 0; i++)
-            mov[i] = g_ascii_toupper(mov[i]);
+        for (int i = 0; mov[i] != '\0'; i++)
+            mov[i] = toupper(mov[i]);
     }
 
     return mov;
@@ -241,7 +225,7 @@ std::string CaveReplay::movements_to_bdcff() const {
         }
         movement data = movements[pos];
         if (data & REPLAY_SUICIDE_MASK)
-            str += REPLAY_BDCFF_SUICIDE;
+            str += "k";
         str += direction_fire_to_bdcff(GdDirectionEnum(data & REPLAY_MOVE_MASK), (data & REPLAY_FIRE_MASK) != 0);
         if (num != 1) {
             std::ostringstream s;

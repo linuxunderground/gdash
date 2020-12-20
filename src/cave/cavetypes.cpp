@@ -272,7 +272,6 @@ void CharToElementTable::set(unsigned i, GdElementEnum e) {
     table[i] = e;
 }
 
-
 static NameValuePair<GdElementEnum> name_to_element;
 
 void gd_cave_types_init() {

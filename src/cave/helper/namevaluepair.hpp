@@ -34,7 +34,7 @@
 
 template <typename T>
 class NameValuePair {
-private:
+  private:
     /** Class for std::map to compare strings case insensitively. */
     struct StringAsciiCaseCompare {
         bool operator()(const std::string &s1, const std::string &s2) const {
@@ -43,7 +43,7 @@ private:
     };
     std::map<std::string, T, StringAsciiCaseCompare> name_to_value;
 
-public:
+  public:
     NameValuePair() = default;
     NameValuePair(std::initializer_list<std::pair<std::string const, T>> init) : name_to_value(init) {}
 

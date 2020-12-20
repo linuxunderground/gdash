@@ -69,18 +69,12 @@ class GetterForType: public GetterBase {
 public:
     /** Return the data member pointed to by the prop.
      * @param o The reflective object.
-     * @return The data member, the pointer for which will be stored in the derived object. */
+     * @return The data member, the pointer for which will be stored in the derived object.
+     */
     virtual MEMBERTYPE &get(Reflective &o) const = 0;
 protected:
-    /// Create a new GetterForType.
-    GetterForType(unsigned count);
+    using GetterBase::GetterBase;
 };
-
-template <class MEMBERTYPE>
-GetterForType<MEMBERTYPE>::GetterForType(unsigned count)
-    :   GetterBase(count) {
-    // Does nothing, just passes the count to the base class.
-}
 
 
 /**
@@ -106,33 +100,29 @@ class Getter: public GetterForType<MEMBERTYPE> {
 private:
     MEMBERTYPE KLASS::* const ptr;      ///< The pointer to the member of the given object (class)
 public:
-    explicit Getter(MEMBERTYPE KLASS::*ptr, unsigned count);
-    virtual MEMBERTYPE &get(Reflective &o) const;
+    /**
+     * Create a prop, and remember the pointer given.
+     * Also remember the count given - which will be the size of the array (if ptr points to a member array),
+     * or 1 for single members.
+     */
+    explicit Getter(MEMBERTYPE KLASS::*ptr, unsigned count)
+        :   GetterForType<MEMBERTYPE>(count),
+            ptr(ptr) {
+    }
+
+    /**
+     * The get function a returns with a given member of the reflective object o.
+     * The dynamic cast checks that a correct object is given by the caller
+     * (not another type of reflective object). It is cannot be static,
+     * as the KLASS for which this Getter is instantiated may be a base
+     * class of the object, which is not yet reflective (i.e. reflective
+     * is inherited later in the hierarchy.)
+     */
+    MEMBERTYPE & get(Reflective &o) const {
+        return dynamic_cast<KLASS &>(o).*ptr;
+    }
 };
 
-/**
- * Create a prop, and remember the pointer given.
- * Also remember the count given - which will be the size of the array (if ptr points to a member array),
- * or 1 for single members.
- */
-template <class KLASS, class MEMBERTYPE>
-Getter<KLASS, MEMBERTYPE>::Getter(MEMBERTYPE KLASS::*ptr, unsigned count)
-    :   GetterForType<MEMBERTYPE>(count),
-        ptr(ptr) {
-}
-
-/**
- * The get function a returns with a given member of the reflective object o.
- * The dynamic cast checks that a correct object is given by the caller
- * (not another type of reflective object). It is cannot be static,
- * as the KLASS for which this Getter is instantiated may be a base
- * class of the object, which is not yet reflective (i.e. reflective
- * is inherited later in the hierarchy.)
- */
-template <class KLASS, class MEMBERTYPE>
-MEMBERTYPE &Getter<KLASS, MEMBERTYPE>::get(Reflective &o) const {
-    return dynamic_cast<KLASS &>(o).*ptr;
-}
 
 /**
  * Create a new Getter for a class of type KLASS,
@@ -206,25 +196,26 @@ class Reflective {
 public:
     virtual PropertyDescription const *get_description_array() const = 0;
     virtual ~Reflective() = default;
-    template <class MEMBERTYPE> MEMBERTYPE & get(std::unique_ptr<GetterBase> const & prop);
-    template <class MEMBERTYPE> MEMBERTYPE const & get(std::unique_ptr<GetterBase> const & prop) const {
+
+    /**
+     * Read a data member of type MEMBERTYPE from the given reflective object.
+     * The type of the member in question has to be known by the caller,
+     * by explicitly giving the template parameter.
+     * The dynamic_cast checks if the correct type is given by the caller.
+     * @param prop The prop which knows the data member
+     */
+    template <class MEMBERTYPE>
+    MEMBERTYPE &get(std::unique_ptr<GetterBase> const & prop) {
+        return dynamic_cast<GetterForType<MEMBERTYPE> const &>(*prop).get(*this);
+    }
+
+    /**
+     * Const overload for get.
+     */
+    template <class MEMBERTYPE>
+    MEMBERTYPE const & get(std::unique_ptr<GetterBase> const & prop) const {
         return const_cast<Reflective *>(this)->get<MEMBERTYPE>(prop);
     }
 };
-
-/**
- * Read a data member of type MEMBERTYPE from the given
- * reflective object. The type of the member in question
- * has to be known by the caller, by explicitly giving the
- * template parameter.
- * The dynamic_cast checks if the correct type is given
- * by the caller.
- * @param prop The prop which knows the data member
- */
-template <class MEMBERTYPE>
-MEMBERTYPE &Reflective::get(std::unique_ptr<GetterBase> const &prop) {
-    return dynamic_cast<const GetterForType<MEMBERTYPE>&>(*prop).get(*this);
-}
-
 
 #endif /* GD_REFLECTIVE_H */

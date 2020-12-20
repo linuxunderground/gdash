@@ -27,11 +27,6 @@
 
 #include "misc/printf.hpp"
 
-CaveRectangular::CaveRectangular(Coordinate _p1, Coordinate _p2)
-    :   p1(_p1),
-        p2(_p2) {
-}
-
 void CaveRectangular::create_drag(Coordinate current, Coordinate displacement) {
     p2 = current;
 }

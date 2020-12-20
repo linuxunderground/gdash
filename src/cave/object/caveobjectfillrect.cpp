@@ -46,11 +46,8 @@ std::unique_ptr<CaveObject> CaveFillRect::clone_from_bdcff(const std::string &na
     GdElementEnum element, element_fill;
     if (!(is >> p1 >> p2 >> element))
         return NULL;
-    std::string s;
-    if (is >> s) {  /* optional paramter - yuck */
-        std::istringstream is(s);
-        is >> element_fill;
-    } else
+    /* fill element is optional parameter */
+    if (!(is >> element_fill))
         element_fill = element;
 
     return std::make_unique<CaveFillRect>(p1, p2, element, element_fill);

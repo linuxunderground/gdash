@@ -526,7 +526,7 @@ typedef PlainOldData<GdElementEnum> GdElement;
 typedef PlainOldData<GdSchedulingEnum> GdScheduling;
 /// A direction stored in a cave.
 typedef PlainOldData<GdDirectionEnum> GdDirection;
-/// A string stored in a cave. Used inheritance, so it is a different class (not a typedef'ed std::string).
+/// A string stored in a cave. Strong alias of std::string.
 class GdString: public std::string {
 public:
     GdString &operator=(const char *x) {
@@ -544,7 +544,7 @@ public:
 /// overloaded for operator<<.
 class GdProbability: private PlainOldData<int> {
 public:
-    GdProbability() {}
+    GdProbability() = default;
     GdProbability(const int &value): PlainOldData<int>(value) {}
     using PlainOldData<int>::operator int &;
     using PlainOldData<int>::operator const int &;
