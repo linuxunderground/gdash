@@ -554,33 +554,40 @@ typedef GdProbability GdProbabilityLevels[5];
 /// Used only for BDCFF reading.
 typedef PlainOldData<GdEngineEnum> GdEngine;
 
+
 /// A primary building block for objects in a cave: this class represents a coordinate.
 class Coordinate {
 public:
     GdInt x;    ///< Horizontal (x) coordinate
     GdInt y;    ///< Vertical (y) coordinate
+
     /// Default constructor: create a coordinate of (0,0).
     Coordinate() : x(0), y(0) {}
+
     /// Create a coordinate of (x,y).
     Coordinate(int x, int y) : x(x), y(y) {}
+
     /// Add a vector to a coordinate.
     /// @param p The vector to add.
-    Coordinate &operator+=(Coordinate const &p) {
-        x += p.x;
-        y += p.y;
+    Coordinate &operator+=(Coordinate rhs) {
+        x += rhs.x;
+        y += rhs.y;
         return *this;
     }
+
     /// Add two coordinates (vectors).
-    Coordinate operator+(Coordinate const &rhs) const {
+    Coordinate operator+(Coordinate rhs) const {
         return Coordinate(x + rhs.x, y + rhs.y);
     }
+
     /// Compare two coordinates for equality.
     /// @return True, if they are the same.
-    bool operator==(Coordinate const &rhs) const {
+    bool operator==(Coordinate rhs) const {
         return x == rhs.x && y == rhs.y;
     }
-    static void drag_rectangle(Coordinate &p1, Coordinate &p2, Coordinate const &current, Coordinate const &displacement);
+    static void drag_rectangle(Coordinate &p1, Coordinate &p2, Coordinate current, Coordinate displacement);
 };
+
 
 /// Class which helps cave map to BDCFF conversions.
 class CharToElementTable {

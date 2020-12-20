@@ -108,7 +108,7 @@ enum GdSound {
 struct SoundWithPos {
     GdSound sound;                          ///< The sound
     int dx, dy;                             ///< Position relative to the active player
-    SoundWithPos() {}
+    SoundWithPos() = default;
     SoundWithPos(GdSound sound, int dx, int dy): sound(sound), dx(dx), dy(dy) {}
 };
 

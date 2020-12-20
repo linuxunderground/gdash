@@ -179,7 +179,7 @@ void save_properties(std::list<std::string> &out, Reflective const &str, Reflect
 }
 
 
-static void save_own_properties(std::list<std::string> &out, Reflective &str, Reflective &str_def, int ratio) {
+static void save_own_properties(std::list<std::string> &out, Reflective const &str, Reflective const &str_def, int ratio) {
     save_properties(out, str, str_def, ratio, str.get_description_array());
 }
 
@@ -192,7 +192,7 @@ static void cave_properties_remove(std::list<std::string> &out, const char *attr
 }
 
 
-static BdcffSection save_replay_func(CaveReplay &replay) {
+static BdcffSection save_replay_func(CaveReplay const &replay) {
     BdcffSection out;
     CaveReplay default_values;                          // an empty replay to store default values
     save_own_properties(out, replay, default_values, 0);    // 0 is for ratio, here it is not used
@@ -247,15 +247,15 @@ static BdcffFile::CaveInfo caveset_save_cave_func(CaveStored &cave) {
     }
 
     // save drawing objects
-    for (CaveObjectStore::const_iterator it = cave.objects.begin(); it != cave.objects.end(); ++it) {
-        CaveObject const *object = *it;  /* eh */
+    for (auto it = cave.objects.cbegin(); it != cave.objects.cend(); ++it) {
+        CaveObject const & obj = *it;
 
         // not for all levels?
-        if (!object->is_seen_on_all()) {
+        if (!obj.is_seen_on_all()) {
             std::string line = "[Level=";
             bool once = false;  // will be true if already written one number
             for (int i = 0; i < 5; i++) {
-                if (object->seen_on[i]) {
+                if (obj.seen_on[i]) {
                     if (once)   // if written at least one number so far, we need a comma
                         line += ',';
                     line += char('1' + i); // level number, ascii character 1, 2, 3, 4 or 5
@@ -265,15 +265,14 @@ static BdcffFile::CaveInfo caveset_save_cave_func(CaveStored &cave) {
             line += ']';
             out.objects.push_back(line);
         }
-        out.objects.push_back(object->get_bdcff());
+        out.objects.push_back(obj.get_bdcff());
         // again, not for all? then save closing tag, too
-        if (!object->is_seen_on_all())
+        if (!obj.is_seen_on_all())
             out.objects.push_back("[/Level]");
-
     }
 
     // save replays
-    for (std::list<CaveReplay>::iterator r_it = cave.replays.begin(); r_it != cave.replays.end(); ++r_it)
+    for (auto r_it = cave.replays.cbegin(); r_it != cave.replays.cend(); ++r_it)
         if (r_it->saved)
             out.replays.push_back(save_replay_func(*r_it));
 
@@ -361,7 +360,7 @@ void save_to_bdcff(CaveSet &caveset, std::list<std::string> &out) {
     add_group("highscore", outfile.highscore, out);         // game highscores
 
     // data of caves
-    for (std::list<BdcffFile::CaveInfo>::iterator it = outfile.caves.begin(); it != outfile.caves.end(); ++it) {
+    for (auto it = outfile.caves.begin(); it != outfile.caves.end(); ++it) {
         out.push_back("");
         out.push_back("[cave]");
         out.splice(out.end(), it->properties);  // cave properties
@@ -369,7 +368,7 @@ void save_to_bdcff(CaveSet &caveset, std::list<std::string> &out) {
         add_group("objects", it->objects, out);
         add_group("highscore", it->highscore, out);
         // each replay has its own group
-        for (std::list<BdcffSection>::iterator rit = it->replays.begin(); rit != it->replays.end(); ++rit)
+        for (auto rit = it->replays.begin(); rit != it->replays.end(); ++rit)
             add_group("replay", *rit, out);
         out.push_back("[/cave]");
     }

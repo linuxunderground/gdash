@@ -47,16 +47,16 @@ std::string CaveLine::get_bdcff() const {
     return BdcffFormat("Line") << p1 << p2 << element;
 }
 
-CaveLine *CaveLine::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveLine::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p1, p2;
     GdElementEnum element;
     if (!(is >> p1 >> p2 >> element))
         return NULL;
-    return new CaveLine(p1, p2, element);
+    return std::make_unique<CaveLine>(p1, p2, element);
 }
 
-CaveLine *CaveLine::clone() const {
-    return new CaveLine(*this);
+std::unique_ptr<CaveObject> CaveLine::clone() const {
+    return std::make_unique<CaveLine>(*this);
 }
 
 /// Draws the line.

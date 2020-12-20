@@ -833,11 +833,11 @@ CaveSet load_from_bdcff(const char *contents) {
                     is >> c; // read comma
                 }
             } else {
-                CaveObject *newobj = CaveObject::create_from_bdcff(*oit);
+                auto newobj = CaveObject::create_from_bdcff(*oit);
                 if (newobj) {
                     for (unsigned n = 0; n < 5; ++n)
                         newobj->seen_on[n] = levels[n];
-                    cave.objects.push_back_adopt(newobj);
+                    cave.objects.push_back(std::move(newobj));
                 } else
                     gd_warning("invalid object specification: %s", *oit);
             }
@@ -898,8 +898,8 @@ CaveSet load_from_bdcff(const char *contents) {
                 cav.y2 = 11;
 
                 /* and cover the invisible area */
-                cav.objects.push_back_adopt(new CaveFillRect(Coordinate(0, 11), Coordinate(39, 21), cav.initial_border, cav.initial_border));
-                cav.objects.push_back_adopt(new CaveFillRect(Coordinate(19, 0), Coordinate(39, 21), cav.initial_border, cav.initial_border));
+                cav.objects.push_back(CaveFillRect(Coordinate(0, 11), Coordinate(39, 21), cav.initial_border, cav.initial_border));
+                cav.objects.push_back(CaveFillRect(Coordinate(19, 0), Coordinate(39, 21), cav.initial_border, cav.initial_border));
             }
         }
     }

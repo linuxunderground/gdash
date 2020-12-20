@@ -45,17 +45,17 @@ std::string CaveFloodFill::get_bdcff() const {
     return BdcffFormat("FloodFill") << start << fill_element << search_element;
 }
 
-CaveFloodFill *CaveFloodFill::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveFloodFill::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate start;
     GdElementEnum fill, search;
     if (!(is >> start >> fill >> search))
         return NULL;
 
-    return new CaveFloodFill(start, fill, search);
+    return std::make_unique<CaveFloodFill>(start, fill, search);
 }
 
-CaveFloodFill *CaveFloodFill::clone() const {
-    return new CaveFloodFill(*this);
+std::unique_ptr<CaveObject> CaveFloodFill::clone() const {
+    return std::make_unique<CaveFloodFill>(*this);
 };
 
 /// Standard recursive floodfill algorithm.

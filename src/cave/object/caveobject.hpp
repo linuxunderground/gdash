@@ -25,10 +25,11 @@
 
 #include "config.h"
 
+#include <memory>
+
 #include "cave/cavetypes.hpp"
 #include "cave/helper/reflective.hpp"
 
-/* forward declarations */
 class CaveRendered;
 
 /// Cave object abstract base class, from which all cave objects inherit.
@@ -71,9 +72,9 @@ public:
     /// Get type enum of object.
     virtual Type get_type() const = 0;
 
-    /// Clone object - create a newly allocated, exact copy.
-    /// This will be the virtual constructor. All derived objects must implement this.
-    virtual CaveObject *clone() const = 0;
+    /// Clone object - create an exact copy.
+    /// This will be the virtual constructor.
+    virtual std::unique_ptr<CaveObject> clone() const = 0;
 
     /// Draw the object on a specified level, in the specified cave. All derived objects implement this.
     /// @param cave The mapped (for game) cave to draw on
@@ -86,10 +87,10 @@ public:
     /// As sometimes the object name in the bdcff file also stores information about
     /// an object (for example, AddBackwards, we must also pass the name.
     /// Implementations should return NULL, if a read error occurs.
-    virtual CaveObject *clone_from_bdcff(const std::string &name, std::istream &is) const = 0;
+    virtual std::unique_ptr<CaveObject> clone_from_bdcff(const std::string &name, std::istream &is) const = 0;
 
     /// Object factory.
-    static CaveObject *create_from_bdcff(const std::string &str);
+    static std::unique_ptr<CaveObject> create_from_bdcff(const std::string &str);
 
     /* for the editor */
     /// Move an object after creating it in the editor; dragging the mouse at the moment when the
@@ -116,9 +117,11 @@ public:
 
     /// Get a string which describes the object in one sentence. It is translated to the current language.
     virtual std::string get_description_markup() const = 0;
+    
+    /// If this coordinate is to be marked with an x in the editor.
+    virtual bool mark_coordinate(Coordinate c) const {
+        return false;
+    }
 };
-
-/// Initializes cave object factory. Must be called at program start.
-void gd_cave_objects_init();
 
 #endif

@@ -41,8 +41,7 @@ private:
             return gd_str_ascii_casecmp(s1, s2) < 0;
         }
     };
-    typedef std::map<std::string, T, StringAsciiCaseCompare> NameToValueMap;
-    NameToValueMap name_to_value;
+    std::map<std::string, T, StringAsciiCaseCompare> name_to_value;
 
 public:
     NameValuePair() = default;
@@ -52,8 +51,8 @@ public:
         return name_to_value.find(name) != name_to_value.end();
     }
     
-    T const &lookup_name(const std::string &name) const {
-        typename NameToValueMap::const_iterator it = name_to_value.find(name);
+    T const & lookup_name(const std::string &name) const {
+        auto it = name_to_value.find(name);
         if (it == name_to_value.end())
             throw std::runtime_error(std::string("Cannot interpret name ") + name);
         return it->second;

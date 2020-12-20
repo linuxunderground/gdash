@@ -55,7 +55,7 @@ std::string CaveMaze::get_bdcff() const {
     return f;
 }
 
-CaveMaze *CaveMaze::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveMaze::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p1, p2;
     int ww, pw, horiz;
     int seed[5];
@@ -75,16 +75,16 @@ CaveMaze *CaveMaze::clone_from_bdcff(const std::string &name, std::istream &is) 
         gd_warning("unknown maze type: %s, defaulting to perfect", mazetype);
         mazet = CaveMaze::Perfect;
     }
-    CaveMaze *m = new CaveMaze(p1, p2, wall, path, mazet);
-    m->set_horiz(horiz);
-    m->set_widths(ww, pw);
-    m->set_seed(seed[0], seed[1], seed[2], seed[3], seed[4]);
+    CaveMaze m(p1, p2, wall, path, mazet);
+    m.set_horiz(horiz);
+    m.set_widths(ww, pw);
+    m.set_seed(seed[0], seed[1], seed[2], seed[3], seed[4]);
 
-    return m;
+    return std::make_unique<CaveMaze>(std::move(m));
 }
 
-CaveMaze *CaveMaze::clone() const {
-    return new CaveMaze(*this);
+std::unique_ptr<CaveObject>CaveMaze::clone() const {
+    return std::make_unique<CaveMaze>(*this);
 };
 
 /* create a maze in a bool map. */

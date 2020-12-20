@@ -58,7 +58,7 @@ public:
     void store_movement(GdDirectionEnum player_move, bool player_fire, bool suicide);
     bool get_next_movement(GdDirectionEnum &player_move, bool &player_fire, bool &suicide);
     void rewind();
-    unsigned int length() {
+    unsigned int length() const {
         return movements.size();
     }
 

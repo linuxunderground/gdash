@@ -629,8 +629,9 @@ bool CaveStored::has_levels() const {
     
     /* now we check the objects. if any of them is neither seenonall nor invisible, it
      * is visible on a specific level only, so return true */
-    for (CaveObjectStore::const_iterator it = objects.begin();  it != objects.end(); ++it) {
-        if (!(*it)->is_invisible() && !(*it)->is_seen_on_all())
+    for (auto it = objects.cbegin();  it != objects.cend(); ++it) {
+        CaveObject const & obj = *it;
+        if (!obj.is_invisible() && !obj.is_seen_on_all())
             return true;
     }
     

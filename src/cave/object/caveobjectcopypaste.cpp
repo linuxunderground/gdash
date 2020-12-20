@@ -37,7 +37,7 @@ std::string CaveCopyPaste::get_bdcff() const {
     return BdcffFormat("CopyPaste") << p1 << p2 << dest << (mirror ? "mirror" : "nomirror") << (flip ? "flip" : "noflip");
 }
 
-CaveCopyPaste *CaveCopyPaste::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveCopyPaste::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p1, p2, dest;
     std::string mirror = "nomirror", flip = "noflip";
     bool bmirror, bflip;
@@ -62,14 +62,14 @@ CaveCopyPaste *CaveCopyPaste::clone_from_bdcff(const std::string &name, std::ist
         gd_warning("invalid setting for copypaste mirror property: %s", flip);
     }
 
-    CaveCopyPaste *cp = new CaveCopyPaste(p1, p2, dest);
-    cp->set_mirror_flip(bmirror, bflip);
+    CaveCopyPaste cp(p1, p2, dest);
+    cp.set_mirror_flip(bmirror, bflip);
 
-    return cp;
+    return std::make_unique<CaveCopyPaste>(std::move(cp));
 }
 
-CaveCopyPaste *CaveCopyPaste::clone() const {
-    return new CaveCopyPaste(*this);
+std::unique_ptr<CaveObject> CaveCopyPaste::clone() const {
+    return std::make_unique<CaveCopyPaste>(*this);
 };
 
 /// Create a copy and paste object.

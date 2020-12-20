@@ -463,9 +463,9 @@ void CaveRendered::create_map(CaveStored const &data, int level) {
     /* then draw objects */
     objects_order.fill(-1);
     for (int order_idx = 0; order_idx < (int)data.objects.size(); ++order_idx) {
-        CaveObject *object = data.objects.at(order_idx);
-        if (object->seen_on[rendered_on])
-            object->draw(*this, order_idx);
+        CaveObject const & object = data.objects[order_idx];
+        if (object.seen_on[rendered_on])
+            object.draw(*this, order_idx);
     }
 }
 

@@ -38,10 +38,10 @@ public:
     CaveFillRect(Coordinate _p1, Coordinate _p2, GdElementEnum _element, GdElementEnum _fill_element);
     CaveFillRect() = default;
     Type get_type() const { return GD_FILLED_RECTANGLE; }
-    virtual CaveFillRect *clone() const;
+    virtual std::unique_ptr<CaveObject> clone() const;
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual std::string get_bdcff() const;
-    virtual CaveFillRect *clone_from_bdcff(const std::string &name, std::istream &is) const;
+    virtual std::unique_ptr<CaveObject> clone_from_bdcff(const std::string &name, std::istream &is) const;
 
 private:
     static PropertyDescription const descriptor[];

@@ -49,7 +49,7 @@ public:
     CaveRandomFill() = default;
     Type get_type() const { return GD_RANDOM_FILL; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
-    virtual CaveRandomFill *clone() const;
+    virtual std::unique_ptr<CaveObject> clone() const;
     void set_random_fill(GdElementEnum initial, GdElementEnum e1, GdElementEnum e2, GdElementEnum e3, GdElementEnum e4);
     void set_random_prob(int i1, int i2, int i3, int i4);
     void set_seed(int s1, int s2, int s3, int s4, int s5);
@@ -60,7 +60,7 @@ public:
         replace_only = repl;
     }
     virtual std::string get_bdcff() const;
-    virtual CaveRandomFill *clone_from_bdcff(const std::string &name, std::istream &is) const;
+    virtual std::unique_ptr<CaveObject> clone_from_bdcff(const std::string &name, std::istream &is) const;
 
 private:
     static PropertyDescription const descriptor[];

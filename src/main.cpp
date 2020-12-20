@@ -144,7 +144,6 @@ int main(int argc, char *argv[]) {
 #endif
 
     gd_cave_types_init();
-    gd_cave_objects_init();
     Joystick::init();
 
     /* if memory snapshot -> gds file conversion requested */

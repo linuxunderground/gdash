@@ -88,7 +88,7 @@ std::string visible_name(Coordinate const &p) {
 /// @param p2 The other corner of the rectangle.
 /// @param current The coordinate clicked.
 /// @param displacement The movement vector.
-void Coordinate::drag_rectangle(Coordinate &p1, Coordinate &p2, Coordinate const &current, Coordinate const &displacement) {
+void Coordinate::drag_rectangle(Coordinate &p1, Coordinate &p2, Coordinate current, Coordinate displacement) {
     /* dragging objects which are box-shaped */
     if (current.x == p1.x && current.y == p1.y) {       /* try to drag (x1;y1) corner. */
         p1.x += displacement.x;

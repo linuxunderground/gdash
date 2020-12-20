@@ -36,9 +36,6 @@ protected:
 public:
     CaveFill(Coordinate _start, GdElementEnum _fill_element);
     CaveFill() = default;
-    Coordinate get_start_coordinate() const {
-        return start;
-    }
 
 public:
     virtual void create_drag(Coordinate current, Coordinate displacement);
@@ -46,6 +43,9 @@ public:
     virtual void move(Coordinate displacement);
     virtual std::string get_coordinates_text() const;
     virtual GdElementEnum get_characteristic_element() const;
+    virtual bool mark_coordinate(Coordinate c) const {
+        return c == start;
+    }
 };
 
 #endif

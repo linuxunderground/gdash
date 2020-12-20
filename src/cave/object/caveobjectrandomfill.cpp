@@ -54,18 +54,17 @@ std::string CaveRandomFill::get_bdcff() const {
     return f;
 }
 
-CaveRandomFill *CaveRandomFill::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveRandomFill::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p1, p2;
     int seed[5];
     GdElementEnum initial_fill, replace_only;
     GdElementEnum random_fill[4] = {O_DIRT, O_DIRT, O_DIRT, O_DIRT};
     int random_prob[4] = {0, 0, 0, 0};
-    int j;
     std::string s1, s2;
 
     if (!(is >> p1 >> p2 >> seed[0] >> seed[1] >> seed[2] >> seed[3] >> seed[4] >> initial_fill))
         return NULL;
-    j = 0;
+    int j = 0;
     /* now come fill element&probability pairs. read as we find two words */
     while (j < 4 && (is >> s1 >> s2)) {
         std::istringstream is1(s1), is2(s2);
@@ -93,18 +92,18 @@ CaveRandomFill *CaveRandomFill::clone_from_bdcff(const std::string &name, std::i
     } else
         replace_only = O_NONE;
 
-    CaveRandomFill *r = new CaveRandomFill(p1, p2);
-    r->set_replace_only(replace_only);
-    r->set_seed(seed[0], seed[1], seed[2], seed[3], seed[4]);
-    r->set_random_fill(initial_fill, random_fill[0], random_fill[1], random_fill[2], random_fill[3]);
-    r->set_random_prob(random_prob[0], random_prob[1], random_prob[2], random_prob[3]);
-    r->set_c64_random(gd_str_ascii_caseequal(name, "RandomFillC64"));
-    return r;
+    CaveRandomFill r(p1, p2);
+    r.set_replace_only(replace_only);
+    r.set_seed(seed[0], seed[1], seed[2], seed[3], seed[4]);
+    r.set_random_fill(initial_fill, random_fill[0], random_fill[1], random_fill[2], random_fill[3]);
+    r.set_random_prob(random_prob[0], random_prob[1], random_prob[2], random_prob[3]);
+    r.set_c64_random(gd_str_ascii_caseequal(name, "RandomFillC64"));
+    return std::make_unique<CaveRandomFill>(std::move(r));
 }
 
 
-CaveRandomFill *CaveRandomFill::clone() const {
-    return new CaveRandomFill(*this);
+std::unique_ptr<CaveObject> CaveRandomFill::clone() const {
+    return std::make_unique<CaveRandomFill>(*this);
 }
 
 

@@ -105,14 +105,12 @@ void CaveReplay::rewind() {
 #define REPLAY_BDCFF_SUICIDE "k"
 
 bool CaveReplay::load_one_from_bdcff(const std::string &str) {
-    GdDirectionEnum dir;
     bool up, down, left, right;
     bool fire, suicide;
     int num = -1;
-    unsigned int count, i;
 
     fire = suicide = up = down = left = right = false;
-    for (i = 0; i < str.length(); i++)
+    for (size_t i = 0; i < str.length(); i++)
         switch (str[i]) {
             case 'U':
                 fire = true;
@@ -162,11 +160,11 @@ bool CaveReplay::load_one_from_bdcff(const std::string &str) {
                 }
                 break;
         }
-    dir = gd_direction_from_keypress(up, down, left, right);
-    count = 1;
+    GdDirectionEnum dir = gd_direction_from_keypress(up, down, left, right);
+    size_t count = 1;
     if (num != -1)
         count = num;
-    for (i = 0; i < count; i++)
+    for (size_t i = 0; i < count; i++)
         store_movement(dir, fire, suicide);
 
     return true;
@@ -230,7 +228,6 @@ std::string CaveReplay::movements_to_bdcff() const {
 
     for (unsigned pos = 0; pos < movements.size(); pos++) {
         int num = 1;
-        movement data;
 
         /* if this is not the first movement, append a space. */
         if (!str.empty())
@@ -242,7 +239,7 @@ std::string CaveReplay::movements_to_bdcff() const {
             pos++;
             num++;
         }
-        data = movements[pos];
+        movement data = movements[pos];
         if (data & REPLAY_SUICIDE_MASK)
             str += REPLAY_BDCFF_SUICIDE;
         str += direction_fire_to_bdcff(GdDirectionEnum(data & REPLAY_MOVE_MASK), (data & REPLAY_FIRE_MASK) != 0);

@@ -36,17 +36,17 @@ std::string CaveRectangle::get_bdcff() const {
     return BdcffFormat("Rectangle") << p1 << p2 << element;
 }
 
-CaveRectangle *CaveRectangle::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveRectangle::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p1, p2;
     GdElementEnum element;
     if (!(is >> p1 >> p2 >> element))
         return NULL;
-    return new CaveRectangle(p1, p2, element);
+    return std::make_unique<CaveRectangle>(p1, p2, element);
 }
 
 
-CaveRectangle *CaveRectangle::clone() const {
-    return new CaveRectangle(*this);
+std::unique_ptr<CaveObject> CaveRectangle::clone() const {
+    return std::make_unique<CaveRectangle>(*this);
 }
 
 

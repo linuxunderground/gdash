@@ -22,7 +22,7 @@ baseheaders = \
 	cave/elementproperties.hpp \
 	cave/helper/namevaluepair.hpp \
 	cave/helper/reflective.hpp \
-	cave/helper/adoptingcontainer.hpp \
+	cave/helper/polymorphic.hpp \
 	cave/helper/cavemap.hpp \
 	cave/helper/cavehighscore.hpp \
 	cave/colors.hpp \

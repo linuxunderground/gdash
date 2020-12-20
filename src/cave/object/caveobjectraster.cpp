@@ -40,7 +40,7 @@ std::string CaveRaster::get_bdcff() const {
     return BdcffFormat("Raster") << p1 << number << dist << element;
 }
 
-CaveRaster *CaveRaster::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveRaster::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p1, n, d, p2;
     GdElementEnum element;
 
@@ -49,11 +49,11 @@ CaveRaster *CaveRaster::clone_from_bdcff(const std::string &name, std::istream &
     p2.x = p1.x + (n.x - 1) * d.x;
     p2.y = p1.y + (n.y - 1) * d.y;
 
-    return new CaveRaster(p1, p2, d, element);
+    return std::make_unique<CaveRaster>(p1, p2, d, element);
 }
 
-CaveRaster *CaveRaster::clone() const {
-    return new CaveRaster(*this);
+std::unique_ptr<CaveObject> CaveRaster::clone() const {
+    return std::make_unique<CaveRaster>(*this);
 };
 
 CaveRaster::CaveRaster(Coordinate _p1, Coordinate _p2, Coordinate _dist, GdElementEnum _element)

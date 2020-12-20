@@ -43,10 +43,10 @@ public:
     CaveCopyPaste() = default;
     Type get_type() const { return GD_COPY_PASTE; }
     virtual void draw(CaveRendered &cave, int order_idx) const;
-    virtual CaveCopyPaste *clone() const;
+    virtual std::unique_ptr<CaveObject> clone() const;
     void set_mirror_flip(bool _mirror, bool _flip);
     virtual std::string get_bdcff() const;
-    virtual CaveCopyPaste *clone_from_bdcff(const std::string &name, std::istream &is) const;
+    virtual std::unique_ptr<CaveObject> clone_from_bdcff(const std::string &name, std::istream &is) const;
 
 private:
     static PropertyDescription const descriptor[];

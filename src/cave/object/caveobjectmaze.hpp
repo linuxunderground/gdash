@@ -80,7 +80,7 @@ public:
         if (maze_type == Unicursal) return GD_MAZE_UNICURSAL;
         return GD_MAZE;
     }
-    virtual CaveMaze *clone() const;
+    virtual std::unique_ptr<CaveObject> clone() const;
     virtual void draw(CaveRendered &cave, int order_idx) const;
     void set_horiz(int _horiz) {
         horiz = _horiz;
@@ -88,7 +88,7 @@ public:
     void set_widths(int wall, int path);
     void set_seed(int s1, int s2, int s3, int s4, int s5);
     virtual std::string get_bdcff() const;
-    virtual CaveMaze *clone_from_bdcff(const std::string &name, std::istream &is) const;
+    virtual std::unique_ptr<CaveObject> clone_from_bdcff(const std::string &name, std::istream &is) const;
 
 private:
     static PropertyDescription const descriptor[];

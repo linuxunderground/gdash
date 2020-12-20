@@ -26,16 +26,15 @@
 #include "config.h"
 
 #include <list>
+#include <vector>
 
 #include "cave/cavebase.hpp"
 #include "cave/helper/cavehighscore.hpp"
 #include "cave/helper/reflective.hpp"
 #include "cave/helper/cavereplay.hpp"
 #include "cave/object/caveobject.hpp"
-#include "cave/helper/adoptingcontainer.hpp"
+#include "cave/helper/polymorphic.hpp"
 #include "cave/helper/cavemap.hpp"
-
-typedef AdoptingContainer<CaveObject> CaveObjectStore;
 
 /// @ingroup Cave
 /// A cave which is stored in the caveset and on the disk.
@@ -48,11 +47,6 @@ typedef AdoptingContainer<CaveObject> CaveObjectStore;
 class CaveStored : public CaveBase, public Reflective {
 public:
     CaveStored();
-
-    /// This is for the adopting container.
-    CaveStored *clone() const {
-        return new CaveStored(*this);
-    }
 
     enum {
         GD_TITLE_SCREEN_MAX_WIDTH = 320,
@@ -88,16 +82,11 @@ public:
 
     // Cave elements data - map + objects
     CaveMap<GdElementEnum> map;                   ///< cave map
-    CaveObjectStore objects;                    ///< Stores cave drawing objects
+    std::vector<Polymorphic<CaveObject>> objects;                    ///< Stores cave drawing objects
 
     /// Returns true, if it has different levels.
     bool has_levels() const;
     void set_gdash_defaults();
-
-    /// For convenience - add object to cave.
-    void push_back_adopt(CaveObject *x) {
-        objects.push_back_adopt(x);
-    }
 
     /* cave properties */
     GdString charset;                       ///< for compatibility; not used by gdash.

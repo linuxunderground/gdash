@@ -37,18 +37,18 @@ std::string CaveJoin::get_bdcff() const {
     return BdcffFormat(backwards ? "AddBackward" : "Add") << dist << search_element << put_element;
 }
 
-CaveJoin *CaveJoin::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveJoin::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate dist;
     GdElementEnum search, replace;
     if (!(is >> dist >> search >> replace))
         return NULL;
 
     bool backwards = gd_str_ascii_caseequal(name, "AddBackward");
-    return new CaveJoin(dist, search, replace, backwards);
+    return std::make_unique<CaveJoin>(dist, search, replace, backwards);
 }
 
-CaveJoin *CaveJoin::clone() const {
-    return new CaveJoin(*this);
+std::unique_ptr<CaveObject> CaveJoin::clone() const {
+    return std::make_unique<CaveJoin>(*this);
 };
 
 CaveJoin::CaveJoin(Coordinate _dist, GdElementEnum _search_element, GdElementEnum _put_element, bool _backward)

@@ -41,7 +41,7 @@ std::string CaveFillRect::get_bdcff() const {
     return f;
 }
 
-CaveFillRect *CaveFillRect::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveFillRect::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p1, p2;
     GdElementEnum element, element_fill;
     if (!(is >> p1 >> p2 >> element))
@@ -53,12 +53,12 @@ CaveFillRect *CaveFillRect::clone_from_bdcff(const std::string &name, std::istre
     } else
         element_fill = element;
 
-    return new CaveFillRect(p1, p2, element, element_fill);
+    return std::make_unique<CaveFillRect>(p1, p2, element, element_fill);
 }
 
-CaveFillRect *CaveFillRect::clone() const {
-    return new CaveFillRect(*this);
-};
+std::unique_ptr<CaveObject> CaveFillRect::clone() const {
+    return std::make_unique<CaveFillRect>(*this);
+}
 
 /// Create filled rectangle cave object.
 CaveFillRect::CaveFillRect(Coordinate _p1, Coordinate _p2, GdElementEnum _element, GdElementEnum _fill_element)

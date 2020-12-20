@@ -36,18 +36,19 @@ std::string CaveBoundaryFill::get_bdcff() const {
     return BdcffFormat("BoundaryFill") << start << fill_element << border_element;
 }
 
-CaveBoundaryFill *CaveBoundaryFill::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CaveBoundaryFill::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate start;
     GdElementEnum fill, boundary;
     if (!(is >> start >> fill >> boundary))
         return NULL;
 
-    return new CaveBoundaryFill(start, fill, boundary);
+    return std::make_unique<CaveBoundaryFill>(start, fill, boundary);
 }
 
-CaveBoundaryFill *CaveBoundaryFill::clone() const {
-    return new CaveBoundaryFill(*this);
+std::unique_ptr<CaveObject> CaveBoundaryFill::clone() const {
+    return std::make_unique<CaveBoundaryFill>(*this);
 }
+
 
 /// Create a new boundary fill objects.
 /// @param _start The starting coordinates of the fill.

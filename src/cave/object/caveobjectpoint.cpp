@@ -42,17 +42,17 @@ std::string CavePoint::get_bdcff() const {
     return BdcffFormat("Point") << p << element;
 }
 
-CavePoint *CavePoint::clone_from_bdcff(const std::string &name, std::istream &is) const {
+std::unique_ptr<CaveObject> CavePoint::clone_from_bdcff(const std::string &name, std::istream &is) const {
     Coordinate p;
     GdElementEnum element;
 
     if (!(is >> p >> element))
         return NULL;
-    return new CavePoint(p, element);
+    return std::make_unique<CavePoint>(p, element);
 }
 
-CavePoint *CavePoint::clone() const {
-    return new CavePoint(*this);
+std::unique_ptr<CaveObject> CavePoint::clone() const {
+    return std::make_unique<CavePoint>(*this);
 };
 
 void CavePoint::draw(CaveRendered &cave, int order_idx) const {

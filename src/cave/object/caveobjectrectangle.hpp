@@ -36,10 +36,10 @@ public:
     CaveRectangle(Coordinate _p1, Coordinate _p2, GdElementEnum _element);
     CaveRectangle() = default;
     Type get_type() const { return GD_RECTANGLE; }
-    virtual CaveRectangle *clone() const;
+    virtual std::unique_ptr<CaveObject> clone() const;
     virtual void draw(CaveRendered &cave, int order_idx) const;
     virtual std::string get_bdcff() const;
-    virtual CaveRectangle *clone_from_bdcff(const std::string &name, std::istream &is) const;
+    virtual std::unique_ptr<CaveObject> clone_from_bdcff(const std::string &name, std::istream &is) const;
 
 private:
     static PropertyDescription const descriptor[];
