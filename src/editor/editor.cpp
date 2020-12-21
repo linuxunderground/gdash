@@ -3117,11 +3117,10 @@ mark_all_replays_as_working_cb(GtkWidget *widget, gpointer data) {
 /* set image from gd_caveset_data title screen. */
 static void setup_caveset_title_image_load_image(GtkWidget *image) {
     if (caveset->title_screen != "") {
-        std::vector<Pixbuf *> title_images = get_title_animation_pixbuf(caveset->title_screen, caveset->title_screen_scroll, true, *editor_pixbuf_factory);
+        std::vector<std::unique_ptr<Pixbuf>> title_images = get_title_animation_pixbuf(caveset->title_screen, caveset->title_screen_scroll, true, *editor_pixbuf_factory);
         if (!title_images.empty()) {
-            GdkPixbuf *bigone = static_cast<GTKPixbuf *>(title_images[0])->get_gdk_pixbuf();
+            GdkPixbuf *bigone = static_cast<GTKPixbuf &>(*title_images[0]).get_gdk_pixbuf();
             gtk_image_set_from_pixbuf(GTK_IMAGE(image), bigone);
-            delete title_images[0];
         } else {
             // could not load, so clear it
             caveset->title_screen = "";
@@ -3145,19 +3144,12 @@ static void setup_caveset_title_image_clear_cb(GtkWidget *widget, gpointer data)
 /* load image from disk */
 static void
 setup_caveset_title_image_load_image_into_string(const char *title, GtkWidget *parent, GtkWidget *image, std::string &string, int maxwidth, int maxheight) {
-    char *filename;
-    GdkPixbuf *pixbuf;
-    GError *error = NULL;
-    gchar *buffer;
-    gsize bufsize;
-    gchar *base64;
-    int width, height;
-
-    filename = gd_select_image_file(title);
+    char *filename = gd_select_image_file(title);
     if (!filename)  /* no filename -> do nothing */
         return;
 
     /* check image format and size */
+    int width, height;
     if (!gdk_pixbuf_get_file_info(filename, &width, &height)) {
         gd_errormessage(_("Error loading image file."), _("Cannot recognize file format."));
         return;
@@ -3169,7 +3161,8 @@ setup_caveset_title_image_load_image_into_string(const char *title, GtkWidget *p
     }
 
     /* load pixbuf */
-    pixbuf = gdk_pixbuf_new_from_file(filename, &error);
+    GError *error = NULL;
+    GdkPixbuf *pixbuf = gdk_pixbuf_new_from_file(filename, &error);
     if (!pixbuf) {
         /* cannot load image - do nothing */
         gd_errormessage(_("Error loading image file."), error->message);
@@ -3178,6 +3171,8 @@ setup_caveset_title_image_load_image_into_string(const char *title, GtkWidget *p
     }
 
     /* now the image is loaded, "save" as png into a buffer */
+    gchar *buffer;
+    gsize bufsize;
     gdk_pixbuf_save_to_buffer(pixbuf, &buffer, &bufsize, "png", &error, "compression", "9", NULL);
     g_object_unref(pixbuf); /* not needed anymore */
     if (error) {
@@ -3186,7 +3181,7 @@ setup_caveset_title_image_load_image_into_string(const char *title, GtkWidget *p
         g_error_free(error);
         return;
     }
-    base64 = g_base64_encode((guchar *) buffer, bufsize);
+    gchar *base64 = g_base64_encode((guchar *) buffer, bufsize);
     g_free(buffer); /* binary data can be freed */
     string = base64;
     g_free(base64); /* copied to string so can be freed */

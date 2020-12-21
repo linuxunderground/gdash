@@ -163,7 +163,7 @@ public:
         return get_row(y)[x];
     }
 
-    virtual ~Pixbuf();
+    virtual ~Pixbuf() = default;
 
     static std::vector<unsigned char> c64_gfx_data_from_pixbuf(Pixbuf const &image);
 };

@@ -63,9 +63,8 @@ void EditorCellRenderer::add_arrow_to_cell(GdElementEnum dest, GdElementEnum src
 
     /* editor image <- game image */
     copy_cell(gd_element_properties[dest].image, abs(gd_element_properties[src].image_game));
-    Pixbuf *arrow_pb = screen.pixbuf_factory.create_rotated(cell_pixbuf(gd_element_properties[arrow].image), r);    /* arrow */
+    std::unique_ptr<Pixbuf> arrow_pb = screen.pixbuf_factory.create_rotated(cell_pixbuf(gd_element_properties[arrow].image), r);    /* arrow */
     arrow_pb->blit(*cells_pixbufs[gd_element_properties[dest].image], 0, 0);
-    delete arrow_pb;
 }
 
 void EditorCellRenderer::copy_cell(int dest, int src) {
@@ -77,9 +76,9 @@ void EditorCellRenderer::copy_cell(int dest, int src) {
         return;
 
     int pcs = cell_pixbuf(src).get_width();
-    Pixbuf *d = screen.pixbuf_factory.create(pcs, pcs);
-    cells_pixbufs[dest] = d;
+    std::unique_ptr<Pixbuf> d = screen.pixbuf_factory.create(pcs, pcs);
     cell_pixbuf(src).copy(0, 0, pcs, pcs, *d, 0, 0);
+    cells_pixbufs[dest] = std::move(d);
 }
 
 /*
@@ -97,7 +96,7 @@ void EditorCellRenderer::create_composite_cell_pixbuf(GdElementEnum dest, GdElem
     // composite source2 to destination
     // using gtk directly (this is not implemented in gdash pixbuf)
     GdkPixbuf *srcpb = static_cast<GTKPixbuf &>(cell_pixbuf(abs(gd_element_properties[src2].image_game))).get_gdk_pixbuf();
-    GdkPixbuf *dstpb = static_cast<GTKPixbuf *>(cells_pixbufs[dimg])->get_gdk_pixbuf();
+    GdkPixbuf *dstpb = static_cast<GTKPixbuf &>(*cells_pixbufs[dimg]).get_gdk_pixbuf();
     gdk_pixbuf_composite(srcpb, dstpb, 0, 0, gdk_pixbuf_get_width(srcpb), gdk_pixbuf_get_height(srcpb), 0, 0, 1, 1, GDK_INTERP_NEAREST, 85);
 }
 

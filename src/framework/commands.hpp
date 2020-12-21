@@ -51,18 +51,20 @@ class Activity;
 class Command {
 public:
     /** Destructor. */
-    virtual ~Command();
+    virtual ~Command() = default;
 
 protected:
     /** Constructor. Command objects always know the App in which they work.
      * @param app The parent App. */
     Command(App *app): app(app) {}
+
     /** The parent App. */
     App *const app;
 
 private:
     /** This method should perform the action which is the role of the Command. */
     virtual void execute() = 0;
+
     /** The App class if a friend of this class, as commands are supposed to be executed only their parent App. */
     friend class App;
 };

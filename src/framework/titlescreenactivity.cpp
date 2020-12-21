@@ -56,11 +56,6 @@ TitleScreenActivity::TitleScreenActivity(App *app)
 }
 
 
-TitleScreenActivity::~TitleScreenActivity() {
-    clear_animation();
-}
-
-
 void TitleScreenActivity::release_pixmaps() {
     clear_animation();
 }
@@ -78,8 +73,6 @@ void TitleScreenActivity::render_animation() const {
 
 
 void TitleScreenActivity::clear_animation() {
-    for (unsigned x = 0; x < animation.size(); x++)
-        delete animation[x];
     animation.clear();
 }
 

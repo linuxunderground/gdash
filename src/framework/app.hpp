@@ -300,24 +300,32 @@ public:
     /** The FontManager to be used for drawing texts. Will be deleted by ~App.
      * Should use the pixbuf_factory assigned to the App. */
     FontManager *font_manager;
+    
     /** The Screen to draw on. Will be deleted by ~App. */
     Screen *screen;
+    
     /** The CaveSet. For Activity objects. */
     CaveSet *caveset;
+    
     /** Joystick & keyboard input, for the Activity objects. Will be deleted by ~App. */
     GameInputHandler *gameinput;
 
 private:
     /** The image used by App::clear_screen(). */
-    Pixmap *background_image;
+    std::unique_ptr<Pixmap> background_image;
+    
     /** The stack of the Activity objects handled. */
     std::stack<std::unique_ptr<Activity>> running_activities;
+    
     /** Check if we have an activity. */
     bool have_activity() const {
         return !running_activities.empty();
     }
+    
     /** Returns the topmost activity. This is the one processing events. */
-    Activity &topmost_activity() const;
+    Activity & topmost_activity() const {
+        return *running_activities.top();
+    }
     
     /** The commands to be executed after the processing of the events. */
     std::queue<std::unique_ptr<Command>> command_queue;

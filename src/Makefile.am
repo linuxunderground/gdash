@@ -145,7 +145,6 @@ basesources = \
 	cave/gamerender.cpp \
 	cave/titleanimation.cpp \
 	framework/app.cpp \
-	framework/activity.cpp \
 	framework/titlescreenactivity.cpp \
 	framework/showtextactivity.cpp \
 	framework/messageactivity.cpp \

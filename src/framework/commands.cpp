@@ -43,10 +43,6 @@
 std::string gd_last_folder;
 
 
-Command::~Command() {
-}
-
-
 NewGameCommand::NewGameCommand(App *app, int cavenum, int levelnum)
     : Command1Param<std::string>(app),
       username(p1),

@@ -138,7 +138,7 @@ am__gdash_SOURCES_DIST = misc/printf.cpp cave/colors.cpp \
 	gfx/pixbufmanip_hq3x.cpp gfx/pixbufmanip_hq4x.cpp \
 	gfx/cellrenderer.cpp gfx/fontmanager.cpp cave/gamerender.cpp \
 	cave/titleanimation.cpp framework/app.cpp \
-	framework/activity.cpp framework/titlescreenactivity.cpp \
+	framework/titlescreenactivity.cpp \
 	framework/showtextactivity.cpp framework/messageactivity.cpp \
 	framework/gameactivity.cpp framework/selectfileactivity.cpp \
 	framework/inputtextactivity.cpp framework/askyesnoactivity.cpp \
@@ -207,7 +207,6 @@ am__objects_1 = misc/gdash-printf.$(OBJEXT) \
 	cave/gdash-gamerender.$(OBJEXT) \
 	cave/gdash-titleanimation.$(OBJEXT) \
 	framework/gdash-app.$(OBJEXT) \
-	framework/gdash-activity.$(OBJEXT) \
 	framework/gdash-titlescreenactivity.$(OBJEXT) \
 	framework/gdash-showtextactivity.$(OBJEXT) \
 	framework/gdash-messageactivity.$(OBJEXT) \
@@ -317,7 +316,6 @@ am__depfiles_remade = ./$(DEPDIR)/gdash-main.Po \
 	fileops/$(DEPDIR)/gdash-c64import.Po \
 	fileops/$(DEPDIR)/gdash-highscore.Po \
 	fileops/$(DEPDIR)/gdash-loadfile.Po \
-	framework/$(DEPDIR)/gdash-activity.Po \
 	framework/$(DEPDIR)/gdash-app.Po \
 	framework/$(DEPDIR)/gdash-askyesnoactivity.Po \
 	framework/$(DEPDIR)/gdash-commands.Po \
@@ -679,7 +677,6 @@ basesources = \
 	cave/gamerender.cpp \
 	cave/titleanimation.cpp \
 	framework/app.cpp \
-	framework/activity.cpp \
 	framework/titlescreenactivity.cpp \
 	framework/showtextactivity.cpp \
 	framework/messageactivity.cpp \
@@ -1013,8 +1010,6 @@ framework/$(DEPDIR)/$(am__dirstamp):
 	@: > framework/$(DEPDIR)/$(am__dirstamp)
 framework/gdash-app.$(OBJEXT): framework/$(am__dirstamp) \
 	framework/$(DEPDIR)/$(am__dirstamp)
-framework/gdash-activity.$(OBJEXT): framework/$(am__dirstamp) \
-	framework/$(DEPDIR)/$(am__dirstamp)
 framework/gdash-titlescreenactivity.$(OBJEXT):  \
 	framework/$(am__dirstamp) framework/$(DEPDIR)/$(am__dirstamp)
 framework/gdash-showtextactivity.$(OBJEXT): framework/$(am__dirstamp) \
@@ -1198,7 +1193,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@fileops/$(DEPDIR)/gdash-c64import.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@fileops/$(DEPDIR)/gdash-highscore.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@fileops/$(DEPDIR)/gdash-loadfile.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@framework/$(DEPDIR)/gdash-activity.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@framework/$(DEPDIR)/gdash-app.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@framework/$(DEPDIR)/gdash-askyesnoactivity.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@framework/$(DEPDIR)/gdash-commands.Po@am__quote@ # am--include-marker
@@ -2027,20 +2021,6 @@ framework/gdash-app.obj: framework/app.cpp
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o framework/gdash-app.obj `if test -f 'framework/app.cpp'; then $(CYGPATH_W) 'framework/app.cpp'; else $(CYGPATH_W) '$(srcdir)/framework/app.cpp'; fi`
 
-framework/gdash-activity.o: framework/activity.cpp
-@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT framework/gdash-activity.o -MD -MP -MF framework/$(DEPDIR)/gdash-activity.Tpo -c -o framework/gdash-activity.o `test -f 'framework/activity.cpp' || echo '$(srcdir)/'`framework/activity.cpp
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) framework/$(DEPDIR)/gdash-activity.Tpo framework/$(DEPDIR)/gdash-activity.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='framework/activity.cpp' object='framework/gdash-activity.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o framework/gdash-activity.o `test -f 'framework/activity.cpp' || echo '$(srcdir)/'`framework/activity.cpp
-
-framework/gdash-activity.obj: framework/activity.cpp
-@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT framework/gdash-activity.obj -MD -MP -MF framework/$(DEPDIR)/gdash-activity.Tpo -c -o framework/gdash-activity.obj `if test -f 'framework/activity.cpp'; then $(CYGPATH_W) 'framework/activity.cpp'; else $(CYGPATH_W) '$(srcdir)/framework/activity.cpp'; fi`
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) framework/$(DEPDIR)/gdash-activity.Tpo framework/$(DEPDIR)/gdash-activity.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='framework/activity.cpp' object='framework/gdash-activity.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o framework/gdash-activity.obj `if test -f 'framework/activity.cpp'; then $(CYGPATH_W) 'framework/activity.cpp'; else $(CYGPATH_W) '$(srcdir)/framework/activity.cpp'; fi`
-
 framework/gdash-titlescreenactivity.o: framework/titlescreenactivity.cpp
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(gdash_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT framework/gdash-titlescreenactivity.o -MD -MP -MF framework/$(DEPDIR)/gdash-titlescreenactivity.Tpo -c -o framework/gdash-titlescreenactivity.o `test -f 'framework/titlescreenactivity.cpp' || echo '$(srcdir)/'`framework/titlescreenactivity.cpp
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) framework/$(DEPDIR)/gdash-titlescreenactivity.Tpo framework/$(DEPDIR)/gdash-titlescreenactivity.Po
@@ -2842,7 +2822,6 @@ distclean: distclean-am
 	-rm -f fileops/$(DEPDIR)/gdash-c64import.Po
 	-rm -f fileops/$(DEPDIR)/gdash-highscore.Po
 	-rm -f fileops/$(DEPDIR)/gdash-loadfile.Po
-	-rm -f framework/$(DEPDIR)/gdash-activity.Po
 	-rm -f framework/$(DEPDIR)/gdash-app.Po
 	-rm -f framework/$(DEPDIR)/gdash-askyesnoactivity.Po
 	-rm -f framework/$(DEPDIR)/gdash-commands.Po
@@ -2985,7 +2964,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f fileops/$(DEPDIR)/gdash-c64import.Po
 	-rm -f fileops/$(DEPDIR)/gdash-highscore.Po
 	-rm -f fileops/$(DEPDIR)/gdash-loadfile.Po
-	-rm -f framework/$(DEPDIR)/gdash-activity.Po
 	-rm -f framework/$(DEPDIR)/gdash-app.Po
 	-rm -f framework/$(DEPDIR)/gdash-askyesnoactivity.Po
 	-rm -f framework/$(DEPDIR)/gdash-commands.Po

@@ -28,6 +28,7 @@
 #include "gfx/pixmapstorage.hpp"
 
 #include <vector>
+#include <memory>
 
 class Pixmap;
 
@@ -39,7 +40,7 @@ public:
     virtual void timer_event(int ms_elapsed);
     virtual void shown_event();
     virtual void hidden_event();
-    ~TitleScreenActivity();
+    ~TitleScreenActivity() = default;
 
     /// Implement PixbufStorage
     virtual void release_pixmaps();
@@ -47,7 +48,7 @@ public:
 private:
     const int scale;
     const int image_centered_threshold;
-    mutable std::vector<Pixmap *> animation;
+    mutable std::vector<std::unique_ptr<Pixmap>> animation;
     int frames, time_ms;
     mutable int animcycle;
     /* positions on screen */

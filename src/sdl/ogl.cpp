@@ -99,12 +99,12 @@ void SDLNewOGLScreen::set_properties(int scaling_factor_, GdScalingType scaling_
 }
 
 
-Pixmap *SDLNewOGLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
+std::unique_ptr<Pixmap> SDLNewOGLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
     SDL_Surface *to_copy = static_cast<SDLPixbuf const &>(pb).get_surface();
     SDL_Surface *newsurface = SDL_CreateRGBSurface(0, to_copy->w, to_copy->h, 32,
                               surface->format->Rmask, surface->format->Gmask, surface->format->Bmask, surface->format->Amask);
     SDL_BlitSurface(to_copy, NULL, newsurface, NULL);
-    return new SDLPixmap(newsurface);
+    return std::make_unique<SDLPixmap>(newsurface);
 }
 
 

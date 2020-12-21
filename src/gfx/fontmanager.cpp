@@ -59,7 +59,7 @@ public:
     RenderedFont(std::vector<unsigned char> const &bitmap_,  unsigned font_size_, GdColor const &color_, Screen &screen);
 
     /// Destructor.
-    virtual ~RenderedFont();
+    virtual ~RenderedFont() = default;
 
     /// Return the pixmap for a given character; maybe after creating it.
     /// @param j The ASCII (or GDash) code of the character
@@ -85,39 +85,35 @@ protected:
     guint32 transparent;
 
     /// The rendered glyphs are stored in this array as pixmaps.
-    mutable Pixmap *_character[NUM_OF_CHARS];
+    mutable std::unique_ptr<Pixmap> _character[NUM_OF_CHARS];
 
-    RenderedFont(const RenderedFont &);     // not implemented
-    RenderedFont &operator=(const RenderedFont &);  // not implemented
+    RenderedFont(const RenderedFont &) = default;
+    RenderedFont &operator=(const RenderedFont &) = default;
 
 private:
     /// Render a single character. The narrow and wide fonts implement this.
-    virtual Pixmap *render_character(int j) const = 0;
+    virtual std::unique_ptr<Pixmap> render_character(int j) const = 0;
 };
+
 
 class RenderedFontNarrow: public RenderedFont {
 private:
-    virtual Pixmap *render_character(int j) const;
+    virtual std::unique_ptr<Pixmap> render_character(int j) const;
 
 public:
     RenderedFontNarrow(std::vector<unsigned char> const &bitmap_,  unsigned font_size_, GdColor const &color, Screen &screen)
         : RenderedFont(bitmap_, font_size_, color, screen) {}
 };
 
+
 class RenderedFontWide: public RenderedFont {
 private:
-    virtual Pixmap *render_character(int j) const;
+    virtual std::unique_ptr<Pixmap> render_character(int j) const;
 
 public:
     RenderedFontWide(std::vector<unsigned char> const &bitmap_,  unsigned font_size_, GdColor const &color, Screen &screen)
         : RenderedFont(bitmap_, font_size_, color, screen) {}
 };
-
-
-RenderedFont::~RenderedFont() {
-    for (unsigned i = 0; i < NUM_OF_CHARS; ++i)
-        delete _character[i];
-}
 
 
 RenderedFont::RenderedFont(std::vector<unsigned char> const &bitmap_, unsigned font_size_, GdColor const &color, Screen &screen)
@@ -126,12 +122,12 @@ RenderedFont::RenderedFont(std::vector<unsigned char> const &bitmap_, unsigned f
         font_size(font_size_),
         screen(screen),
         _character() {
-    g_assert(font_size_*font_size_*NUM_OF_CHARS == bitmap_.size());
+    g_assert(font_size_ * font_size_ * NUM_OF_CHARS == bitmap_.size());
     col = Pixbuf::rgba_pixel_from_color(color, 0xff); /* opaque */
     transparent = Pixbuf::rgba_pixel_from_color(GdColor::from_rgb(0, 0, 0), 0x00);  /* transparent black */
 }
 
-Pixmap *RenderedFontNarrow::render_character(int j) const {
+std::unique_ptr<Pixmap> RenderedFontNarrow::render_character(int j) const {
     int y1 = (j / CHARS_X) * font_size;
     int x1 = (j % CHARS_X) * font_size;
 
@@ -149,7 +145,7 @@ Pixmap *RenderedFontNarrow::render_character(int j) const {
     return screen.create_scaled_pixmap_from_pixbuf(*image, true);
 }
 
-Pixmap *RenderedFontWide::render_character(int j) const {
+std::unique_ptr<Pixmap> RenderedFontWide::render_character(int j) const {
     int y1 = (j / CHARS_X) * font_size;
     int x1 = (j % CHARS_X) * font_size;
 
@@ -192,11 +188,10 @@ bool FontManager::is_pixbuf_ok_for_theme(const Pixbuf &surface) {
 
 bool FontManager::is_image_ok_for_theme(PixbufFactory &pixbuf_factory, const char *filename) {
     try {
-        Pixbuf *image = pixbuf_factory.create_from_file(filename);
+        std::unique_ptr<Pixbuf> image = pixbuf_factory.create_from_file(filename);
         /* if the image is loaded */
         SetLoggerContextForFunction scf(filename);
         bool result = is_pixbuf_ok_for_theme(*image);
-        delete image;
         return result;
     } catch (...) {
         return false;
@@ -219,9 +214,8 @@ bool FontManager::loadfont_file(const std::string &filename) {
     /* load cell graphics */
     /* load from file */
     try {
-        Pixbuf *image = screen.pixbuf_factory.create_from_file(filename.c_str());
+        std::unique_ptr<Pixbuf> image = screen.pixbuf_factory.create_from_file(filename.c_str());
         bool result = loadfont_image(*image);
-        delete image;
         if (!result)
             gd_critical("%s: invalid font bitmap", filename);
         return result;
@@ -238,10 +232,9 @@ void FontManager::load_theme(const std::string &theme_file) {
     if (theme_file != "" && loadfont_file(theme_file)) {
         /* loaded from png file */
     } else {
-        Pixbuf *image = screen.pixbuf_factory.create_from_inline(sizeof(c64_font), c64_font);
+        std::unique_ptr<Pixbuf> image = screen.pixbuf_factory.create_from_inline(sizeof(c64_font), c64_font);
         bool result = loadfont_image(*image);
         g_assert(result == true);     // to check the builting font
-        delete image;
     }
 }
 
@@ -251,10 +244,6 @@ FontManager::FontManager(Screen &screen, const std::string &theme_file)
     current_color(GD_GDASH_WHITE),
     screen(screen) {
     load_theme(theme_file);
-}
-
-FontManager::~FontManager() {
-    clear();
 }
 
 struct FindRenderedFont {

@@ -48,7 +48,7 @@ public:
     virtual void set_title(char const *);
     virtual void configure_size();
     ~SDLInmemoryScreen();
-    virtual Pixmap *create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
+    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
 
     Pixbuf const *create_pixbuf_screenshot() const;
     void save(char const *filename);

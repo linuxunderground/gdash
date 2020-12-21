@@ -34,20 +34,13 @@
 // TRANSLATORS: you can translate "nearest neighbor" to "nearest" if the resulting
 // string would be too long otherwise.
 const char *gd_scaling_names[] = {N_("Nearest neighbor"), "Scale2x", "HQX", NULL};
+static_assert(G_N_ELEMENTS(gd_scaling_names) == GD_SCALING_MAX + 1); /* +1 is the terminating NULL */
 
-
-/* check the arrays on start */
-static class _init {
-public:
-    _init() {
-        g_assert(G_N_ELEMENTS(gd_scaling_names) == GD_SCALING_MAX + 1); /* +1 is the terminating NULL */
-    }
-} _init;
 
 
 /* scales a pixbuf with the appropriate scaling type. */
-Pixbuf *PixbufFactory::create_scaled(const Pixbuf &src, int scaling_factor, GdScalingType scaling_type, bool pal_emulation) const {
-    Pixbuf *scaled = this->create(src.get_width() * scaling_factor, src.get_height() * scaling_factor);
+std::unique_ptr<Pixbuf> PixbufFactory::create_scaled(const Pixbuf &src, int scaling_factor, GdScalingType scaling_type, bool pal_emulation) const {
+    std::unique_ptr<Pixbuf> scaled = this->create(src.get_width() * scaling_factor, src.get_height() * scaling_factor);
     switch (scaling_factor) {
         case 1:
             src.copy(*scaled, 0, 0);
@@ -122,7 +115,7 @@ Pixbuf *PixbufFactory::create_scaled(const Pixbuf &src, int scaling_factor, GdSc
 }
 
 
-Pixbuf *PixbufFactory::create_from_base64(const char *base64) const {
+std::unique_ptr<Pixbuf> PixbufFactory::create_from_base64(const char *base64) const {
     gsize len;
     AutoGFreePtr<unsigned char> decoded(g_base64_decode(base64, &len));
     return create_from_inline(len, decoded);

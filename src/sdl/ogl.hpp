@@ -63,7 +63,7 @@ public:
     virtual bool has_timed_flips() const;
     void uninit();
     ~SDLNewOGLScreen();
-    virtual Pixmap *create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
+    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
 };
 
 #endif

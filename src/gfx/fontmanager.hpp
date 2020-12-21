@@ -96,6 +96,7 @@ private:
 
     /// Rendered fonts are stored in a list for caching.
     typedef std::list<RenderedFont *> container;
+    
     /// Cached fonts for narrow and wide letters.
     container _narrow, _wide;
 
@@ -127,8 +128,8 @@ private:
     ///     By this, more text can be written with successive blittext calls.
     int blittext_internal(int x, int y, char const *text, bool widefont);
 
-    FontManager(const FontManager &);   // not implemented
-    FontManager &operator=(const FontManager &); // not implemented
+    FontManager(const FontManager &) = default;
+    FontManager &operator=(const FontManager &) = default;
 
     bool loadfont_image(Pixbuf const &loadcells_image);
     bool loadfont_file(const std::string &filename);
@@ -138,7 +139,9 @@ public:
     FontManager(Screen &screen, const std::string &theme_file);
 
     /// @brief Destructor.
-    virtual ~FontManager();
+    virtual ~FontManager() {
+        clear();
+    }
 
     /// @brief Set the color for the next piece of text drawn.
     void set_color(GdColor const &color) {

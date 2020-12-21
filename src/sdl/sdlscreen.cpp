@@ -107,8 +107,8 @@ void SDLScreen::flip() {
 }
 
 
-Pixmap *SDLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
+std::unique_ptr<Pixmap> SDLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
     SDLPixbuf const &sdlpb = static_cast<SDLPixbuf const &>(pb);
     SDL_Surface *newsurface = SDL_ConvertSurface(sdlpb.get_surface(), surface->format, 0);
-    return new SDLPixmap(newsurface);
+    return std::make_unique<SDLPixmap>(newsurface);
 }

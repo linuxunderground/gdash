@@ -35,8 +35,8 @@ class GTKPixbuf: public Pixbuf {
 private:
     GdkPixbuf *pixbuf;
 
-    GTKPixbuf(const GTKPixbuf &);               // copy ctor not implemented
-    GTKPixbuf &operator=(const GTKPixbuf &);    // operator= not implemented
+    GTKPixbuf(const GTKPixbuf &) = delete;
+    GTKPixbuf &operator=(const GTKPixbuf &) = delete;
 
 public:
     /** This constructor adopts the pixbuf. it does not increase ref count! */

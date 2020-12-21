@@ -86,26 +86,19 @@ static GList *image_load_filters()
 char *
 gd_select_image_file(const char *title, GtkWidget *parent)
 {
-    GtkWidget *dialog;
-    GList *filters;
-    GList *iter;
-    int result;
-    char *filename;
-
-    dialog=gtk_file_chooser_dialog_new (title, GTK_WINDOW(parent), GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
+    GtkWidget *dialog = gtk_file_chooser_dialog_new (title, GTK_WINDOW(parent), GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
     gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
 
     /* obtain list of image filters, and add all to the window */
-    filters=image_load_filters();
-    for (iter=filters; iter!=NULL; iter=iter->next)
+    GList *filters = image_load_filters();
+    for (GList *iter = filters; iter!=NULL; iter=iter->next)
         gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), GTK_FILE_FILTER(iter->data));
     g_list_free(filters);
 
-    result=gtk_dialog_run(GTK_DIALOG(dialog));
-    if (result==GTK_RESPONSE_ACCEPT)
-        filename=gtk_file_chooser_get_filename (GTK_FILE_CHOOSER(dialog));
-    else
-        filename=NULL;
+    int result = gtk_dialog_run(GTK_DIALOG(dialog));
+    char *filename = NULL;
+    if (result == GTK_RESPONSE_ACCEPT)
+        filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER(dialog));
     gtk_widget_destroy (dialog);
     
     return filename;

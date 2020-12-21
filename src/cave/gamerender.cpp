@@ -682,7 +682,7 @@ void GameRenderer::drawstory() const {
                 cells.cell_pixbuf(abs(gd_element_properties[bgcells[g_random_int_range(0, 7)]].image_game)).copy(*background_pixbuf, x, y);
         std::unique_ptr<Pixbuf> dark_background_pixbuf(screen.pixbuf_factory.create_composite_color(*background_pixbuf, GdColor::from_rgb(0, 0, 0), 256 * 4 / 5));
         // this one should be the size of the screen again
-        story.background.reset(screen.create_scaled_pixmap_from_pixbuf(*dark_background_pixbuf, false));
+        story.background = screen.create_scaled_pixmap_from_pixbuf(*dark_background_pixbuf, false);
     }
     screen.blit(*story.background, 0, 0);
 

@@ -169,7 +169,7 @@ void GTKScreen::blit(Pixmap const &src, int dx, int dy) const {
 }
 
 
-Pixmap *GTKScreen::create_pixmap_from_pixbuf(const Pixbuf &pb, bool keep_alpha) const {
+std::unique_ptr<Pixmap> GTKScreen::create_pixmap_from_pixbuf(const Pixbuf &pb, bool keep_alpha) const {
     GdkPixbuf *pixbuf = (GdkPixbuf *) static_cast<GTKPixbuf const &>(pb).get_gdk_pixbuf();
     /* we keep the pixmap in a surface that is similar to the back buffer.
      * if the back buffer is an xlib pixmap, then this will be an xlib pixmap as well,
@@ -183,7 +183,7 @@ Pixmap *GTKScreen::create_pixmap_from_pixbuf(const Pixbuf &pb, bool keep_alpha) 
     cairo_rectangle(cr, 0, 0, w, h);
     cairo_fill(cr);
     cairo_destroy(cr);
-    return new GTKPixmap(pixbuf, surface);
+    return std::make_unique<GTKPixmap>(pixbuf, surface);
 }
 
 

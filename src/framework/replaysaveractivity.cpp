@@ -64,7 +64,7 @@ public:
 };
 
 
-Pixmap *SDLInmemoryScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
+std::unique_ptr<Pixmap> SDLInmemoryScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
     SDL_Surface *to_copy = static_cast<SDLPixbuf const &>(pb).get_surface();
     //~ SDL_Surface *newsurface = SDL_CreateRGBSurface(keep_alpha ? SDL_SRCALPHA : 0, to_copy->w, to_copy->h, 32,
                               //~ surface->format->Rmask, surface->format->Gmask, surface->format->Bmask, surface->format->Amask);
@@ -72,7 +72,7 @@ Pixmap *SDLInmemoryScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep
     SDL_Surface *newsurface = SDL_CreateRGBSurface(0, to_copy->w, to_copy->h, 32,
                               surface->format->Rmask, surface->format->Gmask, surface->format->Bmask, surface->format->Amask);
     SDL_BlitSurface(to_copy, NULL, newsurface, NULL);
-    return new SDLInmemoryPixmap(newsurface);
+    return std::make_unique<SDLInmemoryPixmap>(newsurface);
 }
 
 
@@ -139,9 +139,8 @@ ReplaySaverActivity::ReplaySaverActivity(App *app, CaveStored *cave, CaveReplay 
 
 
 void ReplaySaverActivity::shown_event() {
-    std::vector<Pixmap *> animation = get_title_animation_pixmap(app->caveset->title_screen, app->caveset->title_screen_scroll, true, pm, pf);
+    std::vector<std::unique_ptr<Pixmap>> animation = get_title_animation_pixmap(app->caveset->title_screen, app->caveset->title_screen_scroll, true, pm, pf);
     pm.blit(*animation[0], 0, 0);
-    delete animation[0];
     gd_music_stop();
 
     /* enable own timer and sound saver */

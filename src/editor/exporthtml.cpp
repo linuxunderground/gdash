@@ -90,9 +90,9 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
         GTKPixbufFactory pf;
 
         /* create the title image and save it */
-        std::vector<Pixbuf *> title_images = get_title_animation_pixbuf(caveset.title_screen, caveset.title_screen_scroll, true, pf);
+        std::vector<std::unique_ptr<Pixbuf>> title_images = get_title_animation_pixbuf(caveset.title_screen, caveset.title_screen_scroll, true, pf);
         if (!title_images.empty()) {
-            GdkPixbuf *title_image = static_cast<GTKPixbuf *>(title_images[0])->get_gdk_pixbuf();
+            GdkPixbuf *title_image = static_cast<GTKPixbuf &>(*title_images[0]).get_gdk_pixbuf();
 
             char *pngname = g_strdup_printf("%s_%03d.png", pngoutbasename, 0); /* it is the "zeroth" image */
             gdk_pixbuf_save(title_image, pngname, "png", &error, "compression", "9", NULL);
@@ -105,8 +105,6 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
 
             contents += Printf("<IMAGE SRC=\"%s_%03d.png\" WIDTH=\"%d\" HEIGHT=\"%d\">\n", pngbasename, 0, gdk_pixbuf_get_width(title_image), gdk_pixbuf_get_height(title_image));
             contents += "<BR>\n";
-
-            delete title_images[0];
         }
     }
     contents += "<TABLE>\n";

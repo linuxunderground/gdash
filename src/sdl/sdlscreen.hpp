@@ -33,8 +33,8 @@ class PixbufFactory;
 
 class SDLScreen: public SDLAbstractScreen {
 private:
-    SDLScreen(const SDLScreen &);       // not impl
-    SDLScreen &operator=(const SDLScreen &);    // not impl
+    SDLScreen(const SDLScreen &) = delete;
+    SDLScreen &operator=(const SDLScreen &) = delete;
     
     SDL_Window *window;
     SDL_Renderer *renderer;
@@ -47,7 +47,7 @@ public:
     virtual void set_title(char const *title);
     virtual bool must_redraw_all_before_flip() const;
     virtual void flip();
-    virtual Pixmap *create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
+    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
 };
 
 

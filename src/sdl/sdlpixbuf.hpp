@@ -39,13 +39,10 @@ private:
     SDLPixbuf(const SDLPixbuf &) = delete;
     SDLPixbuf &operator=(const SDLPixbuf &) = delete;
 
-    explicit SDLPixbuf(SDL_Surface *surface_);
-    SDLPixbuf(int w, int h);
-
 public:
+    explicit SDLPixbuf(SDL_Surface *surface_);
+    explicit SDLPixbuf(int w, int h);
     ~SDLPixbuf();
-    friend class SDLPixbufFactory;
-    friend class SDLInmemoryScreen;
 
     /* not const-correct, but sdl does not use const */
     SDL_Surface *get_surface() const {

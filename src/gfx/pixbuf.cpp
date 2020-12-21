@@ -28,11 +28,6 @@
 #include "gfx/pixbuf.hpp"
 
 
-/// Virtual dtor.
-Pixbuf::~Pixbuf() {
-}
-
-
 /// Creates a guint32 value, which can be raw-written to a pixbuf memory area.
 guint32 Pixbuf::rgba_pixel_from_color(const GdColor &col, unsigned a) {
     unsigned char r, g, b;

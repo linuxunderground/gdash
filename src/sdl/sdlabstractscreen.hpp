@@ -41,14 +41,12 @@ class SDLPixmap: public Pixmap {
 protected:
     SDL_Surface *surface;
 
-    SDLPixmap(const SDLPixmap &);               // copy ctor not implemented
-    SDLPixmap &operator=(const SDLPixmap &);    // operator= not implemented
-    SDLPixmap(SDL_Surface *surface_) : surface(surface_) {}
+    SDLPixmap(const SDLPixmap &) = delete;
+    SDLPixmap &operator=(const SDLPixmap &) = delete;
 
 public:
     friend class SDLAbstractScreen;
-    friend class SDLNewOGLScreen;
-    friend class SDLScreen;
+    explicit SDLPixmap(SDL_Surface *surface_) : surface(surface_) {}
     ~SDLPixmap();
 
     virtual int get_width() const;

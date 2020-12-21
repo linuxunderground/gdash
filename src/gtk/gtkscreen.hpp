@@ -91,7 +91,7 @@ public:
     void set_drawing_area(GtkWidget *drawing_area);
     cairo_t *get_cairo_t() { return cr; }
 
-    virtual Pixmap *create_pixmap_from_pixbuf(const Pixbuf &pb, bool keep_alpha) const;
+    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(const Pixbuf &pb, bool keep_alpha) const;
 
     virtual void fill_rect(int x, int y, int w, int h, const GdColor &c);
     virtual void blit(Pixmap const &src, int dx, int dy) const;

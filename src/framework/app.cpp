@@ -180,7 +180,6 @@ App::App(Screen &screenref)
     font_manager = NULL;
     gameinput = NULL;
     caveset = NULL;
-    background_image = NULL;
 }
 
 
@@ -194,8 +193,7 @@ App::~App() {
 
 
 void App::release_pixmaps() {
-    delete background_image;
-    background_image = NULL;
+    background_image.reset();
 }
 
 
@@ -222,9 +220,8 @@ void App::set_start_editor_command(std::unique_ptr<Command> command) {
 void App::clear_screen() {
     /* create if needed */
     if (!background_image) {
-        Pixbuf *pixbuf = screen->pixbuf_factory.create_from_inline(sizeof(gamebackground), gamebackground);
+        std::unique_ptr<Pixbuf> pixbuf = screen->pixbuf_factory.create_from_inline(sizeof(gamebackground), gamebackground);
         background_image = screen->create_scaled_pixmap_from_pixbuf(*pixbuf, false);
-        delete pixbuf;
     }
     /* tile */
     for (int y = 0; y < screen->get_height(); y += background_image->get_height())
@@ -495,11 +492,6 @@ void App::pop_activity() {
 void App::pop_all_activities() {
     while (have_activity())
         pop_activity();
-}
-
-
-Activity &App::topmost_activity() const {
-    return *running_activities.top();
 }
 
 
