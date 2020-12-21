@@ -89,9 +89,9 @@ EXTRA_DIST = $(ICONS) $(TITLE) $(GAMEBACKGROUND) $(FOR_HTML) \
 	$(DTVPALETTES)
 
 # for included ICONS
-icons.list: $(ICONS) Makefile.am
+icons.list: $(ICONS)
 	( rm -f $@; \
-		for image in $(ICONS); do \
+		for image in $<; do \
 			echo $$image | sed s/\.png$$// >> $@; \
 			echo $$image >> $@; \
 		done )
@@ -110,32 +110,40 @@ files2c_LDFLAGS = -g -Wall
 files2c_SOURCES = \
 	files2c.cpp
 
-levels.cpp: $(CAVES) files2c$(EXEEXT) Makefile.am
-	./files2c level $(CAVES) > $@
+levels.cpp: $(CAVES)
+	make files2c$(EXEEXT)
+	./files2c level $^ > $@
 
-ataripal.cpp: $(ATARIPALETTES) files2c$(EXEEXT) Makefile.am
-	./files2c atari_palettes $(ATARIPALETTES) > $@
+ataripal.cpp: $(ATARIPALETTES)
+	make files2c$(EXEEXT)
+	./files2c atari_palettes $^ > $@
 
-dtvpal.cpp: $(DTVPALETTES) files2c$(EXEEXT) Makefile.am
-	./files2c c64dtv_palettes $(DTVPALETTES) > $@
+dtvpal.cpp: $(DTVPALETTES)
+	make files2c$(EXEEXT)
+	./files2c c64dtv_palettes $^ > $@
 
-title.cpp: $(TITLE) files2c$(EXEEXT) Makefile.am
-	./files2c "" $(TITLE) > $@
+title.cpp: $(TITLE)
+	make files2c$(EXEEXT)
+	./files2c "" $^ > $@
 
-gamebackground.cpp: $(GAMEBACKGROUND) files2c$(EXEEXT) Makefile.am
-	./files2c "" $(GAMEBACKGROUND) > $@
+gamebackground.cpp: $(GAMEBACKGROUND)
+	makefiles2c$(EXEEXT)
+	./files2c "" $^ > $@
 
-gdash_icon_32.cpp: $(GDASH_ICON_32) files2c$(EXEEXT) Makefile.am
-	./files2c "" $(GDASH_ICON_32) > $@
+gdash_icon_32.cpp: $(GDASH_ICON_32)
+	make files2c$(EXEEXT)
+	./files2c "" $^ > $@
 
-gdash_icon_48.cpp: $(GDASH_ICON_48) files2c$(EXEEXT) Makefile.am
-	./files2c "" $(GDASH_ICON_48) > $@
+gdash_icon_48.cpp: $(GDASH_ICON_48)
+	make files2c$(EXEEXT)
+	./files2c "" $^ > $@
 
-c64_gfx.cpp: c64_gfx.png files2c$(EXEEXT) Makefile.am
+c64_gfx.cpp: c64_gfx.png files2c$(EXEEXT)
 	./files2c "" $< > $@
 
-c64_font.cpp: c64_font.png files2c$(EXEEXT) Makefile.am
+c64_font.cpp: c64_font.png files2c$(EXEEXT)
 	./files2c "" $< > $@
 
-for_html.cpp: $(FOR_HTML) files2c$(EXEEXT) Makefile.am
+for_html.cpp: $(FOR_HTML)
+	make files2c$(EXEEXT)
 	./files2c "" $(FOR_HTML) > $@
