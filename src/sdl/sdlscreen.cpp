@@ -35,21 +35,7 @@
 #include "settings.hpp"
 
 
-SDLScreen::SDLScreen(PixbufFactory &pixbuf_factory)
-    : SDLAbstractScreen(pixbuf_factory)
-    , window(NULL)
-    , renderer(NULL)
-    , texture(NULL) {
-}
-
-
 SDLScreen::~SDLScreen() {
-    if (texture)
-        SDL_DestroyTexture(texture);
-    if (renderer)
-        SDL_DestroyRenderer(renderer);
-    if (window)
-        SDL_DestroyWindow(window);
     if (SDL_WasInit(SDL_INIT_VIDEO))
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
@@ -66,31 +52,30 @@ void SDLScreen::configure_size() {
     /* create screen */
     surface = SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask);
     if (gd_fullscreen)
-        window = SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 0, 0, SDL_WINDOW_FULLSCREEN_DESKTOP);
+        window.reset(SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 0, 0, SDL_WINDOW_FULLSCREEN_DESKTOP));
     else
-        window = SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, 0);
+        window.reset(SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, 0));
     if (!window)
         throw ScreenConfigureException("cannot initialize sdl video");
-    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-    SDL_RenderSetLogicalSize(renderer, w, h);
-    texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
+    renderer.reset(SDL_CreateRenderer(window.get(), -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC));
+    SDL_RenderSetLogicalSize(renderer.get(), w, h);
+    texture.reset(SDL_CreateTexture(renderer.get(), SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h));
     
     /* do not show mouse cursor */
     SDL_ShowCursor(SDL_DISABLE);
     /* warp mouse pointer so cursor cannot be seen, if the above call did nothing for some reason */
-    SDL_WarpMouseInWindow(window, w - 1, h - 1);
+    SDL_WarpMouseInWindow(window.get(), w - 1, h - 1);
 
-    /* icon & title */
-    SDL_RWops *rwop = SDL_RWFromConstMem(Screen::gdash_icon_32_png, Screen::gdash_icon_32_size);
-    SDL_Surface *icon = IMG_Load_RW(rwop, 1);  // 1 = automatically closes rwop
-    SDL_SetWindowIcon(window, icon);
-    SDL_FreeSurface(icon);
+    /* title & icon */
     set_title("GDash");
+    SDL_RWops *rwop = SDL_RWFromConstMem(Screen::gdash_icon_32_png, Screen::gdash_icon_32_size);
+    std::unique_ptr<SDL_Surface, Deleter<SDL_Surface, SDL_FreeSurface>> icon(IMG_Load_RW(rwop, 1));  // 1 = automatically closes rwop
+    SDL_SetWindowIcon(window.get(), icon.get());
 }
 
 
 void SDLScreen::set_title(char const *title) {
-    SDL_SetWindowTitle(window, title);
+    SDL_SetWindowTitle(window.get(), title);
 }
 
 
@@ -100,10 +85,10 @@ bool SDLScreen::must_redraw_all_before_flip() const {
 
 
 void SDLScreen::flip() {
-    SDL_UpdateTexture(texture, NULL, surface->pixels, surface->w * sizeof (Uint32));
-    SDL_RenderClear(renderer);
-    SDL_RenderCopy(renderer, texture, NULL, NULL);
-    SDL_RenderPresent(renderer);
+    SDL_UpdateTexture(texture.get(), NULL, surface->pixels, surface->w * sizeof(Uint32));
+    SDL_RenderClear(renderer.get());
+    SDL_RenderCopy(renderer.get(), texture.get(), NULL, NULL);
+    SDL_RenderPresent(renderer.get());
 }
 
 

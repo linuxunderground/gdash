@@ -549,6 +549,7 @@ AM_CXXFLAGS = -I$(top_srcdir)/include
 #   the gdash engine.
 baseheaders = \
 	misc/printf.hpp \
+	misc/deleter.hpp \
 	misc/autogfreeptr.hpp \
 	cave/cavetypes.hpp \
 	cave/elementproperties.hpp \

@@ -27,8 +27,10 @@
 #include "config.h"
 
 #include <SDL2/SDL.h>
+#include <memory>
 
 #include "gfx/screen.hpp"
+#include "misc/deleter.hpp"
 
 class ParticleSet;
 class GdColor;
@@ -39,15 +41,11 @@ class PixbufFactory;
 
 class SDLPixmap: public Pixmap {
 protected:
-    SDL_Surface *surface;
-
-    SDLPixmap(const SDLPixmap &) = delete;
-    SDLPixmap &operator=(const SDLPixmap &) = delete;
+    std::unique_ptr<SDL_Surface, Deleter<SDL_Surface, SDL_FreeSurface>> surface;
 
 public:
     friend class SDLAbstractScreen;
     explicit SDLPixmap(SDL_Surface *surface_) : surface(surface_) {}
-    ~SDLPixmap();
 
     virtual int get_width() const;
     virtual int get_height() const;
@@ -55,7 +53,7 @@ public:
 
 class SDLAbstractScreen: public Screen {
 protected:
-    SDL_Surface *surface;
+    SDL_Surface *surface;   /* owned by the renderer */
 
 public:
     SDLAbstractScreen(PixbufFactory &pixbuf_factory): Screen(pixbuf_factory), surface(NULL) {}

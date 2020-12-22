@@ -26,24 +26,17 @@
 
 #include <glib.h>
 #include <memory>
-#include <type_traits>
+#include "misc/deleter.hpp"
 
 /// An unique_ptr-like class which uses g_free on the objects to be deleted.
 template <typename T>
 class AutoGFreePtr {
-private:
-    class GFreeDeleter {
-      public:
-        void operator()(T const *p) const {
-            g_free(const_cast<std::remove_const_t<T>*>(p));
-        }
-    };
+  private:
+    std::unique_ptr<T, Deleter<void, g_free>> ptr;
 
-    std::unique_ptr<T, GFreeDeleter> ptr;
-
-public:
+  public:
     explicit AutoGFreePtr(T *ptr = NULL): ptr(ptr) {}
-    operator T *() const {
+    operator T * () const {
         return ptr.get();
     }
 };

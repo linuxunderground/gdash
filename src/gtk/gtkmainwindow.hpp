@@ -29,9 +29,9 @@
 #include "framework/titlescreenactivity.hpp"
 
 class CaveSet;
-void gd_main_window_gtk_run(CaveSet *caveset, NextAction &na);
-
 class GameControl;
+
+void gd_main_window_gtk_run(CaveSet *caveset, NextAction &na);
 void gd_main_window_gtk_run_a_game(std::unique_ptr<GameControl> game);
 
 #endif // GTK_MAIN_WINDOW

@@ -17,6 +17,7 @@ strip: $(bin_PROGRAMS)
 #   the gdash engine.
 baseheaders = \
 	misc/printf.hpp \
+	misc/deleter.hpp \
 	misc/autogfreeptr.hpp \
 	cave/cavetypes.hpp \
 	cave/elementproperties.hpp \

@@ -110,16 +110,13 @@ GdkPixbuf *gd_icon() {
 /* they have floating reference. */
 /* the list is to be freed by the caller. */
 static GList *image_load_filters() {
-    GSList *formats = gdk_pixbuf_get_formats();
-    GSList *iter;
-    GtkFileFilter *all_filter;
-    GList *filters = NULL;  /* new list of filters */
-
-    all_filter = gtk_file_filter_new();
+    GtkFileFilter *all_filter = gtk_file_filter_new();
     gtk_file_filter_set_name(all_filter, _("All image files"));
 
     /* iterate the list of formats given by gdk. create file filters for each. */
-    for (iter = formats; iter != NULL; iter = iter->next) {
+    GSList *formats = gdk_pixbuf_get_formats();
+    GList *filters = NULL;  /* new list of filters */
+    for (GSList *iter = formats; iter != NULL; iter = iter->next) {
         GdkPixbufFormat *frm = (GdkPixbufFormat *)iter->data;
 
         if (!gdk_pixbuf_format_is_disabled(frm)) {
@@ -147,26 +144,19 @@ static GList *image_load_filters() {
 
 /* file open dialog, with filters for image types gdk-pixbuf recognizes. */
 char *gd_select_image_file(const char *title) {
-    GtkWidget *dialog;
-    GList *filters;
-    GList *iter;
-    int result;
-    char *filename;
-
-    dialog = gtk_file_chooser_dialog_new(title, guess_active_toplevel(), GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
+    GtkWidget *dialog = gtk_file_chooser_dialog_new(title, guess_active_toplevel(), GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
     gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
 
     /* obtain list of image filters, and add all to the window */
-    filters = image_load_filters();
-    for (iter = filters; iter != NULL; iter = iter->next)
+    GList *filters = image_load_filters();
+    for (GList *iter = filters; iter != NULL; iter = iter->next)
         gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), GTK_FILE_FILTER(iter->data));
     g_list_free(filters);
 
-    result = gtk_dialog_run(GTK_DIALOG(dialog));
+    int result = gtk_dialog_run(GTK_DIALOG(dialog));
+    char *filename = NULL;
     if (result == GTK_RESPONSE_ACCEPT)
         filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
-    else
-        filename = NULL;
     gtk_widget_destroy(dialog);
 
     return filename;

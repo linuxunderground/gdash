@@ -27,26 +27,24 @@
 #include "config.h"
 
 #include <SDL2/SDL.h>
+#include <memory>
 
+#include "misc/deleter.hpp"
 #include "gfx/pixbuf.hpp"
 
 
 /// A class which represents a 32-bit RGBA image in memory.
 class SDLPixbuf: public Pixbuf {
 private:
-    SDL_Surface *surface;                       ///< SDL pixbuf data
-
-    SDLPixbuf(const SDLPixbuf &) = delete;
-    SDLPixbuf &operator=(const SDLPixbuf &) = delete;
+    std::unique_ptr<SDL_Surface, Deleter<SDL_Surface, SDL_FreeSurface>> surface;                       ///< SDL pixbuf data
 
 public:
     explicit SDLPixbuf(SDL_Surface *surface_);
     explicit SDLPixbuf(int w, int h);
-    ~SDLPixbuf();
 
     /* not const-correct, but sdl does not use const */
     SDL_Surface *get_surface() const {
-        return surface;
+        return surface.get();
     }
 
     virtual int get_width() const;

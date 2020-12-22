@@ -27,21 +27,19 @@
 #include "config.h"
 
 #include "sdl/sdlabstractscreen.hpp"
+#include "misc/deleter.hpp"
 
 class PixbufFactory;
 
 
 class SDLScreen: public SDLAbstractScreen {
 private:
-    SDLScreen(const SDLScreen &) = delete;
-    SDLScreen &operator=(const SDLScreen &) = delete;
-    
-    SDL_Window *window;
-    SDL_Renderer *renderer;
-    SDL_Texture *texture;
+    std::unique_ptr<SDL_Window, Deleter<SDL_Window, SDL_DestroyWindow>> window;
+    std::unique_ptr<SDL_Renderer, Deleter<SDL_Renderer, SDL_DestroyRenderer>> renderer;
+    std::unique_ptr<SDL_Texture, Deleter<SDL_Texture, SDL_DestroyTexture>> texture;
 
 public:
-    SDLScreen(PixbufFactory &pixbuf_factory);
+    SDLScreen(PixbufFactory &pixbuf_factory): SDLAbstractScreen(pixbuf_factory) {}
     ~SDLScreen();
     virtual void configure_size();
     virtual void set_title(char const *title);

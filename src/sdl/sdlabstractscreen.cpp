@@ -35,11 +35,6 @@
 #include "settings.hpp"
 
 
-SDLPixmap::~SDLPixmap() {
-    SDL_FreeSurface(surface);
-}
-
-
 int SDLPixmap::get_width() const {
     return surface->w;
 }
@@ -63,7 +58,7 @@ void SDLAbstractScreen::fill_rect(int x, int y, int w, int h, const GdColor &c) 
 
 
 void SDLAbstractScreen::blit(Pixmap const &src, int dx, int dy) const {
-    SDL_Surface *from = static_cast<SDLPixmap const &>(src).surface;
+    SDL_Surface *from = static_cast<SDLPixmap const &>(src).surface.get();
     SDL_Rect dstr;
     dstr.x = dx;
     dstr.y = dy;

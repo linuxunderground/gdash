@@ -61,10 +61,8 @@ SDLApp::SDLApp(Screen &screenref)
 /* generate a user event */
 static Uint32 timer_callback(Uint32 interval, void *param) {
     SDL_Event ev;
-
     ev.type = SDL_USEREVENT;
     SDL_PushEvent(&ev);
-
     return interval;
 }
 

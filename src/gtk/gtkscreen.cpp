@@ -34,39 +34,26 @@
 #include "cave/particle.hpp"
 #include "settings.hpp"
 
-
-GTKPixmap::~GTKPixmap() {
-    g_object_unref(pixbuf);
-    cairo_surface_destroy(surface);
-}
-
-
 int GTKPixmap::get_width() const {
-    return gdk_pixbuf_get_width(pixbuf);
+    return gdk_pixbuf_get_width(pixbuf.get());
 }
 
 
 int GTKPixmap::get_height() const {
-    return gdk_pixbuf_get_height(pixbuf);
+    return gdk_pixbuf_get_height(pixbuf.get());
 }
 
 
 GTKScreen::GTKScreen(PixbufFactory &pixbuf_factory, GtkWidget *drawing_area)
     :   Screen(pixbuf_factory),
-        drawing_area(drawing_area),
-        cr(NULL),
-        back(NULL) {
+        drawing_area(drawing_area) {
     set_drawing_area(drawing_area);
 }
 
 
 void GTKScreen::free_buffer() {
-    if (cr)
-        cairo_destroy(cr);
-    cr = NULL;
-    if (back)
-        cairo_surface_destroy(back);
-    back = NULL;
+    cr.reset();
+    back.reset();
 }
 
 
@@ -87,19 +74,14 @@ void GTKScreen::configure_size() {
          * the chosen back image will also affect the pixmap objects created, but that is handled
          * automatically by cairo. */
         if (gd_particle_effects)
-            back = cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h);
+            back.reset(cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h));
         else
-            back = gdk_window_create_similar_surface(drawing_area->window, CAIRO_CONTENT_COLOR, w, h);
+            back.reset(gdk_window_create_similar_surface(drawing_area->window, CAIRO_CONTENT_COLOR, w, h));
     } else {
         /* rendering to a software buffer. */
-        back = cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h);
+        back.reset(cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h));
     }
-    cr = cairo_create(back);
-}
-
-
-GTKScreen::~GTKScreen() {
-    free_buffer();
+    cr.reset(cairo_create(back.get()));
 }
 
 
@@ -124,13 +106,13 @@ void GTKScreen::set_drawing_area(GtkWidget *drawing_area) {
 
 
 void GTKScreen::set_clip_rect(int x1, int y1, int w, int h) {
-    cairo_rectangle(cr, x1, y1, w, h);
-    cairo_clip(cr);
+    cairo_rectangle(cr.get(), x1, y1, w, h);
+    cairo_clip(cr.get());
 }
 
 
 void GTKScreen::remove_clip_rect() {
-    cairo_reset_clip(cr);
+    cairo_reset_clip(cr.get());
 }
 
 
@@ -140,7 +122,7 @@ void GTKScreen::flip() {
         return;
     /* otherwise rendering to a window. copy the back buffer to the window. */
     cairo_t *flipcr = gdk_cairo_create(drawing_area->window);
-    cairo_set_source_surface(flipcr, back, 0, 0);
+    cairo_set_source_surface(flipcr, back.get(), 0, 0);
     cairo_rectangle(flipcr, 0, 0, w, h);
     cairo_fill(flipcr);
     cairo_destroy(flipcr);
@@ -150,9 +132,9 @@ void GTKScreen::flip() {
 void GTKScreen::fill_rect(int x, int y, int w, int h, const GdColor &c) {
     unsigned char r, g, b;
     c.get_rgb(r, g, b);
-    cairo_set_source_rgb(cr, r / 255.0, g / 255.0, b / 255.0);
-    cairo_rectangle(cr, x, y, w, h);
-    cairo_fill(cr);
+    cairo_set_source_rgb(cr.get(), r / 255.0, g / 255.0, b / 255.0);
+    cairo_rectangle(cr.get(), x, y, w, h);
+    cairo_fill(cr.get());
 }
 
 
@@ -162,10 +144,10 @@ void GTKScreen::blit(Pixmap const &src, int dx, int dy) const {
     if (dx + sw < 0 || dy + sh < 0 || dx > w || dy > h)
         return;
     /* "The x and y parameters give the user-space coordinate at which the surface origin should appear." */
-    GTKPixmap const &srcgtk = static_cast<GTKPixmap const &>(src);
-    cairo_set_source_surface(cr, srcgtk.surface, dx, dy);
-    cairo_rectangle(cr, dx, dy, sw, sh);
-    cairo_fill(cr);
+    GTKPixmap &srcgtk = const_cast<GTKPixmap &>(static_cast<GTKPixmap const &>(src));
+    cairo_set_source_surface(cr.get(), srcgtk.get_cairo_surface(), dx, dy);
+    cairo_rectangle(cr.get(), dx, dy, sw, sh);
+    cairo_fill(cr.get());
 }
 
 
@@ -176,13 +158,13 @@ std::unique_ptr<Pixmap> GTKScreen::create_pixmap_from_pixbuf(const Pixbuf &pb, b
      * and the blitting will be very fast, and done by the x server.
      * if it is a cairo image, this one also will be a cairo image, and cairo will
      * do the blitting. */
-    cairo_surface_t *surface = cairo_surface_create_similar(back,
+    cairo_surface_t *surface = cairo_surface_create_similar(back.get(),
                                keep_alpha ? CAIRO_CONTENT_COLOR_ALPHA : CAIRO_CONTENT_COLOR, w, h);
-    cairo_t *cr = cairo_create(surface);
-    gdk_cairo_set_source_pixbuf(cr, pixbuf, 0, 0);
-    cairo_rectangle(cr, 0, 0, w, h);
-    cairo_fill(cr);
-    cairo_destroy(cr);
+    cairo_t *crs = cairo_create(surface);
+    gdk_cairo_set_source_pixbuf(crs, pixbuf, 0, 0);
+    cairo_rectangle(crs, 0, 0, w, h);
+    cairo_fill(crs);
+    cairo_destroy(crs);
     return std::make_unique<GTKPixmap>(pixbuf, surface);
 }
 
@@ -190,7 +172,7 @@ std::unique_ptr<Pixmap> GTKScreen::create_pixmap_from_pixbuf(const Pixbuf &pb, b
 void GTKScreen::draw_particle_set(int dx, int dy, ParticleSet const &ps) {
     unsigned char r, g, b;
     ps.color.get_rgb(r, g, b);
-    cairo_set_source_rgba(cr, r / 255.0, g / 255.0, b / 255.0, ps.life / 1000.0 * ps.opacity);
+    cairo_set_source_rgba(cr.get(), r / 255.0, g / 255.0, b / 255.0, ps.life / 1000.0 * ps.opacity);
     int size = ceil(ps.size);
     /* cairo gets the center of the pixel, like opengl. because it works with
      * float coordinates, not integers.
@@ -198,10 +180,10 @@ void GTKScreen::draw_particle_set(int dx, int dy, ParticleSet const &ps) {
     double dxm = dx - size, dx0 = dx + 0.5, dxp = dx + size + 1;
     double dym = dy - size, dy0 = dy + 0.5, dyp = dy + size + 1;
     for (ParticleSet::const_iterator it = ps.begin(); it != ps.end(); ++it) {
-        cairo_move_to(cr, (int)it->px + dx0, (int)it->py + dym);
-        cairo_line_to(cr, (int)it->px + dxp, (int)it->py + dy0);
-        cairo_line_to(cr, (int)it->px + dx0, (int)it->py + dyp);
-        cairo_line_to(cr, (int)it->px + dxm, (int)it->py + dy0);
-        cairo_fill(cr);
+        cairo_move_to(cr.get(), (int)it->px + dx0, (int)it->py + dym);
+        cairo_line_to(cr.get(), (int)it->px + dxp, (int)it->py + dy0);
+        cairo_line_to(cr.get(), (int)it->px + dx0, (int)it->py + dyp);
+        cairo_line_to(cr.get(), (int)it->px + dxm, (int)it->py + dy0);
+        cairo_fill(cr.get());
     }
 }
