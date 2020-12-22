@@ -72,9 +72,6 @@ protected:
     bool loadcells_file(const std::string &filename);
     virtual void remove_cached();
 
-    CellRenderer(const CellRenderer &) = delete;
-    CellRenderer &operator=(const CellRenderer &) = delete;
-
 public:
     /// The Screen for which the CellRenderer is drawing.
     Screen &screen;

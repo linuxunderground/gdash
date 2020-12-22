@@ -44,6 +44,12 @@ public:
     virtual ~PixmapStorage() {
         screen.unregister_pixmap_storage(this);
     }
+    
+    PixmapStorage(PixmapStorage const &) = delete;
+    PixmapStorage(PixmapStorage &&) = delete;
+    PixmapStorage& operator=(PixmapStorage const &) = delete;
+    PixmapStorage& operator=(PixmapStorage &&) = delete;
+    
     /// Notifying the PixmapStorage object that its Pixmap objects are to be deleted.
     /// This function is called just before the resolution change.
     virtual void release_pixmaps() = 0;
