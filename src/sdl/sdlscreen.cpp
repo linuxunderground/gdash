@@ -35,19 +35,15 @@
 #include "settings.hpp"
 
 
-SDLScreen::~SDLScreen() {
-    if (SDL_WasInit(SDL_INIT_VIDEO))
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
-}
-
-
-/** @todo can this be called multiple times? if so, renderer, surface etc should be destroyed first */
 void SDLScreen::configure_size() {
     /* close window, if already exists, to create a new one */
-    if (SDL_WasInit(SDL_INIT_VIDEO))
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    window.reset();
+    renderer.reset();
+    texture.reset();
+
     /* init screen */
-    SDL_InitSubSystem(SDL_INIT_VIDEO);
+    if (!SDL_WasInit(SDL_INIT_VIDEO))
+        SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     /* create screen */
     surface = SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask);

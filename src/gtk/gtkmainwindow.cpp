@@ -51,7 +51,6 @@ private:
 public:
     /* gtk ui part */
     GtkWidget *window, *drawing_area;
-    GtkActionGroup *actions_normal, *actions_game;
 
     /* gdash part */
     GTKApp *app;
@@ -548,8 +547,9 @@ GdMainWindow::GdMainWindow(bool add_menu, NextAction &na)
     gtk_container_add(GTK_CONTAINER(window), vbox);
 
     /* menu */
+    GtkActionGroup *actions_game;
     if (add_menu) {
-        actions_normal = gtk_action_group_new("actions_normal");
+        GtkActionGroup *actions_normal = gtk_action_group_new("actions_normal");
         gtk_action_group_set_translation_domain(actions_normal, PACKAGE);
         gtk_action_group_add_actions(actions_normal, action_entries_normal, G_N_ELEMENTS(action_entries_normal), this);
 
@@ -611,14 +611,9 @@ GdMainWindow::GdMainWindow(bool add_menu, NextAction &na)
     timer_events = 0;
     interval_msec = gd_fine_scroll ? 20 : 40; /* no fine scrolling supported. */
 #ifndef G_THREADS_ENABLED
-#error Thread support in Glib must be enabled
+    #error Thread support in Glib must be enabled
 #endif
-#if GLIB_MAJOR_VERSION>2 || (GLIB_MAJOR_VERSION==2 && GLIB_MINOR_VERSION>=32)
     timer_thread = g_thread_new("timerfunc", timing_thread, this);
-#else
-    timer_thread = g_thread_create(timing_thread, this, TRUE, NULL);
-#endif
-    g_assert(timer_thread != NULL);
 }
 
 

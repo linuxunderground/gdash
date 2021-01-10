@@ -109,7 +109,7 @@ GameActivity::GameActivity(App *app, std::unique_ptr<GameControl> thegame)
 
 
 GameActivity::~GameActivity() {
-    gd_sound_off(); /* we stop sounds. */
+    gd_sound_off();
 }
 
 
@@ -145,7 +145,7 @@ void GameActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
         case PauseKey:
             paused = !paused;
             if (paused)
-                gd_sound_off();                       /* if paused, no sound. */
+                gd_sound_off();
             break;
         case RandomColorKey:
             gamerenderer.set_random_colors();
@@ -163,12 +163,11 @@ void GameActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
                 app->show_message(_("No snapshot saved."));
             break;
         case CaveVariablesKey:
+            gd_sound_off();
             app->show_text_and_do_command(_("Cave Information"), info_and_variables_of_cave(game->original_cave, game->played_cave.get()));
             break;
         case 'h':
         case 'H':
-            /* switch off sounds when showing help. */
-            /* no need to turn on sounds later; next cave iteration will restore them. */
             gd_sound_off();
             app->show_help(gamehelp);
             break;

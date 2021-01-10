@@ -344,8 +344,8 @@ static bool cave_process_tags_func(CaveStored &cave, const std::string &attrib, 
 /// @param lines The list of lines to find the attrib in.
 /// @param name The name of the attribute to find.
 /// @return true, if the property is found. If found, it is also processed and removed.
-static bool cave_process_specific_tag(CaveStored &cave, BdcffSection &lines, const std::string &name) {
-    BdcffSectionIterator it = find_if(lines.begin(), lines.end(), HasAttrib(name));
+static bool cave_process_specific_tag(CaveStored &cave, BdcffFile::BdcffSection &lines, const std::string &name) {
+    auto it = find_if(lines.begin(), lines.end(), HasAttrib(name));
     bool found = it != lines.end();
     if (found) {
         try {
@@ -364,9 +364,7 @@ static bool cave_process_specific_tag(CaveStored &cave, BdcffSection &lines, con
 /// For example, the name is processed first, to be able to show all error messages with the cave name context.
 /// Then the engine tag is processed - well, because bdcff sucks.
 /// Then the size - to make sure ratios are read correctly - bdcff sucks.
-static void cave_process_all_tags(CaveStored &cave, BdcffSection &lines) {
-    BdcffSectionIterator it;
-
+static void cave_process_all_tags(CaveStored &cave, BdcffFile::BdcffSection &lines) {
     // first check cave name, so we can report errors correctly (saying that CaveStored xy: error foobar)
     cave_process_specific_tag(cave, lines, "Name");
     SetLoggerContextForFunction scf((cave.name == "") ? Printf("<unnamed cave>") : (Printf("Cave '%s'", cave.name)));
@@ -400,7 +398,7 @@ static void cave_process_all_tags(CaveStored &cave, BdcffSection &lines) {
     }
 
     // process remaining tags - most of them do not require special care.
-    for (BdcffSectionConstIterator it = lines.begin(); it != lines.end(); ++it) {
+    for (auto it = lines.begin(); it != lines.end(); ++it) {
         try {
             AttribParam ap(*it);
             if (!cave_process_tags_func(cave, ap.attrib, ap.param)) {
@@ -573,7 +571,7 @@ static BdcffFile parse_bdcff_sections(const char *file_contents) {
                     file.caves.push_back(BdcffFile::CaveInfo());
                 }
                 state = CaveSReplay;
-                file.caves.back().replays.push_back(BdcffSection());
+                file.caves.back().replays.push_back(BdcffFile::BdcffSection());
             } else if (gd_str_ascii_caseequal(line, "[/replay]")) {
                 if (state != CaveSReplay)
                     gd_warning("[/replay] tag without starting [replay] tag");
@@ -679,7 +677,7 @@ CaveSet load_from_bdcff(const char *contents) {
     std::string version_read = "0.32";  /* assume version to be 0.32, also when the file does not specify it explicitly */
 
     /* PROCESS BDCFF PROPERTIES */
-    for (BdcffSectionConstIterator it = file.bdcff.begin(); it != file.bdcff.end(); ++it) {
+    for (auto it = file.bdcff.begin(); it != file.bdcff.end(); ++it) {
         AttribParam ap(*it);
 
         if (gd_str_ascii_caseequal(ap.attrib, "Version"))
@@ -695,7 +693,7 @@ CaveSet load_from_bdcff(const char *contents) {
     CaveSet cs;
 
     /* PROCESS CAVESET PROPERTIES */
-    for (BdcffSectionConstIterator it = file.caveset_properties.begin(); it != file.caveset_properties.end(); ++it) {
+    for (auto it = file.caveset_properties.begin(); it != file.caveset_properties.end(); ++it) {
         AttribParam ap(*it);
 
         if (gd_str_ascii_caseequal(ap.attrib, "Caves"))
@@ -713,7 +711,7 @@ CaveSet load_from_bdcff(const char *contents) {
 
 
     /* PROCESS CAVESET PROPERTIES */
-    for (BdcffSectionConstIterator it = file.caveset_properties.begin(); it != file.caveset_properties.end(); ++it) {
+    for (auto it = file.caveset_properties.begin(); it != file.caveset_properties.end(); ++it) {
         AttribParam ap(*it);
 
         if (gd_str_ascii_caseequal(ap.attrib, "Caves"))
@@ -732,7 +730,7 @@ CaveSet load_from_bdcff(const char *contents) {
     /* PROCESS CAVESET HIGHSCORE */
     /* if not using bdcff highscore, simply ignore it. */
     if (gd_use_bdcff_highscore) {
-        for (BdcffSectionConstIterator it = file.highscore.begin(); it != file.highscore.end(); ++it) {
+        for (auto it = file.highscore.begin(); it != file.highscore.end(); ++it) {
             /* stored as <score> <space> <name> */
             try {
                 AttribParam ap(*it, ' ');
@@ -745,7 +743,7 @@ CaveSet load_from_bdcff(const char *contents) {
     }
 
     /* PROCESS CAVESET MAPCODES */
-    for (BdcffSectionConstIterator it = file.mapcodes.begin(); it != file.mapcodes.end(); ++it) {
+    for (auto it = file.mapcodes.begin(); it != file.mapcodes.end(); ++it) {
         AttribParam ap(*it);
 
         if (gd_str_ascii_caseequal(ap.attrib, "Length")) {
@@ -769,7 +767,7 @@ CaveSet load_from_bdcff(const char *contents) {
 
         /* process cave highscore. if not using bdcff highscore, simply ignore. */
         if (gd_use_bdcff_highscore) {
-            for (BdcffSectionConstIterator hit = it->highscore.begin(); hit != it->highscore.end(); ++hit) {
+            for (auto hit = it->highscore.begin(); hit != it->highscore.end(); ++hit) {
                 /* stored as <score> <space> <name> */
                 try {
                     AttribParam ap(*hit, ' ');
@@ -793,13 +791,15 @@ CaveSet load_from_bdcff(const char *contents) {
             if (int(it->map.size()) != cave.height())
                 gd_warning("map error: cave height=%d (%d visible), map height=%u", cave.height(), cave.y2 - cave.y1 + 1, it->map.size());
 
-            BdcffSectionConstIterator mit;  /* to iterate through map lines */
-            int y;
-            for (y = 0, mit = it->map.begin(); y < cave.h && mit != it->map.end(); ++mit, ++y) {
+            int y = 0;
+            for (auto mit = it->map.begin(); mit != it->map.end(); ++mit) {
                 int linelen = mit->size();
 
                 for (int x = 0; x < std::min(linelen, signed(cave.w)); x++)
                     cave.map(x, y) = ctet.get((*mit)[x]);
+                ++y;
+                if (y >= cave.h)
+                    break;
             }
         }
 
@@ -807,7 +807,7 @@ CaveSet load_from_bdcff(const char *contents) {
         GdBoolLevels levels;
         for (unsigned n = 0; n < 5; ++n)
             levels[n] = true;
-        for (BdcffSectionConstIterator oit = it->objects.begin(); oit != it->objects.end(); ++oit) {
+        for (auto oit = it->objects.begin(); oit != it->objects.end(); ++oit) {
             // process [levels] tags for objects, or process objects.
             // [level] tags are badly designed in bdcff, as they are
             // not really "sections", but properties of objects.
@@ -844,13 +844,13 @@ CaveSet load_from_bdcff(const char *contents) {
         }
 
         /* process replays */
-        for (std::list<BdcffSection>::const_iterator rit = it->replays.begin(); rit != it->replays.end(); ++rit) {
+        for (auto rit = it->replays.begin(); rit != it->replays.end(); ++rit) {
             cave.replays.push_back(CaveReplay());       /* push an empty replay */
             CaveReplay &replay = cave.replays.back(); /* and work on that object */
 
             replay.saved = true; /* set "saved" flag, so this replay will be written when the caveset is saved again */
             /* and process its contents */
-            for (BdcffSectionConstIterator lines_it = rit->begin(); lines_it != rit->end(); ++lines_it) {
+            for (auto lines_it = rit->begin(); lines_it != rit->end(); ++lines_it) {
                 if (lines_it->find('=') != std::string::npos) {
                     AttribParam ap(*lines_it);
                     replay_process_tag(replay, ap.attrib, ap.param);
@@ -860,7 +860,7 @@ CaveSet load_from_bdcff(const char *contents) {
         }
 
         /* process demos */
-        for (BdcffSectionConstIterator dit = it->demo.begin(); dit != it->demo.end(); ++dit) {
+        for (auto dit = it->demo.begin(); dit != it->demo.end(); ++dit) {
             cave.replays.push_back(CaveReplay());       /* push an empty replay */
             CaveReplay &replay = cave.replays.back(); /* and work on that object */
 

@@ -80,17 +80,10 @@ GameControl::GameControl(Type type) :
     state_counter(GAME_INT_LOAD_CAVE) {
 }
 
-GameControl::~GameControl() {
-    /* stop sounds */
-    gd_sound_off();
-}
-
-
 /// Create a full game from the caveset.
-/// @returns A newly allocated GameControl. Free with delete.
+/// @returns A newly allocated GameControl.
 std::unique_ptr<GameControl> GameControl::new_normal(CaveSet *caveset, std::string player_name, int cave, int level) {
     auto g = std::make_unique<GameControl>(TYPE_NORMAL);
-
     g->caveset = caveset;
     g->player_name = player_name;
     g->cave_num = cave;
@@ -103,23 +96,21 @@ std::unique_ptr<GameControl> GameControl::new_normal(CaveSet *caveset, std::stri
 }
 
 /// Create a new game of a single snapshot.
-/// @returns A newly allocated GameControl. Free with delete.
+/// @returns A newly allocated GameControl.
 std::unique_ptr<GameControl> GameControl::new_snapshot() {
     if (snapshot_cave.get() == NULL)
         throw std::logic_error("no snapshot");
     
     auto g = std::make_unique<GameControl>(TYPE_SNAPSHOT);
-
     g->played_cave = std::make_unique<CaveRendered>(*snapshot_cave);
 
     return g;
 }
 
 /// Create a new game to test in the editor.
-/// @returns A newly allocated GameControl. Free with delete.
+/// @returns A newly allocated GameControl.
 std::unique_ptr<GameControl> GameControl::new_test(CaveStored *cave, int level) {
     auto g = std::make_unique<GameControl>(TYPE_TEST);
-
     g->original_cave = cave;
     g->level_num = level;
 
@@ -127,10 +118,9 @@ std::unique_ptr<GameControl> GameControl::new_test(CaveStored *cave, int level) 
 }
 
 /// Create a cave replay.
-/// @returns A newly allocated GameControl. Free with delete.
+/// @returns A newly allocated GameControl.
 std::unique_ptr<GameControl> GameControl::new_replay(CaveSet *caveset, CaveStored *cave, CaveReplay *replay) {
     auto g = std::make_unique<GameControl>(TYPE_REPLAY);
-
     g->caveset = caveset;
     g->original_cave = cave;
     g->replay_from = replay;
@@ -310,24 +300,19 @@ void GameControl::set_status_bar_state(StatusBarState s) {
 
 /// Show story for a cave, if it has not been already shown.
 GameControl::State GameControl::show_story() {
-    State return_state;
-
-    /* if we have a story... */
-    /* and user settings permit showing that... etc */
+    /* if we have a story, and user settings permit showing that etc */
     if (gd_show_story && !story_shown && type == TYPE_NORMAL && original_cave->story != "") {
         played_cave->clear_sounds();            /* to stop cover sound from previous cave; there should be no cover sound when the user reads the story */
         gd_sound_play_sounds(played_cave->sound1, played_cave->sound2, played_cave->sound3);
         state_counter = GAME_INT_SHOW_STORY_WAIT;
-        return_state = STATE_SHOW_STORY;
         set_status_bar_state(status_bar_none);
         story_shown = true;   /* so the story will not be shown again, for example when the cave is not solved and played again. */
+        return STATE_SHOW_STORY;
     } else {
         /* if no story */
         state_counter = GAME_INT_START_UNCOVER;
-        return_state = STATE_NOTHING;
+        return STATE_NOTHING;
     }
-
-    return return_state;
 }
 
 

@@ -40,7 +40,6 @@ private:
 
 public:
     SDLScreen(PixbufFactory &pixbuf_factory): SDLAbstractScreen(pixbuf_factory) {}
-    ~SDLScreen();
     virtual void configure_size();
     virtual void set_title(char const *title);
     virtual bool must_redraw_all_before_flip() const;

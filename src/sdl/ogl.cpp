@@ -204,7 +204,8 @@ void SDLNewOGLScreen::configure_size() {
     uninit();
 
     /* init screen */
-    SDL_InitSubSystem(SDL_INIT_VIDEO);
+    if (!SDL_WasInit(SDL_INIT_VIDEO))
+        SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     /* create buffer */
     surface = SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask);
@@ -396,17 +397,15 @@ void SDLNewOGLScreen::uninit() {
         my_glDeleteProgram(glprogram);
     glprogram = 0;
     /* delete sdl stuff */
-    if (context != NULL)
-        SDL_GL_DeleteContext(context);
-    context = NULL;
     if (surface != NULL)
         SDL_FreeSurface(surface);
     surface = NULL;
+    if (context != NULL)
+        SDL_GL_DeleteContext(context);
+    context = NULL;
     if (window)
         SDL_DestroyWindow(window);
     window = NULL;
-    if (SDL_WasInit(SDL_INIT_VIDEO))
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
 void SDLNewOGLScreen::flip() {

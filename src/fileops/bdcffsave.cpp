@@ -96,7 +96,7 @@ void save_properties(std::list<std::string> &out, Reflective const &str, Reflect
             if (should_write)
                 out.push_back(line);
 
-            line.start_new(prop_desc[i].identifier);
+            line = BdcffFormat(prop_desc[i].identifier);
             should_write = false;
 
             // remember identifier
@@ -192,8 +192,8 @@ static void cave_properties_remove(std::list<std::string> &out, const char *attr
 }
 
 
-static BdcffSection save_replay_func(CaveReplay const &replay) {
-    BdcffSection out;
+static BdcffFile::BdcffSection save_replay_func(CaveReplay const &replay) {
+    BdcffFile::BdcffSection out;
     CaveReplay default_values;                          // an empty replay to store default values
     save_own_properties(out, replay, default_values, 0);    // 0 is for ratio, here it is not used
     out.push_back(BdcffFormat("Movements") << replay.movements_to_bdcff());
@@ -233,16 +233,17 @@ static BdcffFile::CaveInfo caveset_save_cave_func(CaveStored &cave) {
 
     // is cave has a map
     if (!cave.map.empty()) {
-        std::string line(cave.w, ' ');      // creates a string of length w filled with ' '
         // save map
         for (int y = 0; y < cave.h; ++y) {
+            std::string line;
+            line.reserve(cave.w);
             for (int x = 0; x < cave.w; ++x) {
                 // check if character is non-zero; the ...save() should have assigned a character to every element
                 // the gd_element_properties[...].character_new is created by the caller.
                 g_assert(gd_element_properties[cave.map(x, y)].character_new != 0);
-                line[x] = gd_element_properties[cave.map(x, y)].character_new;
+                line.push_back(gd_element_properties[cave.map(x, y)].character_new);
             }
-            out.map.push_back(line);
+            out.map.push_back(std::move(line));
         }
     }
 

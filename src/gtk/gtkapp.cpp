@@ -133,7 +133,7 @@ void GTKApp::input_text_and_do_command(char const *title_line, char const *defau
 
 
 void GTKApp::game_active(bool active) {
-    if (actions_game)
+    if (actions_game != NULL)
         gtk_action_group_set_sensitive(actions_game, active);
 }
 

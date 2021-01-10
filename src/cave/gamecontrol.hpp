@@ -28,11 +28,11 @@
 #include <memory>
 #include "cave/helper/cavemap.hpp"
 #include "cave/cavetypes.hpp"
+#include "cave/caverendered.hpp"
+#include "cave/helper/cavereplay.hpp"
 
 // forward declarations
 class CaveSet;
-class CaveRendered;
-class CaveReplay;
 class CaveStored;
 class GameInputHandler;
 
@@ -131,11 +131,6 @@ public:
     
     /// Default constructor - only used internally by the named constructors.
     GameControl(Type type);
-    GameControl& operator=(GameControl &&) = default;
-    GameControl& operator=(GameControl const &) = default;
-    GameControl(GameControl const &) = default;
-    GameControl(GameControl &&) = default;
-    ~GameControl();
 
     /* functions to work on */
     bool save_snapshot() const;
