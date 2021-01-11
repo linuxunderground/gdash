@@ -64,7 +64,6 @@ void GTKScreen::configure_size() {
         return;
     if (drawing_area != NULL) {
         /* rendering to a screen. */
-        gtk_widget_set_double_buffered(drawing_area, FALSE);
         gtk_widget_set_size_request(drawing_area, w, h);
         /* when using particle effects, a client-side image is created for the back buffer.
          * when not using particles, a server-side image.
@@ -122,6 +121,8 @@ gboolean GTKScreen::draw_event(GtkWidget *drawing_area, cairo_t *cairo_context, 
     cairo_set_source_surface(cairo_context, dis->back.get(), 0, 0);
     cairo_rectangle(cairo_context, 0, 0, dis->w, dis->h);
     cairo_fill(cairo_context);
+    
+    return TRUE;
 }
 
 void GTKScreen::flip() {

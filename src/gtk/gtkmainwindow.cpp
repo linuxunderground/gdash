@@ -47,7 +47,7 @@
 
 class GdMainWindow {
 private:
-    gulong focus_handler, keypress_handler, keyrelease_handler, expose_handler;
+    gulong focus_handler, keypress_handler, keyrelease_handler;
 public:
     /* gtk ui part */
     GtkWidget *window, *drawing_area;
@@ -536,7 +536,7 @@ GdMainWindow::GdMainWindow(bool add_menu, NextAction &na)
     g_signal_connect(G_OBJECT(window), "delete_event", G_CALLBACK(GdMainWindow::delete_event), this);
 
     /* vertical box */
-    GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
+    GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_container_add(GTK_CONTAINER(window), vbox);
 
     /* menu */
@@ -577,14 +577,11 @@ GdMainWindow::GdMainWindow(bool add_menu, NextAction &na)
         actions_game = NULL;
     }
 
-    /* scroll window which contains the cave or the title image, so this is the main content of the window */
-    GtkWidget *align = gtk_alignment_new(0.5, 0.5, 0, 0);
-    gtk_box_pack_start(GTK_BOX(vbox), align, TRUE, TRUE, 0);
-
     /* drawing area for game */
     drawing_area = gtk_drawing_area_new();
-    gtk_widget_set_double_buffered(drawing_area, FALSE);
-    gtk_container_add(GTK_CONTAINER(align), drawing_area);
+    gtk_widget_set_halign(drawing_area, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(drawing_area, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(vbox), drawing_area, TRUE, TRUE, 0);
 
     gtk_widget_show_all(window);
     gtk_window_present(GTK_WINDOW(window));
@@ -618,7 +615,6 @@ GdMainWindow::~GdMainWindow() {
     g_signal_handler_disconnect(G_OBJECT(window), focus_handler);
     g_signal_handler_disconnect(G_OBJECT(window), keypress_handler);
     g_signal_handler_disconnect(G_OBJECT(window), keyrelease_handler);
-    g_signal_handler_disconnect(G_OBJECT(drawing_area), expose_handler);
     while (g_idle_remove_by_data(app))
         ; /* remove all */
 

@@ -41,12 +41,6 @@
 #define GDASH_RESTAT_BOOL "gdash-restart-bool"
 
 
-struct ThemeStuff {
-    GtkWidget *themecombo;
-    std::vector<std::string> themes;
-} themestuff;
-
-
 /* return a list of image gtk_image_filter's. */
 /* they have floating reference. */
 /* the list is to be freed by the caller. */
@@ -104,10 +98,8 @@ gd_select_image_file(const char *title, GtkWidget *parent)
     return filename;
 }
 
-static void add_theme_cb(GtkWidget *widget, gpointer data) {
-    ThemeStuff *themestuff = (ThemeStuff *) data;
-    
-    char *filename = gd_select_image_file(_("Add Theme from Image File"), gtk_widget_get_toplevel(widget));
+static void add_theme_cb(GtkWidget *dialog, GtkWidget *themecombo, std::vector<std::string> & themes) {
+    char *filename = gd_select_image_file(_("Add Theme from Image File"), dialog);
     
     if (filename == NULL)
         return;
@@ -134,8 +126,8 @@ static void add_theme_cb(GtkWidget *widget, gpointer data) {
                 AutoGFreePtr<char> thm(g_filename_display_basename(new_filename));
                 if (strrchr(thm, '.'))    /* remove extension */
                     *strrchr(thm, '.') = '\0';
-                gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(themestuff->themecombo), thm);
-                themestuff->themes.push_back(std::string(new_filename));
+                gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(themecombo), thm);
+                themes.push_back(std::string(new_filename));
                 gd_infomessage(_("The new theme is installed."), thm);
             } catch (GError *error) {
                 gd_errormessage(error->message, NULL);
@@ -290,11 +282,11 @@ bool SettingsWindow::do_settings_dialog(Setting *settings, PixbufFactory &pf) {
     GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
     gtk_container_add(GTK_CONTAINER(content_area), notebook);
 
-    ThemeStuff themestuff;
-    themestuff.themecombo = NULL;
+    GtkWidget *themecombo = NULL;
+    std::vector<std::string> themes;
     int themenum;
-    load_themes_list(pf, themestuff.themes, themenum);
-    gd_settings_array_prepare(settings, TypeTheme, themestuff.themes, &themenum);
+    load_themes_list(pf, themes, themenum);
+    gd_settings_array_prepare(settings, TypeTheme, themes, &themenum);
     
 #ifdef HAVE_SDL
     std::vector<std::string> shaders;
@@ -363,28 +355,30 @@ bool SettingsWindow::do_settings_dialog(Setting *settings, PixbufFactory &pf) {
         }
         
         if (settings[i].type == TypeTheme)
-            themestuff.themecombo = widget;
+            themecombo = widget;
 
         row ++;
     }
+    
+    constexpr int response_new_theme = 1;
 
-    /* add theme button */
-    if (themestuff.themecombo != NULL) {
-        GtkWidget *button = gtk_button_new_with_mnemonic(_("_Add theme"));
-        GtkWidget *action_area = gtk_dialog_get_action_area(GTK_DIALOG(dialog));
-        gtk_container_add(GTK_CONTAINER(action_area), button);
-        g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(add_theme_cb), &themestuff);
+    if (themecombo != NULL) {
+        gtk_dialog_add_button(GTK_DIALOG(dialog), _("_Add theme"), response_new_theme);
     }
-
-    /* add close button */
     gtk_dialog_add_button(GTK_DIALOG(dialog), GTK_STOCK_CLOSE, GTK_RESPONSE_ACCEPT);
 
     gtk_widget_show_all(dialog);
-    gtk_dialog_run(GTK_DIALOG(dialog));
-
+    while (true) {
+        gint response = gtk_dialog_run(GTK_DIALOG(dialog));
+        if (response == response_new_theme) {
+            add_theme_cb(dialog, themecombo, themes);
+        } else {
+            break;
+        }
+    }
     gtk_widget_destroy(dialog);
 
-    gd_theme = themestuff.themes[themenum];
+    gd_theme = themes[themenum];
     gd_settings_array_unprepare(settings, TypeTheme);
 #ifdef HAVE_SDL
     gd_shader = shaders[shadernum];

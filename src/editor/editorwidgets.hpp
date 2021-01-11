@@ -36,9 +36,8 @@ void gd_color_combo_set(GtkComboBox *combo, const GdColor &color);
 const GdColor &gd_color_combo_get_color(GtkWidget *widget);
 
 void gd_element_button_set_dialog_title(GtkWidget *button, const char *title);
-void gd_element_button_set_dialog_sensitive(GtkWidget *button, gboolean sens);
 GdElementEnum gd_element_button_get(GtkWidget *button);
-GtkWidget *gd_element_button_new(GdElementEnum initial_element, gboolean stays_open, const char *special_title);
+GtkWidget *gd_element_button_new(GdElementEnum initial_element, const char *special_title);
 void gd_element_button_set(GtkWidget *button, GdElementEnum element);
 void gd_element_button_update_pixbuf(GtkWidget *button);
 

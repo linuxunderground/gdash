@@ -360,14 +360,14 @@ object_list_selection_changed_signal(GtkTreeSelection *selection, gpointer data)
 /* for popup menu, by properties key */
 static void
 object_list_show_popup_menu(GtkWidget *widget, gpointer data) {
-    gtk_menu_popup(GTK_MENU(object_list_popup), NULL, NULL, NULL, NULL, 0, gtk_get_current_event_time());
+    gtk_menu_popup_at_pointer(GTK_MENU(object_list_popup), NULL);
 }
 
 /* for popup menu, by right-click */
 static gboolean
 object_list_button_press_event(GtkWidget *widget, GdkEventButton *event, gpointer data) {
     if (event->type == GDK_BUTTON_PRESS && event->button == 3) {
-        gtk_menu_popup(GTK_MENU(object_list_popup), NULL, NULL, NULL, NULL, event->button, event->time);
+        gtk_menu_popup_at_pointer(GTK_MENU(object_list_popup), NULL);
         return TRUE;
     }
     return FALSE;
@@ -559,7 +559,9 @@ static void editor_window_set_title() {
  * edit properties of a reflective object.
  */
 static void edit_properties_create_window(const char *title, bool show_cancel, GtkWidget *& dialog, GtkWidget *&notebook) {
-    dialog = gtk_dialog_new_with_buttons(title, GTK_WINDOW(gd_editor_window), GTK_DIALOG_DESTROY_WITH_PARENT, NULL);
+    dialog = gtk_dialog_new();
+    gtk_window_set_title(GTK_WINDOW(dialog), title);
+    gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gd_editor_window));
     if (show_cancel)
         gtk_dialog_add_button(GTK_DIALOG(dialog), GTK_STOCK_CANCEL, GTK_RESPONSE_REJECT);
     gtk_dialog_add_button(GTK_DIALOG(dialog), GTK_STOCK_OK, GTK_RESPONSE_ACCEPT);
@@ -885,7 +887,7 @@ static void drawcave_timeout_scroll(int player_x, int player_y) {
      * first guess is the middle of the screen.
      * drawing_area->parent->parent is the viewport.
      * +cellsize/2 gets the stomach of player :) so the very center */
-    gtk_widget_get_allocation(gtk_widget_get_parent(gtk_widget_get_parent(drawing_area)), &allocation);
+    gtk_widget_get_allocation(gtk_widget_get_parent(drawing_area), &allocation);
     scroll_center_x = player_x * cs + cs / 2 - allocation.width / 2;
     scroll_center_y = player_y * cs + cs / 2 - allocation.height / 2;
 
@@ -967,7 +969,9 @@ static gboolean drawing_area_draw_timeout(gpointer data) {
 
         if (hand_cursor != new_hand_cursor) {
             hand_cursor = new_hand_cursor;
-            gdk_window_set_cursor(gtk_widget_get_window(drawing_area), hand_cursor ? gdk_cursor_new(GDK_HAND1) : NULL);
+            GdkWindow *window = gtk_widget_get_window(drawing_area);
+            GdkDisplay *display = gtk_widget_get_display(drawing_area);
+            gdk_window_set_cursor(window, hand_cursor ? gdk_cursor_new_for_display(display, GDK_HAND1) : NULL);
         }
     }
 
@@ -1117,7 +1121,7 @@ drawing_area_button_press_event(GtkWidget *widget, GdkEventButton *event, gpoint
 
     /* right click opens popup */
     if (event->button == 3) {
-        gtk_menu_popup(GTK_MENU(drawing_area_popup), NULL, NULL, NULL, NULL, event->button, event->time);
+        gtk_menu_popup_at_pointer(GTK_MENU(drawing_area_popup), NULL);
         return TRUE;
     }
 
@@ -1701,7 +1705,7 @@ icon_view_destroyed(GtkWidget *widget, gpointer data) {
 static void
 icon_view_add_cave(GtkListStore *store, int cave_idx) {
     if (!missing_image)
-        missing_image = gtk_widget_render_icon(gd_editor_window, GTK_STOCK_MISSING_IMAGE, GTK_ICON_SIZE_DIALOG, NULL);
+        missing_image = gtk_widget_render_icon_pixbuf(gd_editor_window, GTK_STOCK_MISSING_IMAGE, GTK_ICON_SIZE_DIALOG);
 
     CaveStored *cave = &caveset->caves[cave_idx];
     GdkPixbuf *cave_pixbuf = (GdkPixbuf *) g_hash_table_lookup(cave_pixbufs, cave);
@@ -1773,14 +1777,14 @@ icon_view_delete_selected() {
 /* for popup menu, by properties key */
 static void
 icon_view_popup_menu(GtkWidget *widget, gpointer data) {
-    gtk_menu_popup(GTK_MENU(caveset_popup), NULL, NULL, NULL, NULL, 0, gtk_get_current_event_time());
+    gtk_menu_popup_at_pointer(GTK_MENU(caveset_popup), NULL);
 }
 
 /* for popup menu, by right-click */
 static gboolean
 icon_view_button_press_event(GtkWidget *widget, GdkEventButton *event, gpointer data) {
     if (event->type == GDK_BUTTON_PRESS && event->button == 3) {
-        gtk_menu_popup(GTK_MENU(caveset_popup), NULL, NULL, NULL, NULL, event->button, event->time);
+        gtk_menu_popup_at_pointer(GTK_MENU(caveset_popup), NULL);
         return TRUE;
     }
     return FALSE;
@@ -1831,11 +1835,9 @@ select_cave_for_edit(int cave_idx) {
 
         /* put drawing area in an alignment, so window can be any large w/o problems */
         if (!drawing_area) {
-            GtkWidget *align = gtk_alignment_new(0.5, 0.5, 0, 0);
-            gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(scroll_window), align);
-            gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(scroll_window), GTK_SHADOW_NONE);
-
             drawing_area = gtk_drawing_area_new();
+            gtk_widget_set_halign(drawing_area, GTK_ALIGN_CENTER);
+            gtk_widget_set_valign(drawing_area, GTK_ALIGN_CENTER);
             mouse_x = mouse_y = -1;
             /* enable some events */
             gtk_widget_add_events(drawing_area, GDK_EXPOSURE_MASK | GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK | GDK_POINTER_MOTION_MASK | GDK_POINTER_MOTION_HINT_MASK | GDK_LEAVE_NOTIFY_MASK);
@@ -1844,7 +1846,7 @@ select_cave_for_edit(int cave_idx) {
             g_signal_connect(G_OBJECT(drawing_area), "button_release_event", G_CALLBACK(drawing_area_button_release_event), NULL);
             g_signal_connect(G_OBJECT(drawing_area), "motion_notify_event", G_CALLBACK(drawing_area_motion_event), NULL);
             g_signal_connect(G_OBJECT(drawing_area), "leave_notify_event", G_CALLBACK(drawing_area_leave_event), NULL);
-            gtk_container_add(GTK_CONTAINER(align), drawing_area);
+            gtk_container_add(GTK_CONTAINER(scroll_window), drawing_area);
 
             screen->set_drawing_area(drawing_area);
         }
@@ -1866,7 +1868,7 @@ select_cave_for_edit(int cave_idx) {
         gtk_widget_hide(scroll_window_objects);
 
         if (drawing_area)
-            gtk_widget_destroy(gtk_widget_get_parent(gtk_widget_get_parent(drawing_area)));   /* parent is the align, parent of align is the viewport automatically added. */
+            gtk_widget_destroy(gtk_widget_get_parent(drawing_area));   /* parent is the viewport automatically added. */
 
         if (!iconview_cavelist) {
             gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(scroll_window), GTK_SHADOW_IN);
@@ -3013,7 +3015,6 @@ static void action_select_tool_cb(GtkWidget *widget, gpointer data) {
     /* first button - mainly for draw */
     gtk_label_set_text(GTK_LABEL(label_first_element), _(gd_object_description[action].first_button));
     gtk_widget_set_sensitive(element_button, gd_object_description[action].first_button != NULL);
-    gd_element_button_set_dialog_sensitive(element_button, gd_object_description[action].first_button != NULL);
     if (gd_object_description[action].first_button) {
         char *title = g_strdup_printf(_("%s Element"), _(gd_object_description[action].first_button));
         gd_element_button_set_dialog_title(element_button, title);
@@ -3024,7 +3025,6 @@ static void action_select_tool_cb(GtkWidget *widget, gpointer data) {
     /* second button - mainly for fill */
     gtk_label_set_text(GTK_LABEL(label_second_element), _(gd_object_description[action].second_button));
     gtk_widget_set_sensitive(fillelement_button, gd_object_description[action].second_button != NULL);
-    gd_element_button_set_dialog_sensitive(fillelement_button, gd_object_description[action].second_button != NULL);
     if (gd_object_description[action].second_button) {
         char *title = g_strdup_printf(_("%s Element"), _(gd_object_description[action].second_button));
         gd_element_button_set_dialog_title(fillelement_button, title);
@@ -3194,19 +3194,18 @@ setup_caveset_title_image_cb(GtkWidget *widget, gpointer data) {
                                          GTK_STOCK_OK, GTK_RESPONSE_ACCEPT, NULL);
     GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
 
-    /* an align, so the image shrinks to its size, and not the vbox determines its width. */
-    GtkWidget *align = gtk_alignment_new(0.5, 0.5, 0, 0);
-    gtk_container_add(GTK_CONTAINER(content_area), align);
     /* a frame around the image */
     GtkWidget *frame = gtk_frame_new(NULL);
-    gtk_container_add(GTK_CONTAINER(align), frame);
+    gtk_widget_set_halign(frame, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(frame, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(content_area), frame, TRUE, TRUE, 3);
     GtkWidget *image = gtk_image_new();
     gtk_widget_set_size_request(image, CaveStored::GD_TITLE_SCREEN_MAX_WIDTH, CaveStored::GD_TITLE_SCREEN_MAX_HEIGHT);  /* max title image size */
     gtk_container_add(GTK_CONTAINER(frame), image);
 
     setup_caveset_title_image_load_image(image);
     GtkWidget *bbox = gtk_hbutton_box_new();
-    gtk_container_add(GTK_CONTAINER(content_area), bbox);
+    gtk_box_pack_start(GTK_BOX(content_area), bbox, TRUE, TRUE, 3);
     GtkWidget *setbutton = gtk_button_new_with_mnemonic(_("Load _image"));
     GtkWidget *settilebutton = gtk_button_new_with_mnemonic(_("Load _tile"));
     GtkWidget *clearbutton = gtk_button_new_from_stock(GTK_STOCK_CLEAR);
@@ -3583,7 +3582,7 @@ static void create_cave_editor(CaveSet *cs) {
     screen->set_properties(gd_cell_scale_factor_editor, GdScalingType(gd_cell_scale_type_editor), gd_pal_emulation_editor);
     editor_cell_renderer.reset(new EditorCellRenderer(*screen, gd_theme));
 
-    GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
+    GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_container_add(GTK_CONTAINER(gd_editor_window), vbox);
 
     /* menu and toolbar */
@@ -3674,7 +3673,7 @@ static void create_cave_editor(CaveSet *cs) {
     }
 
     /* TOOLBARS */
-    toolbars = gtk_vbox_new(FALSE, 0);
+    toolbars = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_pack_start(GTK_BOX(vbox), toolbars, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(toolbars), gtk_ui_manager_get_widget(ui, "/ToolBar"), FALSE, FALSE, 0);
     gtk_toolbar_set_style(GTK_TOOLBAR(gtk_ui_manager_get_widget(ui, "/ToolBar")), GTK_TOOLBAR_BOTH_HORIZ);
@@ -3692,11 +3691,11 @@ static void create_cave_editor(CaveSet *cs) {
     g_object_unref(ui);
 
     /* combo boxes under toolbar */
-    GtkWidget *hbox_combo = gtk_hbox_new(FALSE, 6);
+    GtkWidget *hbox_combo = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_box_pack_start(GTK_BOX(toolbars), hbox_combo, FALSE, FALSE, 0);
 
     /* currently shown level - gtkscale */
-    level_scale = gtk_hscale_new_with_range(1.0, 5.0, 1.0);
+    level_scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 1.0, 5.0, 1.0);
     gtk_scale_set_digits(GTK_SCALE(level_scale), 0);
     gtk_scale_set_value_pos(GTK_SCALE(level_scale), GTK_POS_LEFT);
     g_signal_connect(G_OBJECT(level_scale), "value-changed", G_CALLBACK(level_scale_changed_cb), NULL);
@@ -3714,23 +3713,24 @@ static void create_cave_editor(CaveSet *cs) {
 
     /* draw element */
     gtk_box_pack_start(GTK_BOX(hbox_combo), label_first_element = gtk_label_new(NULL), FALSE, FALSE, 0);
-    element_button = gd_element_button_new(O_DIRT, TRUE, NULL); /* combo box of object, default element dirt (not really important what it is) */
+    element_button = gd_element_button_new(O_DIRT, NULL); /* combo box of object, default element dirt (not really important what it is) */
     gtk_widget_set_tooltip_text(element_button, _("Element used to draw points, lines, and rectangles. You can use middle-click to pick one from the cave."));
     gtk_box_pack_start(GTK_BOX(hbox_combo), element_button, TRUE, TRUE, 0);
 
     gtk_box_pack_start(GTK_BOX(hbox_combo), label_second_element = gtk_label_new(NULL), FALSE, FALSE, 0);
-    fillelement_button = gd_element_button_new(O_SPACE, TRUE, NULL); /* combo box, default element space (not really important what it is) */
+    fillelement_button = gd_element_button_new(O_SPACE, NULL); /* combo box, default element space (not really important what it is) */
     gtk_widget_set_tooltip_text(fillelement_button, _("Element used to fill rectangles, and second element of joins. You can use Ctrl + middle-click to pick one from the cave."));
     gtk_box_pack_start(GTK_BOX(hbox_combo), fillelement_button, TRUE, TRUE, 0);
 
     /* hbox for drawing area and object list */
-    GtkWidget *hbox = gtk_hbox_new(FALSE, 6);
+    GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_box_pack_start(GTK_BOX(vbox), hbox, TRUE, TRUE, 0);
 
     /* scroll window for drawing area and icon view ****************************************/
     scroll_window = gtk_scrolled_window_new(NULL, NULL);
-    gtk_box_pack_start(GTK_BOX(hbox), scroll_window, TRUE, TRUE, 0);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(scroll_window), GTK_SHADOW_NONE);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll_window), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+    gtk_box_pack_start(GTK_BOX(hbox), scroll_window, TRUE, TRUE, 0);
 
     /* object list ***************************************/
     scroll_window_objects = gtk_scrolled_window_new(NULL, NULL);
@@ -3773,7 +3773,7 @@ static void create_cave_editor(CaveSet *cs) {
     gtk_tree_view_append_column(GTK_TREE_VIEW(object_list_tree_view), column);
 
     /* something like a statusbar, maybe that would be nicer */
-    hbox = gtk_hbox_new(FALSE, 6);
+    hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_box_pack_end(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
     label_coordinate = gtk_label_new("[x:   y:   ]");
     gtk_box_pack_start(GTK_BOX(hbox), label_coordinate, FALSE, FALSE, 0);

@@ -134,7 +134,7 @@ static void gdelement_editwidget_changed_cb(GtkWidget *widget, gpointer data) {
 }
 
 static GtkWidget *gdelement_editwidget_new(EditorAutoUpdate *eau, GdElement *value) {
-    GtkWidget *button = gd_element_button_new(*value, FALSE, NULL);
+    GtkWidget *button = gd_element_button_new(*value, NULL);
     set_eau(button, eau);
     /* this "clicked" will be called after the button's own, internal clicked signal */
     g_signal_connect(button, "clicked", G_CALLBACK(gdelement_editwidget_changed_cb), value);
@@ -332,7 +332,8 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
             break;
         case GD_LABEL:
             // abuse
-            widget = gtk_hbox_new(TRUE, 3);
+            widget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
+            gtk_box_set_homogeneous(GTK_BOX(widget), TRUE);
             if (descr->flags & GD_SHOW_LEVEL_LABEL)
                 for (unsigned i = 0; i < 5; ++i)
                     gtk_container_add(GTK_CONTAINER(widget), gd_label_new_centered(Printf(_("Level %d"), i + 1).c_str()));
@@ -349,7 +350,8 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
             defval = visible_name(def->get<GdBool>(prop));
             break;
         case GD_TYPE_BOOLEAN_LEVELS:
-            widget = gtk_hbox_new(TRUE, 3);
+            widget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
+            gtk_box_set_homogeneous(GTK_BOX(widget), TRUE);
             for (unsigned i = 0; i < prop->count; ++i) {
                 gtk_container_add(GTK_CONTAINER(widget), gdbool_editwidget_new(this, &r->get<GdBoolLevels>(prop)[i], Printf("%d", i + 1)));
                 if (i != 0)
@@ -363,7 +365,8 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
             reload_cb = gdint_editwidget_reload;
             break;
         case GD_TYPE_INT_LEVELS:
-            widget = gtk_hbox_new(TRUE, 3);
+            widget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
+            gtk_box_set_homogeneous(GTK_BOX(widget), TRUE);
             for (unsigned i = 0; i < prop->count; ++i) {
                 gtk_container_add(GTK_CONTAINER(widget), gdint_editwidget_new(this, &r->get<GdIntLevels>(prop)[i]));
                 if (i != 0)
@@ -376,7 +379,8 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
             defval = visible_name(def->get<GdProbability>(prop));
             break;
         case GD_TYPE_PROBABILITY_LEVELS:
-            widget = gtk_hbox_new(TRUE, 3);
+            widget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
+            gtk_box_set_homogeneous(GTK_BOX(widget), TRUE);
             for (unsigned i = 0; i < prop->count; ++i) {
                 gtk_container_add(GTK_CONTAINER(widget), gdprobability_editwidget_new(this, &r->get<GdProbabilityLevels>(prop)[i]));
                 if (i != 0)
@@ -403,7 +407,8 @@ EditorAutoUpdate::EditorAutoUpdate(Reflective *r, Reflective *def, PropertyDescr
             defval = visible_name(def->get<GdScheduling>(prop));
             break;
         case GD_TYPE_COORDINATE:
-            widget = gtk_hbox_new(TRUE, 3);
+            widget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
+            gtk_box_set_homogeneous(GTK_BOX(widget), TRUE);
             gtk_container_add(GTK_CONTAINER(widget), gdint_editwidget_new(this, &r->get<Coordinate>(prop).x));
             gtk_container_add(GTK_CONTAINER(widget), gdint_editwidget_new(this, &r->get<Coordinate>(prop).y));
             defval = visible_name(def->get<Coordinate>(prop));

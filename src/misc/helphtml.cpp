@@ -53,7 +53,7 @@ static std::string help_to_html_string(helpdata const help_text[], GtkWidget *wi
         
         /* stock icon? */
         if (help_text[i].stock_id) {
-            pixbuf = gtk_widget_render_icon(widget, help_text[i].stock_id, GTK_ICON_SIZE_LARGE_TOOLBAR, NULL);
+            pixbuf = gtk_widget_render_icon_pixbuf(widget, help_text[i].stock_id, GTK_ICON_SIZE_LARGE_TOOLBAR);
         }
 
         /* element? */

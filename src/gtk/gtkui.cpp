@@ -169,9 +169,6 @@ char *gd_select_image_file(const char *title) {
 GtkWindow *guess_active_toplevel() {
     GtkWidget *parent = NULL;
 
-    /* before doing anything, process updates, as windows may have been opened or closed right at the previous moment */
-    gdk_window_process_all_updates();
-
     /* if we find a modal window, it is active. */
     GList *toplevels = gtk_window_list_toplevels();
     for (GList *iter = toplevels; iter != NULL; iter = iter->next)
@@ -432,9 +429,6 @@ GtkWidget *gd_label_new_rightaligned(const char *markup) {
 void gd_show_errors(Logger &l, const char *title, bool always_show) {
     if (l.get_messages().empty() && !always_show)
         return;
-    /* create text buffer */
-    GtkTextIter iter;
-    GdkPixbuf *pixbuf_error, *pixbuf_warning, *pixbuf_info;
 
     GtkWidget *dialog = gtk_dialog_new_with_buttons(title, guess_active_toplevel(), GTK_DIALOG_MODAL, GTK_STOCK_CLOSE, GTK_RESPONSE_OK, NULL);
     gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_OK);
@@ -451,11 +445,12 @@ void gd_show_errors(Logger &l, const char *title, bool always_show) {
     gtk_container_add(GTK_CONTAINER(sw), view);
     g_object_unref(buffer);
 
-    pixbuf_error = gtk_widget_render_icon(view, GTK_STOCK_DIALOG_ERROR, GTK_ICON_SIZE_MENU, NULL);
-    pixbuf_warning = gtk_widget_render_icon(view, GTK_STOCK_DIALOG_WARNING, GTK_ICON_SIZE_MENU, NULL);
-    pixbuf_info = gtk_widget_render_icon(view, GTK_STOCK_DIALOG_INFO, GTK_ICON_SIZE_MENU, NULL);
+    GdkPixbuf *pixbuf_error = gtk_widget_render_icon_pixbuf(view, GTK_STOCK_DIALOG_ERROR, GTK_ICON_SIZE_MENU);
+    GdkPixbuf *pixbuf_warning = gtk_widget_render_icon_pixbuf(view, GTK_STOCK_DIALOG_WARNING, GTK_ICON_SIZE_MENU);
+    GdkPixbuf *pixbuf_info = gtk_widget_render_icon_pixbuf(view, GTK_STOCK_DIALOG_INFO, GTK_ICON_SIZE_MENU);
     Logger::Container const &messages = l.get_messages();
     for (Logger::ConstIterator error = messages.begin(); error != messages.end(); ++error) {
+        GtkTextIter iter;
         gtk_text_buffer_get_iter_at_offset(buffer, &iter, -1);
         if (error->sev <= ErrorMessage::Message)
             gtk_text_buffer_insert_pixbuf(buffer, &iter, pixbuf_info);
@@ -508,7 +503,7 @@ bool gd_question_yesno(const char *primary, const char *secondary) {
  * Turns off the separator of the dialog, as it looks nicer without.
  */
 void gd_dialog_add_hint(GtkDialog *dialog, const char *hint) {
-    GtkWidget *hbox = gtk_hbox_new(FALSE, 6);
+    GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     gtk_container_set_border_width(GTK_CONTAINER(hbox), 6);
     gtk_box_pack_end(GTK_BOX(gtk_dialog_get_content_area(dialog)), hbox, FALSE, FALSE, 0);
     GtkWidget *label = gd_label_new_centered(hint);
@@ -548,7 +543,7 @@ void show_help_window(const helpdata help_text[], GtkWidget *parent) {
     gtk_text_buffer_create_tag(buffer, "bold", "weight", PANGO_WEIGHT_BOLD, "scale", PANGO_SCALE_MEDIUM, NULL);
     for (unsigned int i = 0; g_strcmp0(help_text[i].stock_id, HELP_LAST_LINE) != 0; ++i) {
         if (help_text[i].stock_id) {
-            GdkPixbuf *pixbuf = gtk_widget_render_icon(parent, help_text[i].stock_id, GTK_ICON_SIZE_LARGE_TOOLBAR, NULL);
+            GdkPixbuf *pixbuf = gtk_widget_render_icon_pixbuf(parent, help_text[i].stock_id, GTK_ICON_SIZE_LARGE_TOOLBAR);
             gtk_text_buffer_insert_pixbuf(buffer, &iter, pixbuf);
             gtk_text_buffer_insert(buffer, &iter, " ", -1);
             g_object_unref(pixbuf);

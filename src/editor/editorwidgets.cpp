@@ -327,9 +327,7 @@ const GdColor &gd_color_combo_get_color(GtkWidget *widget) {
 #define GDASH_BUTTON "gdash-button"
 #define GDASH_COLOR "gdash-color"
 
-#define GDASH_DIALOG "gdash-dialog"
 #define GDASH_WINDOW_TITLE "gdash-window-title"
-#define GDASH_DIALOG_VBOX "gdash-dialog-vbox"
 
 #define GDASH_IMAGE "gdash-image"
 #define GDASH_LABEL "gdash-label"
@@ -409,13 +407,8 @@ static void element_button_da_clicked(GtkWidget *da, GdkEventButton *event, gpoi
 
     /* if this is a modal window, then it is a does-not-stay-open element box. */
     /* so we issue a dialog response. */
-    if (gtk_window_get_modal(GTK_WINDOW(dialog)))
+    if (gtk_window_get_modal(GTK_WINDOW(dialog))) {
         gtk_dialog_response(dialog, element);
-    else {
-        /* if not modal, it is a stay-open element box. */
-        /* close if left mouse button; stay open for others. */
-        if (event->button == 1)
-            gtk_widget_destroy(GTK_WIDGET(dialog));
     }
 }
 
@@ -426,17 +419,12 @@ static void element_button_dialog_destroyed_free_list(GtkWidget *dialog, gpointe
     g_list_free(areas);
 }
 
-static void element_button_dialog_destroyed_null_pointer(GtkWidget *dialog, gpointer data) {
-    g_object_set_data(G_OBJECT(data), GDASH_DIALOG, NULL);
-    g_object_set_data(G_OBJECT(data), GDASH_DIALOG_VBOX, NULL);
-}
-
 static void element_button_dialog_close_button_clicked(GtkWidget *button, gpointer data) {
     /* data is the dialog */
     gtk_widget_destroy(GTK_WIDGET(data));
 }
 
-static void element_button_clicked_func(GtkWidget *button, gboolean stay_open) {
+static void element_button_clicked_func(GtkWidget *button) {
     static GdElementEnum const elements[] = {
         /* normal */
         O_SPACE, O_DIRT, O_DIAMOND, O_STONE, O_MEGA_STONE, O_FLYING_DIAMOND, O_FLYING_STONE, O_NUT,
@@ -485,13 +473,6 @@ static void element_button_clicked_func(GtkWidget *button, gboolean stay_open) {
     int cols = 16;
     GList *areas = NULL;
 
-    /* if the dialog is already open, only show it. */
-    GtkWidget *existing = (GtkWidget *)(g_object_get_data(G_OBJECT(button), GDASH_DIALOG));
-    if (existing) {
-        gtk_window_present(GTK_WINDOW(existing));
-        return;
-    }
-
     /* elements dialog with no buttons; clicking on an element will do the trick. */
     GtkWidget *dialog = gtk_dialog_new();
     GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
@@ -499,16 +480,13 @@ static void element_button_clicked_func(GtkWidget *button, gboolean stay_open) {
     gtk_window_set_title(GTK_WINDOW(dialog), (char *) g_object_get_data(G_OBJECT(button), GDASH_WINDOW_TITLE));
     gtk_window_set_position(GTK_WINDOW(dialog), GTK_WIN_POS_MOUSE);
     gtk_window_set_resizable(GTK_WINDOW(dialog), FALSE);
-    /* associate the dialog with the button, so we know that it is open */
-    g_object_set_data(G_OBJECT(button), GDASH_DIALOG, dialog);
 
-    GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
+    GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_container_add(GTK_CONTAINER(content_area), vbox);
-    g_object_set_data(G_OBJECT(button), GDASH_DIALOG_VBOX, vbox);
 
-    GtkWidget *align = gtk_alignment_new(0, 0.5, 0, 0);
-    gtk_container_add(GTK_CONTAINER(align), gtk_label_new(_("Normal elements")));
-    gtk_box_pack_start(GTK_BOX(vbox), align, TRUE, TRUE, 0);
+    GtkWidget *label = gtk_label_new(_("Normal elements"));
+    gtk_widget_set_halign(label, GTK_ALIGN_START);
+    gtk_box_pack_start(GTK_BOX(vbox), label, TRUE, TRUE, 0);
 
     GtkWidget *table = gtk_table_new(0, 0, TRUE);
     gtk_container_set_border_width(GTK_CONTAINER(table), 6);
@@ -555,23 +533,10 @@ static void element_button_clicked_func(GtkWidget *button, gboolean stay_open) {
     g_timeout_add(40, element_button_redraw_timeout, areas);
     /* if the dialog is destroyed, we must free the list which contains the drawing areas */
     g_signal_connect(G_OBJECT(dialog), "destroy", G_CALLBACK(element_button_dialog_destroyed_free_list), areas);
-    /* also remember that the button no longer has its own dialog open */
-    g_signal_connect(G_OBJECT(dialog), "destroy", G_CALLBACK(element_button_dialog_destroyed_null_pointer), button);
 
-    if (!stay_open) {
-        gtk_widget_show_all(dialog);
-        gtk_dialog_run(GTK_DIALOG(dialog));
-        gtk_widget_destroy(dialog);
-    } else {
-        /* if it is a stay-open element box, add a button which (also) closes it */
-        GtkWidget *close_button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
-        GtkWidget *action_area = gtk_dialog_get_action_area(GTK_DIALOG(dialog));
-        gtk_container_add(GTK_CONTAINER(action_area), close_button);
-        g_signal_connect(G_OBJECT(close_button), "clicked", (GCallback) element_button_dialog_close_button_clicked, dialog);
-
-        gtk_widget_show_all(dialog);
-        gtk_window_present_with_time(GTK_WINDOW(dialog), gtk_get_current_event_time());
-    }
+    gtk_widget_show_all(dialog);
+    gtk_dialog_run(GTK_DIALOG(dialog));
+    gtk_widget_destroy(dialog);
 }
 
 GdElementEnum gd_element_button_get(GtkWidget *button) {
@@ -587,14 +552,6 @@ void gd_element_button_update_pixbuf(GtkWidget *button) {
     gd_element_button_set(button, gd_element_button_get(button));
 }
 
-static void element_button_clicked_stay_open(GtkWidget *button, gpointer data) {
-    element_button_clicked_func(button, TRUE);
-}
-
-static void element_button_clicked_modal(GtkWidget *button, gpointer data) {
-    element_button_clicked_func(button, FALSE);
-}
-
 /* set the title of the window associated with this element button. */
 /* if the window is already open, also set the title there. */
 void gd_element_button_set_dialog_title(GtkWidget *button, const char *title) {
@@ -604,40 +561,23 @@ void gd_element_button_set_dialog_title(GtkWidget *button, const char *title) {
     /* remember new title */
     g_object_set_data(G_OBJECT(button), GDASH_WINDOW_TITLE, title ? g_strdup(title) : g_strdup(_("Elements")));
 
-    /* if it has its own window open at the moment, also set it */
-    GtkWidget *dialog = (GtkWidget *) g_object_get_data(G_OBJECT(button), GDASH_DIALOG);
-    if (dialog)
-        gtk_window_set_title(GTK_WINDOW(dialog), title);
-
-}
-
-void gd_element_button_set_dialog_sensitive(GtkWidget *button, gboolean sens) {
-    GtkWidget *vbox = (GtkWidget *) g_object_get_data(G_OBJECT(button), GDASH_DIALOG_VBOX);
-    if (vbox)
-        gtk_widget_set_sensitive(vbox, sens);
 }
 
 /* frees the special title text, and optionally destroys the dialog, if exists. */
 static void element_button_destroyed(GtkWidget *button, gpointer data) {
     char *title = (char *) g_object_get_data(G_OBJECT(button), GDASH_WINDOW_TITLE);
     g_free(title);
-    /* if it has a dialog open for any reason, close that also */
-    GtkWidget *dialog = (GtkWidget *) g_object_get_data(G_OBJECT(button), GDASH_DIALOG);
-    if (dialog)
-        gtk_widget_destroy(dialog);
 }
 
 /**
- * creates a new element button. optionally the dialog created by
- * the particular button can stay open, and accept many clicks.
- * also, it can have some title line, like "draw element"
+ * creates a new element button. it can have some title line, like "draw element".
  */
-GtkWidget *gd_element_button_new(GdElementEnum initial_element, gboolean stays_open, const char *special_title) {
+GtkWidget *gd_element_button_new(GdElementEnum initial_element, const char *special_title) {
     // the button
     GtkWidget *button = gtk_button_new();
 
-    // the contents - icon of elemen + name
-    GtkWidget *hbox = gtk_hbox_new(FALSE, 3);
+    // the contents - icon of element + name
+    GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 3);
     gtk_container_add(GTK_CONTAINER(button), hbox);
     GtkWidget *image = gtk_image_new();
     gtk_box_pack_start(GTK_BOX(hbox), image, FALSE, FALSE, 0);
@@ -646,18 +586,13 @@ GtkWidget *gd_element_button_new(GdElementEnum initial_element, gboolean stays_o
     gtk_box_pack_start(GTK_BOX(hbox), label, TRUE, TRUE, 0);
     g_object_set_data(G_OBJECT(button), GDASH_IMAGE, image);
     g_object_set_data(G_OBJECT(button), GDASH_LABEL, label);
-
-    g_signal_connect(G_OBJECT(button), "destroy", (GCallback) element_button_destroyed, NULL);
-    /* minimum width 96px */
     gtk_widget_set_size_request(button, 96, -1);
-    if (stays_open)
-        g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(element_button_clicked_stay_open), NULL);
-    else
-        g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(element_button_clicked_modal), NULL);
+
+    g_signal_connect(G_OBJECT(button), "destroy", G_CALLBACK(element_button_destroyed), NULL);
+    g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(element_button_clicked_func), NULL);
 
     /* set the associated string which will be the title of the element box window opened */
     gd_element_button_set_dialog_title(button, special_title);
-
     gd_element_button_set(button, initial_element);
     return button;
 }
@@ -665,8 +600,6 @@ GtkWidget *gd_element_button_new(GdElementEnum initial_element, gboolean stays_o
 #undef GDASH_IMAGE
 #undef GDASH_LABEL
 #undef GDASH_WINDOW_TITLE
-#undef GDASH_DIALOG_VBOX
-#undef GDASH_DIALOG
 #undef GDASH_CELL
 #undef GDASH_ELEMENT
 #undef GDASH_HOVER
@@ -695,7 +628,7 @@ GtkWidget *gd_direction_combo_new(GdDirectionEnum initial) {
         for (unsigned i = 0; i < G_N_ELEMENTS(direction_combo_shown_directions); i++) {
             GtkTreeIter iter;
             gtk_list_store_append(store, &iter);
-            GdkPixbuf *pixbuf = gtk_widget_render_icon(cellview, direction_combo_shown_icons[i], GTK_ICON_SIZE_MENU, NULL);
+            GdkPixbuf *pixbuf = gtk_widget_render_icon_pixbuf(cellview, direction_combo_shown_icons[i], GTK_ICON_SIZE_MENU);
             gtk_list_store_set(store, &iter, DIR_PIXBUF_COL, pixbuf, DIR_TEXT_COL, visible_name(direction_combo_shown_directions[i]), -1);
         }
 
