@@ -98,11 +98,9 @@ gd_color_combo_set(GtkComboBox *combo, const GdColor &color) {
         GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(combo));
         GtkTreeIter iter;
         gtk_tree_model_get_iter(model, &iter, selected_color_path);
-
         GdkPixbuf *pixbuf = color_combo_pixbuf_for_gd_color(color);
         gtk_tree_store_set(GTK_TREE_STORE(model), &iter, COL_COLOR_PIXBUF, pixbuf, COL_COLOR_NAME, visible_name(color).c_str(), -1);
         g_object_unref(pixbuf);    /* now the tree store owns its own reference */
-
         gtk_combo_box_set_active_iter(GTK_COMBO_BOX(combo), &iter);
     }
 }
@@ -117,6 +115,18 @@ color_combo_drawing_area_button_press_event(GtkWidget *widget, GdkEventButton *e
 }
 
 
+static gboolean
+color_combo_drawing_area_draw_event(GtkWidget *widget, cairo_t *cr, gpointer data) {
+    guint width = gtk_widget_get_allocated_width (widget);
+    guint height = gtk_widget_get_allocated_height (widget);
+    guint32 col = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(widget), GDASH_COLOR));
+    unsigned char r = col / 65536 % 256, g = col / 256 % 256, b = col % 256;
+    cairo_set_source_rgb(cr, r / 255.0, g / 255.0, b / 255.0);
+    cairo_rectangle(cr, 0, 0, width, height);
+    cairo_fill(cr);
+}
+
+
 static void
 color_combo_changed(GtkWidget *combo, gpointer data) {
     GdColor *pcolor = static_cast<GdColor *>(g_object_get_data(G_OBJECT(combo), GDASH_COLOR));
@@ -128,19 +138,14 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
     gtk_tree_model_get(model, &iter, COL_COLOR_ACTION, &action, -1);
     switch (action) {
         case COLOR_ACTION_SELECT_RGB: {
-            GtkWidget *dialog;
-            GtkColorSelection *colorsel;
-            gint response;
-            GdkColor gc;
-            GdColor prevcol;
+            GdColor prevcol = *pcolor;  /* remember previous setting */
 
-            prevcol = *pcolor;  /* remember previous setting */
-
-            dialog = gtk_color_selection_dialog_new(_("Select Color"));
+            GtkWidget *dialog = gtk_color_selection_dialog_new(_("Select Color"));
             gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gtk_widget_get_toplevel(combo)));
-            colorsel = GTK_COLOR_SELECTION(GTK_COLOR_SELECTION_DIALOG(dialog)->colorsel);
+            GtkColorSelection *colorsel = GTK_COLOR_SELECTION(gtk_color_selection_dialog_get_color_selection(GTK_COLOR_SELECTION_DIALOG(dialog)));
             unsigned char r, g, b;
             prevcol.get_rgb(r, g, b);
+            GdkColor gc;
             gc.red = r * 257;     // yes, 257: 255*257=65535
             gc.green = g * 257;
             gc.blue = b * 257;
@@ -149,7 +154,7 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
             gtk_color_selection_set_has_palette(colorsel, TRUE);
 
             gtk_window_present_with_time(GTK_WINDOW(dialog), gtk_get_current_event_time());
-            response = gtk_dialog_run(GTK_DIALOG(dialog));
+            gint response = gtk_dialog_run(GTK_DIALOG(dialog));
 
             if (response == GTK_RESPONSE_OK) {
                 GdkColor gc;
@@ -185,32 +190,29 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
                     g_assert_not_reached();
             }
 
-            GtkWidget *dialog = gtk_dialog_new_with_buttons(title, GTK_WINDOW(gtk_widget_get_toplevel(combo)), GTK_DIALOG_NO_SEPARATOR, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
+            GtkWidget *dialog = gtk_dialog_new_with_buttons(title, GTK_WINDOW(gtk_widget_get_toplevel(combo)), GtkDialogFlags(0), GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
             GtkWidget *table = gtk_table_new(16, 16, TRUE);
             for (int i = 0; i < 256; i++) {
-                GdkColor color;
-
                 GtkWidget *da = gtk_drawing_area_new();
                 GdColor c = colorfunc(i);
-                g_object_set_data(G_OBJECT(da), GDASH_COLOR_INDEX, GUINT_TO_POINTER(i));    /* attach the color index as data */
-                gtk_widget_add_events(da, GDK_BUTTON_PRESS_MASK);
-                gtk_widget_set_tooltip_text(da, visible_name(c).c_str());
-                g_signal_connect(G_OBJECT(da), "button_press_event", G_CALLBACK(color_combo_drawing_area_button_press_event), dialog);    /* mouse click */
                 unsigned char r, g, b;
                 c.get_rgb(r, g, b);
-                color.red = r * 256; /* 256 as gdk expect 16-bit/component */
-                color.green = g * 256;
-                color.blue = b * 256;
-                gtk_widget_modify_bg(da, GTK_STATE_NORMAL, &color);
+                g_object_set_data(G_OBJECT(da), GDASH_COLOR_INDEX, GUINT_TO_POINTER(i));
+                g_object_set_data(G_OBJECT(da), GDASH_COLOR, GUINT_TO_POINTER(256*256*r + 256*g + b));
+                gtk_widget_add_events(da, GDK_BUTTON_PRESS_MASK);
+                gtk_widget_set_tooltip_text(da, visible_name(c).c_str());
                 gtk_widget_set_size_request(da, 16, 16);
+                g_signal_connect(G_OBJECT(da), "button_press_event", G_CALLBACK(color_combo_drawing_area_button_press_event), dialog);
+                g_signal_connect(G_OBJECT(da), "draw", G_CALLBACK(color_combo_drawing_area_draw_event), da);
                 gtk_table_attach_defaults(GTK_TABLE(table), da, i % 16, i % 16 + 1, i / 16, i / 16 + 1);
             }
             GtkWidget *frame = gtk_frame_new(NULL);
             gtk_container_set_border_width(GTK_CONTAINER(frame), 6);
             gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
             gtk_container_add(GTK_CONTAINER(frame), table);
-            gtk_box_pack_start_defaults(GTK_BOX(GTK_DIALOG(dialog)->vbox), frame);
-            gtk_widget_show_all(GTK_DIALOG(dialog)->vbox);
+            GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+            gtk_container_add(GTK_CONTAINER(content_area), frame);
+            gtk_widget_show_all(content_area);
 
             GdColor prevcol = *pcolor;
             int result = gtk_dialog_run(GTK_DIALOG(dialog));
@@ -323,6 +325,7 @@ const GdColor &gd_color_combo_get_color(GtkWidget *widget) {
 #define GDASH_ELEMENT "gdash-element"
 #define GDASH_HOVER "gdash-hover"
 #define GDASH_BUTTON "gdash-button"
+#define GDASH_COLOR "gdash-color"
 
 #define GDASH_DIALOG "gdash-dialog"
 #define GDASH_WINDOW_TITLE "gdash-window-title"
@@ -334,16 +337,18 @@ const GdColor &gd_color_combo_get_color(GtkWidget *widget) {
 static int element_button_animcycle = 0;
 
 /* this draws one element in the element selector box. */
-static gboolean element_button_drawing_area_expose_event(GtkWidget *widget, GdkEventExpose *event, gpointer data) {
-    if (!widget->window)
-        return FALSE;
-
+static gboolean element_button_drawing_area_expose_event(GtkWidget *widget, cairo_t *cr, gpointer data) {
+    guint width = gtk_widget_get_allocated_width(widget);
+    guint height = gtk_widget_get_allocated_height(widget);
+    guint32 col = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(widget), GDASH_COLOR));
+    unsigned char r = col / 65536 % 256, g = col / 256 % 256, b = col % 256;
+    cairo_set_source_rgb(cr, r / 255.0, g / 255.0, b / 255.0);
+    cairo_rectangle(cr, 0, 0, width, height);
+    cairo_fill(cr);
     cairo_surface_t *cell = (cairo_surface_t *) g_object_get_data(G_OBJECT(widget), GDASH_CELL);
     if (cell != NULL) {
-        cairo_t *cr = gdk_cairo_create(widget->window);
-        /* "The x and y parameters give the user-space coordinate at which the surface origin should appear." */
         cairo_set_source_surface(cr, cell, 2, 2);
-        cairo_rectangle(cr, 2, 2, gdk_window_get_width(widget->window) - 4, gdk_window_get_height(widget->window));
+        cairo_rectangle(cr, 2, 2, width - 4, height - 4);
         cairo_fill(cr);
     }
     return TRUE;
@@ -481,72 +486,66 @@ static void element_button_clicked_func(GtkWidget *button, gboolean stay_open) {
     GList *areas = NULL;
 
     /* if the dialog is already open, only show it. */
-    GtkWidget *dialog = (GtkWidget *)(g_object_get_data(G_OBJECT(button), GDASH_DIALOG));
-    if (dialog) {
-        gtk_window_present(GTK_WINDOW(dialog));
+    GtkWidget *existing = (GtkWidget *)(g_object_get_data(G_OBJECT(button), GDASH_DIALOG));
+    if (existing) {
+        gtk_window_present(GTK_WINDOW(existing));
         return;
     }
 
     /* elements dialog with no buttons; clicking on an element will do the trick. */
-    dialog = gtk_dialog_new();
+    GtkWidget *dialog = gtk_dialog_new();
+    GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
     gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gtk_widget_get_toplevel(button)));
     gtk_window_set_title(GTK_WINDOW(dialog), (char *) g_object_get_data(G_OBJECT(button), GDASH_WINDOW_TITLE));
-    gtk_dialog_set_has_separator(GTK_DIALOG(dialog), FALSE);
     gtk_window_set_position(GTK_WINDOW(dialog), GTK_WIN_POS_MOUSE);
     gtk_window_set_resizable(GTK_WINDOW(dialog), FALSE);
     /* associate the dialog with the button, so we know that it is open */
     g_object_set_data(G_OBJECT(button), GDASH_DIALOG, dialog);
 
     GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
-    gtk_box_pack_start_defaults(GTK_BOX(GTK_DIALOG(dialog)->vbox), vbox);
+    gtk_container_add(GTK_CONTAINER(content_area), vbox);
     g_object_set_data(G_OBJECT(button), GDASH_DIALOG_VBOX, vbox);
 
     GtkWidget *align = gtk_alignment_new(0, 0.5, 0, 0);
     gtk_container_add(GTK_CONTAINER(align), gtk_label_new(_("Normal elements")));
-    gtk_box_pack_start_defaults(GTK_BOX(vbox), align);
+    gtk_box_pack_start(GTK_BOX(vbox), align, TRUE, TRUE, 0);
 
     GtkWidget *table = gtk_table_new(0, 0, TRUE);
     gtk_container_set_border_width(GTK_CONTAINER(table), 6);
-    gtk_box_pack_start_defaults(GTK_BOX(vbox), table);
+    gtk_box_pack_start(GTK_BOX(vbox), table, TRUE, TRUE, 0);
 
     GtkWidget *expander = gtk_expander_new(_("For effects"));
     GtkWidget *table2 = gtk_table_new(0, 0, TRUE);
     gtk_container_set_border_width(GTK_CONTAINER(table2), 6);
     gtk_container_add(GTK_CONTAINER(expander), table2);
-    gtk_box_pack_start_defaults(GTK_BOX(vbox), expander);
+    gtk_box_pack_start(GTK_BOX(vbox), expander, TRUE, TRUE, 0);
 
-    /* color for background around elements. */
-    /* gdkcolors are 16bit, we should *256, but instead *200 so a bit darker. */
     GdkColor c;
     unsigned char r, g, b;
     editor_cell_renderer->background_color().get_rgb(r, g, b);
-    c.red = r * 200;
-    c.green = g * 200;
-    c.blue = b * 200;
     /* create drawing areas */
     int pcs = editor_cell_renderer->get_cell_size();
     int into_second = 0;
     for (unsigned i = 0; i < G_N_ELEMENTS(elements); i++) {
         GtkWidget *da = gtk_drawing_area_new();
-        gtk_widget_modify_bg(da, GTK_STATE_NORMAL, &c);
         areas = g_list_prepend(areas, da);  /* put in list for animation timeout, that one will request redraw on them */
         gtk_widget_add_events(da, GDK_BUTTON_PRESS_MASK | GDK_LEAVE_NOTIFY_MASK | GDK_ENTER_NOTIFY_MASK);
         g_object_set_data(G_OBJECT(da), GDASH_ELEMENT, GINT_TO_POINTER(elements[i]));
         g_object_set_data(G_OBJECT(da), GDASH_BUTTON, button);    /* button to update on click */
+        g_object_set_data(G_OBJECT(da), GDASH_COLOR, GUINT_TO_POINTER(r*65536 + g*256 + b));
         gtk_widget_set_size_request(da, pcs + 4, pcs + 4); /* 2px border around them */
         gtk_widget_set_tooltip_text(da, visible_name(elements[i]));
-        g_signal_connect(G_OBJECT(da), "expose-event", G_CALLBACK(element_button_drawing_area_expose_event), GINT_TO_POINTER(elements[i]));
+        g_signal_connect(G_OBJECT(da), "draw", G_CALLBACK(element_button_drawing_area_expose_event), GINT_TO_POINTER(elements[i]));
         g_signal_connect(G_OBJECT(da), "leave-notify-event", G_CALLBACK(element_button_drawing_area_crossing_event), NULL);
         g_signal_connect(G_OBJECT(da), "enter-notify-event", G_CALLBACK(element_button_drawing_area_crossing_event), NULL);
         g_signal_connect(G_OBJECT(da), "button-press-event", G_CALLBACK(element_button_da_clicked), dialog);
         if (elements[i] == O_DIAMOND_F)
             /* the dirt2 the first element to be put in the effect list; from that one, always use table2 */
             into_second = i;
-        if (!into_second)
+        if (!into_second) {
             gtk_table_attach_defaults(GTK_TABLE(table), GTK_WIDGET(da), i % cols, i % cols + 1, i / cols, i / cols + 1);
-        else {
+        } else {
             int j = i - into_second;
-
             gtk_table_attach_defaults(GTK_TABLE(table2), GTK_WIDGET(da), j % cols, j % cols + 1, j / cols, j / cols + 1);
         }
 
@@ -565,10 +564,9 @@ static void element_button_clicked_func(GtkWidget *button, gboolean stay_open) {
         gtk_widget_destroy(dialog);
     } else {
         /* if it is a stay-open element box, add a button which (also) closes it */
-        GtkWidget *close_button;
-
-        close_button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
-        gtk_box_pack_end(GTK_BOX(GTK_DIALOG(dialog)->action_area), close_button, FALSE, FALSE, 0);
+        GtkWidget *close_button = gtk_button_new_from_stock(GTK_STOCK_CLOSE);
+        GtkWidget *action_area = gtk_dialog_get_action_area(GTK_DIALOG(dialog));
+        gtk_container_add(GTK_CONTAINER(action_area), close_button);
         g_signal_connect(G_OBJECT(close_button), "clicked", (GCallback) element_button_dialog_close_button_clicked, dialog);
 
         gtk_widget_show_all(dialog);
@@ -673,6 +671,7 @@ GtkWidget *gd_element_button_new(GdElementEnum initial_element, gboolean stays_o
 #undef GDASH_ELEMENT
 #undef GDASH_HOVER
 #undef GDASH_BUTTON
+#undef GDASH_COLOR
 
 
 /* directions to be shown, and corresponding icons. */
@@ -732,9 +731,9 @@ GdDirectionEnum gd_direction_combo_get_direction(GtkWidget *combo) {
 
 GtkWidget *gd_scheduling_combo_new(GdSchedulingEnum initial) {
     /* no icons, so a simple text combo box will suffice. */
-    GtkWidget *combo = gtk_combo_box_new_text();
+    GtkWidget *combo = gtk_combo_box_text_new();
     for (int i = 0; i < GD_SCHEDULING_MAX; i++)
-        gtk_combo_box_append_text(GTK_COMBO_BOX(combo), visible_name((GdSchedulingEnum) i));
+        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), visible_name((GdSchedulingEnum) i));
     gtk_combo_box_set_active(GTK_COMBO_BOX(combo), initial);
     return combo;
 }

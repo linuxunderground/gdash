@@ -82,6 +82,7 @@ public:
     GTKScreen(PixbufFactory &pixbuf_factory, GtkWidget *drawing_area);
     virtual void set_title(char const *title);
 
+    static gboolean draw_event(GtkWidget *drawing_area, cairo_t *cairo_context, gpointer data);
     void set_drawing_area(GtkWidget *drawing_area);
     cairo_t *get_cairo_t() { return cr.get(); }
 

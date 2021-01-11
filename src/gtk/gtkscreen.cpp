@@ -76,7 +76,7 @@ void GTKScreen::configure_size() {
         if (gd_particle_effects)
             back.reset(cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h));
         else
-            back.reset(gdk_window_create_similar_surface(drawing_area->window, CAIRO_CONTENT_COLOR, w, h));
+            back.reset(gdk_window_create_similar_surface(gtk_widget_get_window(drawing_area), CAIRO_CONTENT_COLOR, w, h));
     } else {
         /* rendering to a software buffer. */
         back.reset(cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h));
@@ -99,6 +99,8 @@ void GTKScreen::set_drawing_area(GtkWidget *drawing_area) {
     if (drawing_area == NULL) {
         /* make sure that the new set size request will do its job */
         w = h = 0;
+    } else {
+        g_signal_connect(G_OBJECT(drawing_area), "draw", G_CALLBACK(draw_event), this);
     }
     /* call this to reconfigure back buffer & stuff */
     configure_size();
@@ -115,17 +117,19 @@ void GTKScreen::remove_clip_rect() {
     cairo_reset_clip(cr.get());
 }
 
+gboolean GTKScreen::draw_event(GtkWidget *drawing_area, cairo_t *cairo_context, gpointer data) {
+    GTKScreen *dis = static_cast<GTKScreen*>(data);
+    cairo_set_source_surface(cairo_context, dis->back.get(), 0, 0);
+    cairo_rectangle(cairo_context, 0, 0, dis->w, dis->h);
+    cairo_fill(cairo_context);
+}
 
 void GTKScreen::flip() {
     /* if rendering to a software buffer, flipping does nothing. */
     if (drawing_area == NULL)
         return;
-    /* otherwise rendering to a window. copy the back buffer to the window. */
-    cairo_t *flipcr = gdk_cairo_create(drawing_area->window);
-    cairo_set_source_surface(flipcr, back.get(), 0, 0);
-    cairo_rectangle(flipcr, 0, 0, w, h);
-    cairo_fill(flipcr);
-    cairo_destroy(flipcr);
+    /* otherwise queue a draw event */
+    gtk_widget_queue_draw_area(drawing_area, 0, 0, w, h);
 }
 
 

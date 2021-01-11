@@ -52,7 +52,7 @@ dnl this conditional must ALWAYS be run, not inside the if below.
 AM_CONDITIONAL(GTK, test x"$with_gtk" = "xyes")
 if test x"$with_gtk" = "xyes" ; then
   AC_DEFINE(HAVE_GTK,,[Use GTK.])
-  PKG_CHECK_MODULES([GTK], [gtk+-2.0])
+  PKG_CHECK_MODULES([GTK], [gtk+-3.0])
 else
   GTK_CFLAGS=""
   GTK_LIBS=""

@@ -45,21 +45,22 @@
  * @param window show progress bar in a small dialog, transient for this window, if not NULL
  */
 void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
-    char *pngbasename;      /* used as a base for img src= tags */
-    char *pngoutbasename;   /* used as a base name for png output files */
     GtkWidget *dialog = NULL, *progress = NULL;
-    std::string contents;
     GError *error = NULL;
+    std::string contents;
 
     if (window) {
         dialog = gtk_dialog_new();
         gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(window));
         progress = gtk_progress_bar_new();
         gtk_window_set_title(GTK_WINDOW(dialog), _("Saving HTML Gallery"));
-        gtk_box_pack_start_defaults(GTK_BOX(GTK_DIALOG(dialog)->vbox), progress);
+        
+        GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+        gtk_container_add(GTK_CONTAINER(content_area), progress);
         gtk_widget_show_all(dialog);
     }
 
+    char *pngoutbasename;   /* used as a base name for png output files */
     if (g_str_has_suffix(htmlname, ".html")) {
         /* has html extension */
         pngoutbasename = g_strdup(htmlname);
@@ -69,7 +70,8 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
         pngoutbasename = g_strdup(htmlname);
         htmlname = g_strdup_printf("%s.html", pngoutbasename);
     }
-    pngbasename = g_path_get_basename(pngoutbasename);
+    /* used as a base for img src= tags */
+    char *pngbasename = g_path_get_basename(pngoutbasename);
 
     contents += "<HTML>\n";
     contents += "<HEAD>\n";
@@ -95,6 +97,7 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
             GdkPixbuf *title_image = static_cast<GTKPixbuf &>(*title_images[0]).get_gdk_pixbuf();
 
             char *pngname = g_strdup_printf("%s_%03d.png", pngoutbasename, 0); /* it is the "zeroth" image */
+            GError *error = NULL;
             gdk_pixbuf_save(title_image, pngname, "png", &error, "compression", "9", NULL);
             if (error) {
                 gd_warning(error->message);
@@ -163,7 +166,6 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
         /* save image */
         char *pngname = g_strdup_printf("%s_%03d.png", pngoutbasename, i + 1);
         GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(rendered, cr, 0, 0, true, false);
-        GError *error = NULL;
         gdk_pixbuf_save(pixbuf, pngname, "png", &error, "compression", "9", NULL);
         if (error) {
             gd_warning(error->message);

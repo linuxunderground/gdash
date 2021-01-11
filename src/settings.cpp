@@ -141,16 +141,16 @@ char *gd_html_favicon_filename = NULL;
 
 /* GTK keyboard settings */
 #ifdef HAVE_GTK    /* only if having gtk */
-int gd_gtk_key_left = GDK_Left;
-int gd_gtk_key_right = GDK_Right;
-int gd_gtk_key_up = GDK_Up;
-int gd_gtk_key_down = GDK_Down;
-int gd_gtk_key_fire_1 = GDK_Control_L;
-int gd_gtk_key_fire_2 = GDK_Control_R;
-int gd_gtk_key_suicide = GDK_s;
-int gd_gtk_key_fast_forward = GDK_f;
-int gd_gtk_key_status_bar = GDK_Shift_L;
-int gd_gtk_key_restart_level = GDK_Escape;
+int gd_gtk_key_left = GDK_KEY_Left;
+int gd_gtk_key_right = GDK_KEY_Right;
+int gd_gtk_key_up = GDK_KEY_Up;
+int gd_gtk_key_down = GDK_KEY_Down;
+int gd_gtk_key_fire_1 = GDK_KEY_Control_L;
+int gd_gtk_key_fire_2 = GDK_KEY_Control_R;
+int gd_gtk_key_suicide = GDK_KEY_s;
+int gd_gtk_key_fast_forward = GDK_KEY_f;
+int gd_gtk_key_status_bar = GDK_KEY_Shift_L;
+int gd_gtk_key_restart_level = GDK_KEY_Escape;
 #endif    /* only if having gtk */
 
 /* SDL settings */

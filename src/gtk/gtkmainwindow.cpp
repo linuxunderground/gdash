@@ -400,47 +400,47 @@ void GdMainWindow::cave_info_cb(GtkWidget *widget, gpointer data) {
 
 static Activity::KeyCode activity_keycode_from_gdk_keyval(guint keyval) {
     switch (keyval) {
-        case GDK_Up:
+        case GDK_KEY_Up:
             return App::Up;
-        case GDK_Down:
+        case GDK_KEY_Down:
             return App::Down;
-        case GDK_Left:
+        case GDK_KEY_Left:
             return App::Left;
-        case GDK_Right:
+        case GDK_KEY_Right:
             return App::Right;
-        case GDK_Page_Up:
+        case GDK_KEY_Page_Up:
             return App::PageUp;
-        case GDK_Page_Down:
+        case GDK_KEY_Page_Down:
             return App::PageDown;
-        case GDK_Home:
+        case GDK_KEY_Home:
             return App::Home;
-        case GDK_End:
+        case GDK_KEY_End:
             return App::End;
-        case GDK_F1:
+        case GDK_KEY_F1:
             return App::F1;
-        case GDK_F2:
+        case GDK_KEY_F2:
             return App::F2;
-        case GDK_F3:
+        case GDK_KEY_F3:
             return App::F3;
-        case GDK_F4:
+        case GDK_KEY_F4:
             return App::F4;
-        case GDK_F5:
+        case GDK_KEY_F5:
             return App::F5;
-        case GDK_F6:
+        case GDK_KEY_F6:
             return App::F6;
-        case GDK_F7:
+        case GDK_KEY_F7:
             return App::F7;
-        case GDK_F8:
+        case GDK_KEY_F8:
             return App::F8;
-        case GDK_F9:
+        case GDK_KEY_F9:
             return App::F9;
-        case GDK_BackSpace:
+        case GDK_KEY_BackSpace:
             return App::BackSpace;
-        case GDK_Return:
+        case GDK_KEY_Return:
             return App::Enter;
-        case GDK_Tab:
+        case GDK_KEY_Tab:
             return App::Tab;
-        case GDK_Escape:
+        case GDK_KEY_Escape:
             return App::Escape;
 
         default:
@@ -528,13 +528,6 @@ gpointer GdMainWindow::timing_thread(gpointer data) {
 }
 
 
-gboolean drawing_area_expose(GtkWidget *drawing_area, GdkEventExpose *event, gpointer data) {
-    GTKApp *the_app = static_cast<GTKApp *>(data);
-    the_app->redraw_event(true);
-    return TRUE;
-}
-
-
 GdMainWindow::GdMainWindow(bool add_menu, NextAction &na)
     : na(na) {
     this->fullscreen = false;
@@ -604,7 +597,6 @@ GdMainWindow::GdMainWindow(bool add_menu, NextAction &na)
     focus_handler = g_signal_connect(G_OBJECT(window), "focus_out_event", G_CALLBACK(main_window_focus_out_event), app);
     keypress_handler = g_signal_connect(G_OBJECT(window), "key_press_event", G_CALLBACK(main_window_keypress_event), app);
     keyrelease_handler = g_signal_connect(G_OBJECT(window), "key_release_event", G_CALLBACK(main_window_keypress_event), app);
-    expose_handler = g_signal_connect(G_OBJECT(drawing_area), "expose_event", G_CALLBACK(drawing_area_expose), app);
 
     /* install timer. create a thread which will install idle funcs. */
     quit_thread = false;

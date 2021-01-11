@@ -86,8 +86,8 @@ static GList *image_load_filters()
 char *
 gd_select_image_file(const char *title, GtkWidget *parent)
 {
-    GtkWidget *dialog = gtk_file_chooser_dialog_new (title, GTK_WINDOW(parent), GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
-    gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
+    GtkWidget *dialog = gtk_file_chooser_dialog_new(title, GTK_WINDOW(parent), GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
 
     /* obtain list of image filters, and add all to the window */
     GList *filters = image_load_filters();
@@ -134,7 +134,7 @@ static void add_theme_cb(GtkWidget *widget, gpointer data) {
                 AutoGFreePtr<char> thm(g_filename_display_basename(new_filename));
                 if (strrchr(thm, '.'))    /* remove extension */
                     *strrchr(thm, '.') = '\0';
-                gtk_combo_box_append_text(GTK_COMBO_BOX(themestuff->themecombo), thm);
+                gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(themestuff->themecombo), thm);
                 themestuff->themes.push_back(std::string(new_filename));
                 gd_infomessage(_("The new theme is installed."), thm);
             } catch (GError *error) {
@@ -163,13 +163,14 @@ void SettingsWindow::keysim_button_clicked_cb(GtkWidget *button, gpointer data) 
     /* dialog which has its keypress event connected to the handler above */
     // TRANSLATORS: Title text capitalization in English
     GtkWidget *dialog = gtk_dialog_new_with_buttons(_("Select Key"), GTK_WINDOW(gtk_widget_get_toplevel(button)),
-                        GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_NO_SEPARATOR),
+                        GTK_DIALOG_MODAL,
                         GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
     GtkWidget *table = gtk_table_new(1, 1, FALSE);
     gtk_table_set_row_spacings(GTK_TABLE(table), 6);
     gtk_table_set_col_spacings(GTK_TABLE(table), 6);
     gtk_container_set_border_width(GTK_CONTAINER(table), 6);
-    gtk_box_pack_start_defaults(GTK_BOX(GTK_DIALOG(dialog)->vbox), table);
+    GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+    gtk_container_add(GTK_CONTAINER(content_area), table);
     gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(_("Press key for action:")), 0, 1, 0, 1);
     gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(Printf("<b>%s</b>", what_for).c_str()), 0, 1, 1, 2);
     g_signal_connect(G_OBJECT(dialog), "key_press_event", G_CALLBACK(keysim_button_keypress_event), dialog);
@@ -249,23 +250,23 @@ void SettingsWindow::theme_change(GtkWidget *widget, gpointer data) {
 
 
 GtkWidget *SettingsWindow::combo_box_new_from_stringv(const char **str) {
-    GtkWidget *combo = gtk_combo_box_new_text();
+    GtkWidget *combo = gtk_combo_box_text_new();
     for (unsigned i = 0; str[i] != NULL; i++)
-        gtk_combo_box_append_text(GTK_COMBO_BOX(combo), _(str[i])); // also translate
+        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), _(str[i])); // also translate
     return combo;
 }
 
 
 GtkWidget *SettingsWindow::combo_box_new_from_themelist(std::vector<std::string> const &strings) {
-    GtkWidget *combo = gtk_combo_box_new_text();
+    GtkWidget *combo = gtk_combo_box_text_new();
     for (unsigned i = 0; i != strings.size(); i++) {
         if (strings[i] == "")
-            gtk_combo_box_append_text(GTK_COMBO_BOX(combo), _("[Default]"));
+            gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), _("[Default]"));
         else {
             AutoGFreePtr<char> thm(g_filename_display_basename(strings[i].c_str()));
             if (strrchr(thm, '.'))    /* remove extension */
                 *strrchr(thm, '.') = '\0';
-            gtk_combo_box_append_text(GTK_COMBO_BOX(combo), thm);
+            gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), thm);
         }
     }
     return combo;
@@ -282,12 +283,12 @@ bool SettingsWindow::do_settings_dialog(Setting *settings, PixbufFactory &pf) {
     // TRANSLATORS: Title text capitalization in English
     GtkWidget *dialog = gtk_dialog_new_with_buttons(_("GDash Preferences"), guess_active_toplevel(),
                         GTK_DIALOG_DESTROY_WITH_PARENT, NULL);
-    gtk_dialog_set_has_separator(GTK_DIALOG(dialog), FALSE);
 
     /* notebook with tabs */
     GtkWidget *notebook = gtk_notebook_new();
-    gtk_container_set_border_width(GTK_CONTAINER(notebook), 9);
-    gtk_box_pack_start_defaults(GTK_BOX(GTK_DIALOG(dialog)->vbox), notebook);
+    gtk_container_set_border_width(GTK_CONTAINER(notebook), 6);
+    GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+    gtk_container_add(GTK_CONTAINER(content_area), notebook);
 
     ThemeStuff themestuff;
     themestuff.themecombo = NULL;
@@ -370,7 +371,8 @@ bool SettingsWindow::do_settings_dialog(Setting *settings, PixbufFactory &pf) {
     /* add theme button */
     if (themestuff.themecombo != NULL) {
         GtkWidget *button = gtk_button_new_with_mnemonic(_("_Add theme"));
-        gtk_box_pack_start(GTK_BOX(GTK_DIALOG(dialog)->action_area), button, FALSE, FALSE, 0);
+        GtkWidget *action_area = gtk_dialog_get_action_area(GTK_DIALOG(dialog));
+        gtk_container_add(GTK_CONTAINER(action_area), button);
         g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(add_theme_cb), &themestuff);
     }
 
