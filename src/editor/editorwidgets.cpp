@@ -140,27 +140,23 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
         case COLOR_ACTION_SELECT_RGB: {
             GdColor prevcol = *pcolor;  /* remember previous setting */
 
-            GtkWidget *dialog = gtk_color_selection_dialog_new(_("Select Color"));
-            gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gtk_widget_get_toplevel(combo)));
-            GtkColorSelection *colorsel = GTK_COLOR_SELECTION(gtk_color_selection_dialog_get_color_selection(GTK_COLOR_SELECTION_DIALOG(dialog)));
+            GtkWidget *dialog = gtk_color_chooser_dialog_new(_("Select Color"), GTK_WINDOW(gtk_widget_get_toplevel(combo)));
             unsigned char r, g, b;
             prevcol.get_rgb(r, g, b);
-            GdkColor gc;
-            gc.red = r * 257;     // yes, 257: 255*257=65535
-            gc.green = g * 257;
-            gc.blue = b * 257;
-            gtk_color_selection_set_previous_color(colorsel, &gc);
-            gtk_color_selection_set_current_color(colorsel, &gc);
-            gtk_color_selection_set_has_palette(colorsel, TRUE);
+            GdkRGBA rgba;
+            rgba.red = r / 255.0;
+            rgba.green = g / 255.0;
+            rgba.blue = b / 255.0;
+            rgba.alpha = 1.0;
+            gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(dialog), &rgba);
+            gtk_color_chooser_set_use_alpha(GTK_COLOR_CHOOSER(dialog), FALSE);
 
             gtk_window_present_with_time(GTK_WINDOW(dialog), gtk_get_current_event_time());
             gint response = gtk_dialog_run(GTK_DIALOG(dialog));
 
             if (response == GTK_RESPONSE_OK) {
-                GdkColor gc;
-
-                gtk_color_selection_get_current_color(colorsel, &gc);
-                gd_color_combo_set(GTK_COMBO_BOX(combo), GdColor::from_rgb(gc.red >> 8, gc.green >> 8, gc.blue >> 8));
+                gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(dialog), &rgba);
+                gd_color_combo_set(GTK_COMBO_BOX(combo), GdColor::from_rgb(rgba.red * 255.0, rgba.green * 255.0, rgba.blue * 255.0));
             } else {
                 /* if not accepted, return button to original state */
                 gd_color_combo_set(GTK_COMBO_BOX(combo), prevcol);
@@ -191,7 +187,8 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
             }
 
             GtkWidget *dialog = gtk_dialog_new_with_buttons(title, GTK_WINDOW(gtk_widget_get_toplevel(combo)), GtkDialogFlags(0), GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
-            GtkWidget *table = gtk_table_new(16, 16, TRUE);
+            gtk_window_set_resizable(GTK_WINDOW(dialog), FALSE);
+            GtkWidget *grid = gtk_grid_new();
             for (int i = 0; i < 256; i++) {
                 GtkWidget *da = gtk_drawing_area_new();
                 GdColor c = colorfunc(i);
@@ -204,12 +201,12 @@ color_combo_changed(GtkWidget *combo, gpointer data) {
                 gtk_widget_set_size_request(da, 16, 16);
                 g_signal_connect(G_OBJECT(da), "button_press_event", G_CALLBACK(color_combo_drawing_area_button_press_event), dialog);
                 g_signal_connect(G_OBJECT(da), "draw", G_CALLBACK(color_combo_drawing_area_draw_event), da);
-                gtk_table_attach_defaults(GTK_TABLE(table), da, i % 16, i % 16 + 1, i / 16, i / 16 + 1);
+                gtk_grid_attach(GTK_GRID(grid), da, i % 16, i / 16, 1, 1);
             }
             GtkWidget *frame = gtk_frame_new(NULL);
             gtk_container_set_border_width(GTK_CONTAINER(frame), 6);
             gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
-            gtk_container_add(GTK_CONTAINER(frame), table);
+            gtk_container_add(GTK_CONTAINER(frame), grid);
             GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
             gtk_container_add(GTK_CONTAINER(content_area), frame);
             gtk_widget_show_all(content_area);
@@ -419,11 +416,6 @@ static void element_button_dialog_destroyed_free_list(GtkWidget *dialog, gpointe
     g_list_free(areas);
 }
 
-static void element_button_dialog_close_button_clicked(GtkWidget *button, gpointer data) {
-    /* data is the dialog */
-    gtk_widget_destroy(GTK_WIDGET(data));
-}
-
 static void element_button_clicked_func(GtkWidget *button) {
     static GdElementEnum const elements[] = {
         /* normal */
@@ -488,14 +480,14 @@ static void element_button_clicked_func(GtkWidget *button) {
     gtk_widget_set_halign(label, GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(vbox), label, TRUE, TRUE, 0);
 
-    GtkWidget *table = gtk_table_new(0, 0, TRUE);
-    gtk_container_set_border_width(GTK_CONTAINER(table), 6);
-    gtk_box_pack_start(GTK_BOX(vbox), table, TRUE, TRUE, 0);
+    GtkWidget *grid = gtk_grid_new();
+    gtk_container_set_border_width(GTK_CONTAINER(grid), 6);
+    gtk_box_pack_start(GTK_BOX(vbox), grid, TRUE, TRUE, 0);
 
     GtkWidget *expander = gtk_expander_new(_("For effects"));
-    GtkWidget *table2 = gtk_table_new(0, 0, TRUE);
-    gtk_container_set_border_width(GTK_CONTAINER(table2), 6);
-    gtk_container_add(GTK_CONTAINER(expander), table2);
+    GtkWidget *grid2 = gtk_grid_new();
+    gtk_container_set_border_width(GTK_CONTAINER(grid2), 6);
+    gtk_container_add(GTK_CONTAINER(expander), grid2);
     gtk_box_pack_start(GTK_BOX(vbox), expander, TRUE, TRUE, 0);
 
     GdkColor c;
@@ -517,14 +509,13 @@ static void element_button_clicked_func(GtkWidget *button) {
         g_signal_connect(G_OBJECT(da), "leave-notify-event", G_CALLBACK(element_button_drawing_area_crossing_event), NULL);
         g_signal_connect(G_OBJECT(da), "enter-notify-event", G_CALLBACK(element_button_drawing_area_crossing_event), NULL);
         g_signal_connect(G_OBJECT(da), "button-press-event", G_CALLBACK(element_button_da_clicked), dialog);
-        if (elements[i] == O_DIAMOND_F)
-            /* the dirt2 the first element to be put in the effect list; from that one, always use table2 */
+        if (elements[i] == O_DIAMOND_F) /* this is the first element to be put in the effect list; from that one, always use grid2 */
             into_second = i;
         if (!into_second) {
-            gtk_table_attach_defaults(GTK_TABLE(table), GTK_WIDGET(da), i % cols, i % cols + 1, i / cols, i / cols + 1);
+            gtk_grid_attach(GTK_GRID(grid), GTK_WIDGET(da), i % cols, i / cols, 1, 1);
         } else {
             int j = i - into_second;
-            gtk_table_attach_defaults(GTK_TABLE(table2), GTK_WIDGET(da), j % cols, j % cols + 1, j / cols, j / cols + 1);
+            gtk_grid_attach(GTK_GRID(grid2), GTK_WIDGET(da), j % cols, j / cols, 1, 1);
         }
 
     }

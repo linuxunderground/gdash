@@ -42,23 +42,10 @@
 /**
  * Save caveset as html gallery.
  * @param htmlname filename
- * @param window show progress bar in a small dialog, transient for this window, if not NULL
  */
-void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
-    GtkWidget *dialog = NULL, *progress = NULL;
+void gd_save_html(char *htmlname, CaveSet &caveset) {
     GError *error = NULL;
     std::string contents;
-
-    if (window) {
-        dialog = gtk_dialog_new();
-        gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(window));
-        progress = gtk_progress_bar_new();
-        gtk_window_set_title(GTK_WINDOW(dialog), _("Saving HTML Gallery"));
-        
-        GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
-        gtk_container_add(GTK_CONTAINER(content_area), progress);
-        gtk_widget_show_all(dialog);
-    }
 
     char *pngoutbasename;   /* used as a base name for png output files */
     if (g_str_has_suffix(htmlname, ".html")) {
@@ -139,12 +126,6 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
     GTKScreen screen(pf, NULL);
     EditorCellRenderer cr(screen, gd_theme);
     for (unsigned i = 0; i < caveset.caves.size(); i++) {
-        if (progress) {
-            gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress), (float) i / caveset.caves.size());
-            gtk_progress_bar_set_text(GTK_PROGRESS_BAR(progress), Printf("%d/%d", i, caveset.caves.size()).c_str());
-            gdk_window_process_all_updates();
-        }
-
         /* rendering cave for png: seed=0 */
         CaveStored &cave = caveset.caves[i];
         CaveRendered rendered(cave, 0, 0);
@@ -211,7 +192,4 @@ void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset) {
         gd_critical(error->message);
         g_error_free(error);
     }
-
-    if (dialog)
-        gtk_widget_destroy(dialog);
 }

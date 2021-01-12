@@ -42,8 +42,8 @@ msgid "Select Key"
 msgstr "Billentyű kiválasztása"
 
 #: src/gtk/gtkuisettings.cpp:180
-msgid "Press key for action:"
-msgstr "Nyomd meg a billentyűt a következőhöz:"
+msgid "Press key for action: <b>%s</b>"
+msgstr "Nyomd meg a billentyűt a következőhöz: <b>%s</b>"
 
 #: src/gtk/gtkuisettings.cpp:205
 #, c-format

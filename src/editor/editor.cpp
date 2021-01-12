@@ -581,7 +581,7 @@ static void edit_properties_create_window(const char *title, bool show_cancel, G
 
 static std::vector<std::unique_ptr<EditorAutoUpdate>> edit_properties_add_widgets(GtkWidget *notebook, PropertyDescription const prop_desc[], Reflective *str, Reflective *def_str, void (*cave_render_cb)()) {
     std::vector<std::unique_ptr<EditorAutoUpdate>> eau_s;
-    GtkWidget *table = NULL;
+    GtkWidget *grid = NULL;
     int row = 0;
     int previous_random_probability_idx = -1;
 
@@ -591,17 +591,17 @@ static std::vector<std::unique_ptr<EditorAutoUpdate>> edit_properties_add_widget
             continue;
 
         if (prop_desc[i].type == GD_TAB) {
-            /* create a table which will be the widget inside */
-            table = gtk_table_new(1, 1, FALSE);
-            gtk_container_set_border_width(GTK_CONTAINER(table), 12);
-            gtk_table_set_col_spacings(GTK_TABLE(table), 12);
-            gtk_table_set_row_spacings(GTK_TABLE(table), 3);
+            /* create a grid which will be the widget inside */
+            grid = gtk_grid_new();
+            gtk_container_set_border_width(GTK_CONTAINER(grid), 12);
+            gtk_grid_set_column_spacing(GTK_GRID(grid), 6);
+            gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
             /* and to the notebook */
-            gtk_notebook_append_page(GTK_NOTEBOOK(notebook), table, gtk_label_new(_(prop_desc[i].name)));
+            gtk_notebook_append_page(GTK_NOTEBOOK(notebook), grid, gtk_label_new(_(prop_desc[i].name)));
             row = 0;
             continue;
         }
-        g_assert(table != NULL);
+        g_assert(grid != NULL);
 
         // name of the setting
         if (prop_desc[i].name != 0) {
@@ -610,14 +610,12 @@ static std::vector<std::unique_ptr<EditorAutoUpdate>> edit_properties_add_widget
                 label = gd_label_new_leftaligned(Printf("<b>%ms</b>", _(prop_desc[i].name)).c_str());
             else
                 label = gd_label_new_leftaligned(_(prop_desc[i].name));
-            gtk_table_attach(GTK_TABLE(table), label, 0, 1, row, row + 1,
-                             GtkAttachOptions(GTK_FILL | GTK_SHRINK),
-                             GtkAttachOptions(GTK_FILL | GTK_SHRINK), 0, 0);
+            gtk_grid_attach(GTK_GRID(grid), label, 0, row, 1, 1);
         }
         auto eau = std::make_unique<EditorAutoUpdate>(str, def_str, &prop_desc[i], cave_render_cb);
-        gtk_table_attach(GTK_TABLE(table), eau->widget, 1, 2, row, row + 1,
-                         GtkAttachOptions(GTK_FILL | GTK_EXPAND),
-                         GtkAttachOptions(GTK_FILL | (eau->expand_vertically ? GTK_EXPAND : GTK_SHRINK)), 0, 0);
+        gtk_grid_attach(GTK_GRID(grid), eau->widget, 1, row, 1, 1);
+        gtk_widget_set_hexpand(eau->widget, TRUE);
+        gtk_widget_set_vexpand(eau->widget, eau->expand_vertically);
 
         // if this is setting is for a c64 random generator fill, add an extra changed signal
         if (prop_desc[i].flags & GD_BD_PROBABILITY) {
@@ -1283,9 +1281,9 @@ drawing_area_motion_event(GtkWidget *widget, GdkEventMotion *event, gpointer dat
     int x, y, dx, dy;
     GdkModifierType state;
 
-    if (event->is_hint)
-        gdk_window_get_pointer(event->window, &x, &y, &state);
-    else {
+    if (event->is_hint) {
+        gdk_window_get_device_position(event->window, event->device, &x, &y, &state);
+    } else {
         x = event->x;
         y = event->y;
         state = GdkModifierType(event->state);
@@ -1984,35 +1982,6 @@ save_cave_png(GdkPixbuf *pixbuf) {
    this creates a pixbuf of the cave, and scales it down to fit the screen if needed.
    it is then presented to the user, with the option to save it in png */
 static void cave_overview(gboolean simple_view) {
-    /* view the RENDERED one, and the entire cave */
-    GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(*rendered_cave, *editor_cell_renderer, 0, 0, simple_view, true);
-
-    /* be careful not to use entire screen, there are window title and close button */
-    int sx = gdk_screen_get_width(gdk_screen_get_default()) - 64;
-    int sy = gdk_screen_get_height(gdk_screen_get_default()) - 128;
-    double fx, fy;
-    if (gdk_pixbuf_get_width(pixbuf) > sx)
-        fx = (double) sx / gdk_pixbuf_get_width(pixbuf);
-    else
-        fx = 1.0;
-    if (gdk_pixbuf_get_height(pixbuf) > sy)
-        fy = (double) sy / gdk_pixbuf_get_height(pixbuf);
-    else
-        fy = 1.0;
-    /* whichever is smaller */
-    if (fx < fy)
-        fy = fx;
-    if (fy < fx)
-        fx = fy;
-    /* if we have to make it smaller */
-    GdkPixbuf *scaled;
-    if (fx != 1.0 || fy != 1.0)
-        scaled = gdk_pixbuf_scale_simple(pixbuf, gdk_pixbuf_get_width(pixbuf) * fx, gdk_pixbuf_get_height(pixbuf) * fy, GDK_INTERP_BILINEAR);
-    else {
-        scaled = pixbuf;
-        g_object_ref(scaled);
-    }
-
     /* simple dialog with this image only */
     // TRANSLATORS: Title text capitalization in English
     GtkWidget *dialog = gtk_dialog_new_with_buttons(_("Cave Overview"), GTK_WINDOW(gd_editor_window), GTK_DIALOG_DESTROY_WITH_PARENT, NULL);
@@ -2021,6 +1990,29 @@ static void cave_overview(gboolean simple_view) {
     gtk_dialog_add_action_widget(GTK_DIALOG(dialog), button, 1);
     gtk_dialog_add_button(GTK_DIALOG(dialog), GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE);
     gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_CLOSE);
+    
+    /* create image. get screen size, and resize accordingly. */
+    gtk_widget_realize(dialog);
+    GdkDisplay *display = gtk_widget_get_display(dialog);
+    GdkMonitor *monitor = gdk_display_get_primary_monitor(display);
+    GdkRectangle geometry;
+    gdk_monitor_get_geometry(monitor, &geometry);
+
+    GdkPixbuf *pixbuf = gd_drawcave_to_pixbuf(*rendered_cave, *editor_cell_renderer, 0, 0, simple_view, true);
+    int sx = geometry.width - 64;
+    int sy = geometry.height - 128;
+    double fx, fy;
+    fx = std::min((double) sx / gdk_pixbuf_get_width(pixbuf), 1.0);
+    fy = std::min((double) sy / gdk_pixbuf_get_height(pixbuf), 1.0);
+    double sc = std::min(fx, fy);
+    /* if we have to make it smaller */
+    GdkPixbuf *scaled;
+    if (sc)
+        scaled = gdk_pixbuf_scale_simple(pixbuf, gdk_pixbuf_get_width(pixbuf) * sc, gdk_pixbuf_get_height(pixbuf) * sc, GDK_INTERP_BILINEAR);
+    else {
+        scaled = pixbuf;
+        g_object_ref(scaled);
+    }
 
     GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
     gtk_container_add(GTK_CONTAINER(content_area), gtk_image_new_from_pixbuf(scaled));
@@ -2084,23 +2076,24 @@ element_statistics_cb(GtkWidget *widget, gpointer data) {
     }
     
     // TRANSLATORS: Title text capitalization in English
-    GtkWidget * dialog = gtk_dialog_new_with_buttons(_("Element Statistics"), GTK_WINDOW(gd_editor_window),
+    GtkWidget *dialog = gtk_dialog_new_with_buttons(_("Element Statistics"), GTK_WINDOW(gd_editor_window),
                                                      GtkDialogFlags(0), GTK_STOCK_OK, GTK_RESPONSE_ACCEPT, NULL);
-    GtkWidget * table = gtk_table_new(0, 0, FALSE);
-    gtk_container_set_border_width(GTK_CONTAINER(table), 6);
-    gtk_table_set_row_spacings(GTK_TABLE(table), 6);
-    gtk_table_set_col_spacings(GTK_TABLE(table), 6);
+    gtk_window_set_resizable(GTK_WINDOW(dialog), FALSE);
+    GtkWidget *grid = gtk_grid_new();
+    gtk_container_set_border_width(GTK_CONTAINER(grid), 6);
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 12);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
     int row = 0;
-    gtk_table_attach(GTK_TABLE(table), gd_label_new_leftaligned(_("<b>Size of visible area</b>")), 0, 1, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
-    gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf("%d", size).c_str()), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
+    gtk_grid_attach(GTK_GRID(grid), gd_label_new_leftaligned(_("<b>Size of visible area</b>")), 0, row, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), gd_label_new_rightaligned(Printf("%d", size).c_str()), 1, row, 1, 1);
     row++;
     for (int i = 0; numwhat[i].what[0] != O_NONE; ++i) {
-        gtk_table_attach(GTK_TABLE(table), gd_label_new_leftaligned(Printf("<b>%ms</b>", visible_name_no_attribute(numwhat[i].what[0])).c_str()), 0, 1, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
-        gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf("%d", numwhat[i].num).c_str()), 1, 2, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
-        gtk_table_attach(GTK_TABLE(table), gd_label_new_rightaligned(Printf("%4.2f%%", 100.0*numwhat[i].num/size).c_str()), 2, 3, row, row+1, GTK_FILL, GTK_FILL, 0, 0);
+        gtk_grid_attach(GTK_GRID(grid), gd_label_new_leftaligned(Printf("<b>%ms</b>", visible_name_no_attribute(numwhat[i].what[0])).c_str()), 0, row, 1, 1);
+        gtk_grid_attach(GTK_GRID(grid), gd_label_new_rightaligned(Printf("%d", numwhat[i].num).c_str()), 1, row, 1, 1);
+        gtk_grid_attach(GTK_GRID(grid), gd_label_new_rightaligned(Printf("%4.2f%%", 100.0 * numwhat[i].num / size).c_str()), 2, row, 1, 1);
         row++;
     }
-    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), table);
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), grid);
     gtk_widget_show_all(dialog);
     gtk_dialog_run(GTK_DIALOG(dialog));
     gtk_widget_destroy(dialog);
@@ -2683,7 +2676,7 @@ save_html_cb(GtkWidget *widget, gpointer data) {
     /* saving if got filename */
     if (htmlname) {
         Logger l;
-        gd_save_html(htmlname, gd_editor_window, *caveset);
+        gd_save_html(htmlname, *caveset);
         gd_show_errors(l, _("Errors - Saving Gallery to File"));
         g_free(htmlname);
     }
@@ -2818,31 +2811,31 @@ new_cave_cb(GtkWidget *widget, gpointer data) {
     gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
     gtk_window_set_resizable(GTK_WINDOW(dialog), FALSE);
 
-    GtkWidget *table = gtk_table_new(0, 0, FALSE);
+    GtkWidget *grid = gtk_grid_new();
     GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
-    gtk_container_add(GTK_CONTAINER(content_area), table);
-    gtk_container_set_border_width(GTK_CONTAINER(table), 6);
-    gtk_table_set_row_spacings(GTK_TABLE(table), 6);
-    gtk_table_set_col_spacings(GTK_TABLE(table), 6);
+    gtk_container_add(GTK_CONTAINER(content_area), grid);
+    gtk_container_set_border_width(GTK_CONTAINER(grid), 6);
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 6);
 
     /* some properties - name */
-    gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(_("Name:")), 0, 1, 0, 1);
+    gtk_grid_attach(GTK_GRID(grid), gd_label_new_leftaligned(_("Name:")), 0, 0, 1, 1);
     GtkWidget *entry_name = gtk_entry_new();
     gtk_entry_set_activates_default(GTK_ENTRY(entry_name), TRUE);
     gtk_entry_set_text(GTK_ENTRY(entry_name), _("New cave"));
-    gtk_table_attach_defaults(GTK_TABLE(table), entry_name, 1, 2, 0, 1);
+    gtk_grid_attach(GTK_GRID(grid), entry_name, 1, 0, 1, 1);
 
     /* description */
-    gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(_("Description:")), 0, 1, 1, 2);
+    gtk_grid_attach(GTK_GRID(grid), gd_label_new_leftaligned(_("Description:")), 0, 1, 1, 1);
     GtkWidget *entry_desc = gtk_entry_new();
     gtk_entry_set_activates_default(GTK_ENTRY(entry_desc), TRUE);
-    gtk_table_attach_defaults(GTK_TABLE(table), entry_desc, 1, 2, 1, 2);
+    gtk_grid_attach(GTK_GRID(grid), entry_desc, 1, 1, 1, 1);
 
     /* intermission */
-    gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(_("Intermission:")), 0, 1, 2, 3);
+    gtk_grid_attach(GTK_GRID(grid), gd_label_new_leftaligned(_("Intermission:")), 0, 2, 1, 1);
     GtkWidget *intermission_check = gtk_check_button_new();
     gtk_widget_set_tooltip_text(intermission_check, _("Intermission caves are usually small and fast caves, which are not required to be solved. The player will not lose a life if he is not successful. The game always proceeds to the next cave. If you set this check box, the size of the cave will also be set to 20x12, as that is the standard size for intermissions."));
-    gtk_table_attach_defaults(GTK_TABLE(table), intermission_check, 1, 2, 2, 3);
+    gtk_grid_attach(GTK_GRID(grid), intermission_check, 1, 2, 1, 1);
 
     gtk_widget_show_all(dialog);
     if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
@@ -3204,7 +3197,7 @@ setup_caveset_title_image_cb(GtkWidget *widget, gpointer data) {
     gtk_container_add(GTK_CONTAINER(frame), image);
 
     setup_caveset_title_image_load_image(image);
-    GtkWidget *bbox = gtk_hbutton_box_new();
+    GtkWidget *bbox = gtk_button_box_new(GTK_ORIENTATION_HORIZONTAL);
     gtk_box_pack_start(GTK_BOX(content_area), bbox, TRUE, TRUE, 3);
     GtkWidget *setbutton = gtk_button_new_with_mnemonic(_("Load _image"));
     GtkWidget *settilebutton = gtk_button_new_with_mnemonic(_("Load _tile"));

@@ -43,8 +43,8 @@ msgid "Select Key"
 msgstr "Taste auswählen"
 
 #: src/gtk/gtkuisettings.cpp:180
-msgid "Press key for action:"
-msgstr "Taste drücken für die Aktion:"
+msgid "Press key for action: <b>%s</b>"
+msgstr "Taste drücken für die Aktion: <b>%s</b>"
 
 #: src/gtk/gtkuisettings.cpp:205
 #, c-format

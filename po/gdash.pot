@@ -44,7 +44,7 @@ msgid "Select Key"
 msgstr ""
 
 #: src/gtk/gtkuisettings.cpp:180
-msgid "Press key for action:"
+msgid "Press key for action: <b>%s</b>"
 msgstr ""
 
 #: src/gtk/gtkuisettings.cpp:205

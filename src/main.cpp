@@ -184,7 +184,7 @@ int main(int argc, char *argv[]) {
     /* see if generating a gallery. */
     /* but only if there are any caves at all. */
     if (caveset.has_caves() && gallery_filename)
-        gd_save_html(gallery_filename, NULL, caveset);
+        gd_save_html(gallery_filename, caveset);
 
     /* see if generating a BDCFF plain text cave dump. */
     /* but only if there are any caves at all. */

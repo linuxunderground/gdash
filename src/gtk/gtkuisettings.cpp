@@ -157,14 +157,10 @@ void SettingsWindow::keysim_button_clicked_cb(GtkWidget *button, gpointer data) 
     GtkWidget *dialog = gtk_dialog_new_with_buttons(_("Select Key"), GTK_WINDOW(gtk_widget_get_toplevel(button)),
                         GTK_DIALOG_MODAL,
                         GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
-    GtkWidget *table = gtk_table_new(1, 1, FALSE);
-    gtk_table_set_row_spacings(GTK_TABLE(table), 6);
-    gtk_table_set_col_spacings(GTK_TABLE(table), 6);
-    gtk_container_set_border_width(GTK_CONTAINER(table), 6);
     GtkWidget *content_area = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
-    gtk_container_add(GTK_CONTAINER(content_area), table);
-    gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(_("Press key for action:")), 0, 1, 0, 1);
-    gtk_table_attach_defaults(GTK_TABLE(table), gd_label_new_leftaligned(Printf("<b>%s</b>", what_for).c_str()), 0, 1, 1, 2);
+    gtk_container_set_border_width(GTK_CONTAINER(content_area), 6);
+    GtkWidget *label = gd_label_new_leftaligned(Printf(_("Press key for action: <b>%s</b>"), what_for).c_str());
+    gtk_container_add(GTK_CONTAINER(content_area), label);
     g_signal_connect(G_OBJECT(dialog), "key_press_event", G_CALLBACK(keysim_button_keypress_event), dialog);
 
     gtk_window_set_resizable(GTK_WINDOW(dialog), FALSE);
@@ -296,24 +292,24 @@ bool SettingsWindow::do_settings_dialog(Setting *settings, PixbufFactory &pf) {
 #endif
 
     int row = 0;
-    GtkWidget *table = NULL;
+    GtkWidget *grid = NULL;
     for (unsigned i = 0; settings[i].name != NULL; i++) {
         GtkWidget *widget = NULL;
 
         switch (settings[i].type) {
             case TypePage:
-                table = gtk_table_new(1, 1, FALSE);
-                gtk_container_set_border_width(GTK_CONTAINER(table), 9);
-                gtk_table_set_row_spacings(GTK_TABLE(table), 6);
-                gtk_table_set_col_spacings(GTK_TABLE(table), 12);
-                gtk_notebook_append_page(GTK_NOTEBOOK(notebook), table, gd_label_new_leftaligned(_(settings[i].name)));
+                grid = gtk_grid_new();
+                gtk_container_set_border_width(GTK_CONTAINER(grid), 9);
+                gtk_grid_set_row_spacing(GTK_GRID(grid), 9);
+                gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
+                gtk_notebook_append_page(GTK_NOTEBOOK(notebook), grid, gd_label_new_leftaligned(_(settings[i].name)));
                 row = 0;
                 break;
 
             case TypeBoolean:
                 widget = gtk_check_button_new();
                 gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(widget), *(bool *)settings[i].var);
-                gtk_table_attach(GTK_TABLE(table), widget, 1, 2, row, row + 1, GtkAttachOptions(GTK_EXPAND | GTK_FILL), GtkAttachOptions(0), 0, 0);
+                gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
                 g_signal_connect(G_OBJECT(widget), "toggled", G_CALLBACK(SettingsWindow::bool_toggle), &settings[i]);
                 break;
 
@@ -321,14 +317,14 @@ bool SettingsWindow::do_settings_dialog(Setting *settings, PixbufFactory &pf) {
                 widget = gtk_spin_button_new_with_range(0, 100, 5);
                 gtk_spin_button_set_value(GTK_SPIN_BUTTON(widget), *(int *)settings[i].var);
                 g_signal_connect(G_OBJECT(widget), "value-changed", G_CALLBACK(SettingsWindow::int_change), &settings[i]);
-                gtk_table_attach(GTK_TABLE(table), widget, 1, 2, row, row + 1, GtkAttachOptions(GTK_EXPAND | GTK_FILL), GtkAttachOptions(0), 0, 0);
+                gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
                 break;
 
             case TypeInteger:
                 widget = gtk_spin_button_new_with_range(settings[i].min, settings[i].max, 1);
                 gtk_spin_button_set_value(GTK_SPIN_BUTTON(widget), *(int *)settings[i].var);
                 g_signal_connect(G_OBJECT(widget), "value-changed", G_CALLBACK(SettingsWindow::int_change), &settings[i]);
-                gtk_table_attach(GTK_TABLE(table), widget, 1, 2, row, row + 1, GtkAttachOptions(GTK_EXPAND | GTK_FILL), GtkAttachOptions(0), 0, 0);
+                gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
                 break;
 
             case TypeTheme:
@@ -337,20 +333,21 @@ bool SettingsWindow::do_settings_dialog(Setting *settings, PixbufFactory &pf) {
                 widget = SettingsWindow::combo_box_new_from_stringv(settings[i].stringv);
                 gtk_combo_box_set_active(GTK_COMBO_BOX(widget), *(int *)settings[i].var);
                 g_signal_connect(G_OBJECT(widget), "changed", G_CALLBACK(SettingsWindow::stringv_change), &settings[i]);
-                gtk_table_attach(GTK_TABLE(table), widget, 1, 2, row, row + 1, GtkAttachOptions(GTK_EXPAND | GTK_FILL), GtkAttachOptions(0), 0, 0);
+                gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
                 break;
 
             case TypeKey:
                 widget = gd_keysim_button(&settings[i]);
-                gtk_table_attach(GTK_TABLE(table), widget, 1, 2, row, row + 1, GtkAttachOptions(GTK_EXPAND | GTK_FILL), GtkAttachOptions(0), 0, 0);
+                gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
                 break;
         }
 
         if (widget) {
+            gtk_widget_set_hexpand(widget, TRUE);
             gtk_widget_set_tooltip_text(widget, _(settings[i].description));
             g_object_set_data(G_OBJECT(widget), GDASH_RESTAT_BOOL, &request_restart);
             GtkWidget *label = gd_label_new_leftaligned(_(settings[i].name));
-            gtk_table_attach(GTK_TABLE(table), label, 0, 1, row, row + 1, GtkAttachOptions(GTK_EXPAND | GTK_FILL), GtkAttachOptions(0), 0, 0);
+            gtk_grid_attach(GTK_GRID(grid), label, 0, row, 1, 1);
             gtk_label_set_mnemonic_widget(GTK_LABEL(label), widget);
         }
         

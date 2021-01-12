@@ -25,9 +25,7 @@
 
 #include "config.h"
 
-#include <gtk/gtk.h>
-
 class CaveSet;
-void gd_save_html(char *htmlname, GtkWidget *window, CaveSet &caveset);
+void gd_save_html(char *htmlname, CaveSet &caveset);
 
 #endif
