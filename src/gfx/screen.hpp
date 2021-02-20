@@ -133,6 +133,17 @@ public:
 
     virtual void draw_particle_set(int dx, int dy, ParticleSet const &ps) {}
 
+    /** 
+     * Tell the graphics system to accept text input;
+     * mainly used for SDL. See https://wiki.libsdl.org/SDL_StartTextInput
+     */
+    virtual void start_text_input() {}
+    
+    /**
+     * See start_text_input.
+     */
+    virtual void stop_text_input() {}
+
     /**
      * Returns if the screen is double buffered, which means that everything must be redrawn
      * before flipping. */

@@ -44,8 +44,12 @@ public:
     InputTextActivity(App *app, char const *title_line, const char *default_text, std::unique_ptr<Command1Param<std::string>> command_when_successful);
     ~InputTextActivity();
     virtual void keypress_event(KeyCode keycode, int gfxlib_keycode);
+    virtual void textinput_event(char *appendtext);
+    virtual void textediting_event(char *overwritetext);
     virtual void redraw_event(bool full) const;
     virtual void timer_event(int ms_elapsed);
+    virtual void shown_event();
+    virtual void hidden_event();
 
 private:
     std::string title;

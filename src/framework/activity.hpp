@@ -87,6 +87,21 @@ private:
      */
     virtual void keypress_event(KeyCode keycode, int gfxlib_keycode) {}
     
+    
+    /**
+     * Text input, to be appended to the current input.
+     * This is mainly SDL-specific.
+     * @param appendtext UTF-8 text.
+     */
+    virtual void textinput_event(char *appendtext) {}
+    
+    /**
+     * Text input, to overwrite the current input.
+     * This is mainly SDL-specific.
+     * @param overwritetext UTF-8 text.
+     */
+    virtual void textediting_event(char *overwritetext) {}
+    
     /**
      * Called by the App to request the topmost Activity to redraw the screen.
      * The state of the Activity should not change, as it may be called any time.
@@ -100,7 +115,7 @@ private:
      * of the App. The Activity can perform some post-initialization, it may even
      * pop itself. The Command
      * objects enqueued in this event will be executed when the Activity is already
-     * in the stack, so new activities they may create will be above it in the stack.
+     * in the stack, so new activities they may create will be above in the stack.
      * An activity will only receive one pushed_event() in its lifetime. */
     virtual void pushed_event() {}
     
@@ -114,7 +129,7 @@ private:
     /**
      * Called by the App when the Activity is occluded by a new one. May free some
      * resources, for example, to be reacquired later, when the Acitivity becomes
-     * topmost again. An activity may be sent many shown_event()-s in its lifetime. */
+     * topmost again. An activity may receive many hidden_event()-s in its lifetime. */
     virtual void hidden_event() {}
 
 protected:

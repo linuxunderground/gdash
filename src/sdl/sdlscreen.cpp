@@ -93,3 +93,12 @@ std::unique_ptr<Pixmap> SDLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, b
     SDL_Surface *newsurface = SDL_ConvertSurface(sdlpb.get_surface(), surface->format, 0);
     return std::make_unique<SDLPixmap>(newsurface);
 }
+
+void SDLScreen::start_text_input() {
+    SDL_StartTextInput();
+}
+
+void SDLScreen::stop_text_input() {
+    SDL_StopTextInput();
+}
+

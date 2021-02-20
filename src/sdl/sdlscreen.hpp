@@ -45,6 +45,9 @@ public:
     virtual bool must_redraw_all_before_flip() const;
     virtual void flip();
     virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
+
+    virtual void start_text_input() override;
+    virtual void stop_text_input() override;
 };
 
 

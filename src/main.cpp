@@ -319,6 +319,7 @@ restart_from_here:
     g_free(gallery_filename);
     g_free(gd_html_stylesheet_filename);
     g_free(gd_html_favicon_filename);
+    g_free(text_dump_filename);
     g_free(png_filename);
     g_free(png_size);
     g_free(save_gds_name);

@@ -397,7 +397,7 @@ void App::keypress_event(Activity::KeyCode keycode, int gfxlib_keycode) {
             break;
         case F10:
             /* f10 is reserved for the menu in the gtk version. do not pass to the activity,
-             * if we may get this somehow. */
+             * if we get this somehow. */
             break;
         case F11:
             /* fullscreen switch. do not pass to the app. */

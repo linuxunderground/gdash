@@ -83,12 +83,27 @@ void InputTextActivity::keypress_event(KeyCode keycode, int gfxlib_keycode) {
             app->enqueue_command(std::make_unique<PopActivityCommand>(app));
             break;
         default:
-            if (keycode >= ' ') {
-                g_string_append_unichar(text, keycode);
-                queue_redraw();
-            }
             break;
     }
+}
+
+
+void InputTextActivity::textinput_event(char *appendtext) {
+    g_string_append(text, appendtext);
+    queue_redraw();
+}
+
+void InputTextActivity::textediting_event(char *overwritetext) {
+    g_string_assign(text, overwritetext);
+    queue_redraw();
+}
+
+void InputTextActivity::shown_event() {
+    app->screen->start_text_input();
+}    
+    
+void InputTextActivity::hidden_event() {
+    app->screen->stop_text_input();
 }
 
 

@@ -185,7 +185,7 @@ public:
     void draw_window(int rx, int ry, int rw, int rh);
     /** Draw scrollbar. */
     void draw_scrollbar(int min, int current, int max);
-
+    
     /* customizable ui features */
     /** Create a file selection dialog, and when the user accepts
      * the selection, parametrize the command with the name of the file and execute it.
@@ -263,6 +263,22 @@ public:
     /** To be called when the user closes the window of the game. The quit_event_command
      * set via the set_quit_event_command() will be executed. */
     void quit_event();
+    
+    /**
+     * Pass the event to the topmost activity.
+     */
+    void textinput_event(char *appendtext) {
+        if (have_activity())
+            topmost_activity().textinput_event(appendtext);
+    }
+    
+    /**
+     * Pass the event to the topmost activity.
+     */
+    void textediting_event(char *overwritetext) {
+        if (have_activity())
+            topmost_activity().textediting_event(overwritetext);
+    }
 
     /* handling activities and commands */
     /** Push a newly allocated activity on the top of the activity stack.
@@ -322,11 +338,6 @@ private:
         return !running_activities.empty();
     }
     
-    /** Returns the topmost activity. This is the one processing events. */
-    Activity & topmost_activity() const {
-        return *running_activities.top();
-    }
-    
     /** The commands to be executed after the processing of the events. */
     std::queue<std::unique_ptr<Command>> command_queue;
     
@@ -347,6 +358,11 @@ protected:
      * there are no activities left; if so, call the no_activity_command.
      * To be used by the App and descendants. */
     void process_commands();
+    
+    /** Returns the topmost activity. This is the one processing events. */
+    Activity & topmost_activity() const {
+        return *running_activities.top();
+    }
 };
 
 #endif

@@ -130,7 +130,7 @@ private:
 };
 
 
-static void run_the_app(App &the_app, NextAction &na) {
+static void run_the_app(SDLApp &the_app, NextAction &na) {
     /* for the sdltimer based timing */
     int const timer_ms = gd_fine_scroll ? 20 : 40;
     SDL_TimerID timer_id;
@@ -187,6 +187,12 @@ static void run_the_app(App &the_app, NextAction &na) {
                     break;
                 case SDL_KEYUP:
                     the_app.gameinput->keyrelease(ev.key.keysym.sym);
+                    break;
+                case SDL_TEXTINPUT:
+                    the_app.textinput_event(ev.text.text);
+                    break;
+                case SDL_TEXTEDITING:
+                    the_app.textediting_event(ev.edit.text);
                     break;
                 case SDL_WINDOWEVENT:
                     if (ev.window.event == SDL_WINDOWEVENT_EXPOSED)
