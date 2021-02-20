@@ -67,6 +67,17 @@ static MY_PFNGLUNIFORM2FPROC my_glUniform2f = 0;
 static MY_PFNGETSHADERINFOLOGPROC my_glGetShaderInfoLog = 0;
 
 
+void SDLOGLScreen::glDeleteProgram_wrapper(GLuint program) {
+    if (program)
+        my_glDeleteProgram(program);
+}
+
+void SDLOGLScreen::glDeleteShader_wrapper(GLuint shader) {
+    if (shader)
+        my_glDeleteShader(shader);
+}
+
+
 void * my_glGetProcAddress(char const *name) {
     void *ptr = SDL_GL_GetProcAddress(name);
     if (ptr)
@@ -77,32 +88,21 @@ void * my_glGetProcAddress(char const *name) {
 }
 
 
-SDLNewOGLScreen::SDLNewOGLScreen(PixbufFactory &pixbuf_factory)
+SDLOGLScreen::SDLOGLScreen(PixbufFactory &pixbuf_factory)
  : SDLAbstractScreen(pixbuf_factory) {
     shader_support = false;
     timed_flips = false;
     oglscaling = 1;
-
-    glprogram = 0;
-    texture = 0;
-    
-    window = nullptr;
-    context = nullptr;
 }
 
 
-SDLNewOGLScreen::~SDLNewOGLScreen() {
-    uninit();
-}
-
-
-void SDLNewOGLScreen::set_properties(int scaling_factor_, GdScalingType scaling_type_, bool pal_emulation_) {
+void SDLOGLScreen::set_properties(int scaling_factor_, GdScalingType scaling_type_, bool pal_emulation_) {
     oglscaling = scaling_factor_;
     /* the other two are not used by this screen implementation */
 }
 
 
-std::unique_ptr<Pixmap> SDLNewOGLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
+std::unique_ptr<Pixmap> SDLOGLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
     SDL_Surface *to_copy = static_cast<SDLPixbuf const &>(pb).get_surface();
     SDL_Surface *newsurface = SDL_CreateRGBSurface(0, to_copy->w, to_copy->h, 32,
                               surface->format->Rmask, surface->format->Gmask, surface->format->Bmask, surface->format->Amask);
@@ -111,17 +111,17 @@ std::unique_ptr<Pixmap> SDLNewOGLScreen::create_pixmap_from_pixbuf(Pixbuf const 
 }
 
 
-void SDLNewOGLScreen::set_title(char const *title) {
-    SDL_SetWindowTitle(window, title);
+void SDLOGLScreen::set_title(char const *title) {
+    SDL_SetWindowTitle(window.get(), title);
 }
 
 
-bool SDLNewOGLScreen::has_timed_flips() const {
+bool SDLOGLScreen::has_timed_flips() const {
     return timed_flips;
 }
 
 
-void SDLNewOGLScreen::set_texture_bilinear(bool bilinear) {
+void SDLOGLScreen::set_texture_bilinear(bool bilinear) {
     if (bilinear) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -132,8 +132,8 @@ void SDLNewOGLScreen::set_texture_bilinear(bool bilinear) {
 }
 
 
-void SDLNewOGLScreen::start_element(GMarkupParseContext *context, const gchar *element_name, const gchar **attribute_names, const gchar **attribute_values, gpointer user_data, GError **error) {
-    SDLNewOGLScreen *dis = static_cast<SDLNewOGLScreen *>(user_data);
+void SDLOGLScreen::start_element(GMarkupParseContext *context, const gchar *element_name, const gchar **attribute_names, const gchar **attribute_values, gpointer user_data, GError **error) {
+    SDLOGLScreen *dis = static_cast<SDLOGLScreen *>(user_data);
     dis->shadertext = "";
 
     for (unsigned i = 0; attribute_names[i] != NULL; ++i) {
@@ -166,8 +166,8 @@ static void log_shader_log(GLuint shd) {
 }
 
 
-void SDLNewOGLScreen::end_element(GMarkupParseContext *context, const gchar *element_name, gpointer user_data, GError **error) {
-    SDLNewOGLScreen *dis = static_cast<SDLNewOGLScreen *>(user_data);
+void SDLOGLScreen::end_element(GMarkupParseContext *context, const gchar *element_name, gpointer user_data, GError **error) {
+    SDLOGLScreen *dis = static_cast<SDLOGLScreen *>(user_data);
 
     if (g_str_equal(element_name, "vertex")) {
         GLuint shd = my_glCreateShader(GL_VERTEX_SHADER);
@@ -177,11 +177,9 @@ void SDLNewOGLScreen::end_element(GMarkupParseContext *context, const gchar *ele
         log_shader_log(shd);
         if (glGetError() != 0)
             throw std::runtime_error("vertex shader cannot be compiled");
-        my_glAttachShader(dis->glprogram, shd);
-        dis->shaders.push_back(shd);
-    }
-
-    if (g_str_equal(element_name, "fragment")) {
+        my_glAttachShader(dis->glprogram.get(), shd);
+        dis->shaders.emplace_back(shd);
+    } else if (g_str_equal(element_name, "fragment")) {
         GLuint shd = my_glCreateShader(GL_FRAGMENT_SHADER);
         char const *source = dis->shadertext.c_str();
         my_glShaderSource(shd, 1, &source, 0);
@@ -190,30 +188,33 @@ void SDLNewOGLScreen::end_element(GMarkupParseContext *context, const gchar *ele
         log_shader_log(shd);
         if (glGetError() != 0)
             throw std::runtime_error("fragment shader cannot be compiled");
-        my_glAttachShader(dis->glprogram, shd);
-        dis->shaders.push_back(shd);
+        my_glAttachShader(dis->glprogram.get(), shd);
+        dis->shaders.emplace_back(shd);
     }
 
 }
 
 
-void SDLNewOGLScreen::text(GMarkupParseContext *context, const gchar *text, gsize text_len, gpointer user_data, GError **error) {
-    SDLNewOGLScreen *dis = static_cast<SDLNewOGLScreen *>(user_data);
+void SDLOGLScreen::text(GMarkupParseContext *context, const gchar *text, gsize text_len, gpointer user_data, GError **error) {
+    SDLOGLScreen *dis = static_cast<SDLOGLScreen *>(user_data);
     dis->shadertext += std::string(text, text+text_len);
 }
 
 
-void SDLNewOGLScreen::configure_size() {
-    uninit();
+void SDLOGLScreen::configure_size() {
+    texture.reset();
+    shaders.clear();
+    glprogram.reset();
+    surface.reset();
+    context.reset();
+    window.reset();
 
     /* init screen */
     if (!SDL_WasInit(SDL_INIT_VIDEO))
         SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     /* create buffer */
-    surface = SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask);
-    Uint32 col = SDL_MapRGB(surface->format, 0, 0, 0);
-    SDL_FillRect(surface, NULL, col);
+    surface.reset(SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask));
 
     /* create screen */
     SDL_GL_SetAttribute(SDL_GL_RED_SIZE,   5);
@@ -226,22 +227,22 @@ void SDLNewOGLScreen::configure_size() {
     SDL_GL_SetSwapInterval(-1);
 
     if (gd_fullscreen)
-        window = SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w * oglscaling, h * oglscaling, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
+        window.reset(SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w * oglscaling, h * oglscaling, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN));
     else
-        window = SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w * oglscaling, h * oglscaling, SDL_WINDOW_OPENGL);
+        window.reset(SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w * oglscaling, h * oglscaling, SDL_WINDOW_OPENGL));
     if (!window)
         throw ScreenConfigureException("cannot initialize sdl video");
-    context = SDL_GL_CreateContext(window);
+    context.reset(SDL_GL_CreateContext(window.get()));
 
     /* do not show mouse cursor */
     SDL_ShowCursor(SDL_DISABLE);
     /* warp mouse pointer so cursor cannot be seen, if the above call did nothing for some reason */
-    SDL_WarpMouseInWindow(window, w - 1, h - 1);
+    SDL_WarpMouseInWindow(window.get(), w - 1, h - 1);
 
     /* icon & title */
     SDL_RWops *rwop = SDL_RWFromConstMem(Screen::gdash_icon_32_png, Screen::gdash_icon_32_size);
     SDL_Surface *icon = IMG_Load_RW(rwop, 1);  // 1 = automatically closes rwop
-    SDL_SetWindowIcon(window, icon);
+    SDL_SetWindowIcon(window.get(), icon);
     SDL_FreeSurface(icon);
     set_title("GDash");
 
@@ -276,8 +277,12 @@ void SDLNewOGLScreen::configure_size() {
      * we are using the fixed pipeline, not a shader */
     glEnable(GL_TEXTURE_2D);
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
+    {
+        GLuint newtexture;
+        glGenTextures(1, &newtexture);
+        texture.reset(newtexture);
+    }
+    glBindTexture(GL_TEXTURE_2D, texture.get());
     set_texture_bilinear(false);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
@@ -304,7 +309,7 @@ void SDLNewOGLScreen::configure_size() {
         && my_glDetachShader && my_glLinkProgram && my_glGetUniformLocation
         && my_glUniform1f && my_glUniform2f;
 
-    glprogram = 0;
+    glprogram.reset();
     if (shader_support) {
         gd_debug("have shader support");
         const GLubyte *glsl_version = glGetString(MY_GL_SHADING_LANGUAGE_VERSION);
@@ -315,7 +320,7 @@ void SDLNewOGLScreen::configure_size() {
     if (shader_support && gd_shader != "") {
         try {
             gd_debug("loading shader %s", gd_shader);
-            glprogram = my_glCreateProgram();
+            glprogram.reset(my_glCreateProgram());
 
             /* load file */
             gchar *programtext = NULL;
@@ -340,11 +345,11 @@ void SDLNewOGLScreen::configure_size() {
             if (!success)
                 throw std::runtime_error("cannot parse shader file markup");
 
-            my_glLinkProgram(glprogram);
+            my_glLinkProgram(glprogram.get());
             if (glGetError() != 0) {
                 throw std::runtime_error("shader program cannot be linked");
             }
-            my_glUseProgram(glprogram);
+            my_glUseProgram(glprogram.get());
             if (glGetError() != 0)
                 throw std::runtime_error("shader program cannot be used");
             /* configure the program with sizes */
@@ -364,10 +369,8 @@ void SDLNewOGLScreen::configure_size() {
  * @param name The name of the variable.
  * @param value The new value of the variable.
  */
-void SDLNewOGLScreen::set_uniform_float(char const *name, GLfloat value) {
-    if (glprogram == 0)
-        return;
-    GLint location = my_glGetUniformLocation(glprogram, name);
+void SDLOGLScreen::set_uniform_float(char const *name, GLfloat value) {
+    GLint location = my_glGetUniformLocation(glprogram.get(), name);
     if (location != -1)  /* if such variable exists */
         my_glUniform1f(location, value);
 }
@@ -378,40 +381,14 @@ void SDLNewOGLScreen::set_uniform_float(char const *name, GLfloat value) {
  * @param name The name of the variable.
  * @param value The new value of the variable.
  */
-void SDLNewOGLScreen::set_uniform_2float(char const *name, GLfloat value1, GLfloat value2) {
-    if (glprogram == 0)
-        return;
-    GLint location = my_glGetUniformLocation(glprogram, name);
+void SDLOGLScreen::set_uniform_2float(char const *name, GLfloat value1, GLfloat value2) {
+    GLint location = my_glGetUniformLocation(glprogram.get(), name);
     if (location != -1)  /* if such variable exists */
         my_glUniform2f(location, value1, value2);
 }
 
 
-void SDLNewOGLScreen::uninit() {
-    if (texture != 0)
-        glDeleteTextures(1, &texture);
-    texture = 0;
-    /* delete shaders and program */
-    while (!shaders.empty()) {
-        my_glDeleteShader(shaders.back());
-        shaders.pop_back();
-    }
-    if (glprogram != 0)
-        my_glDeleteProgram(glprogram);
-    glprogram = 0;
-    /* delete sdl stuff */
-    if (surface != NULL)
-        SDL_FreeSurface(surface);
-    surface = NULL;
-    if (context != NULL)
-        SDL_GL_DeleteContext(context);
-    context = NULL;
-    if (window)
-        SDL_DestroyWindow(window);
-    window = NULL;
-}
-
-void SDLNewOGLScreen::flip() {
+void SDLOGLScreen::flip() {
     glClear(GL_COLOR_BUFFER_BIT);
 
     /* copy the surface to the video card as the texture (one and only texture we use) */
@@ -423,7 +400,7 @@ void SDLNewOGLScreen::flip() {
      * so better make everything rgba. */
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, surface->pixels);
     /* seed the rng */
-    if (glprogram != 0) {
+    if (glprogram) {
         /* now configure the shader with some sizes and coordinates */
         set_uniform_float("randomSeed", g_random_double());
 
@@ -448,5 +425,5 @@ void SDLNewOGLScreen::flip() {
     glTexCoord2f(1, 1); glVertex2f(w * oglscaling, h * oglscaling);
     glEnd();
 
-    SDL_GL_SwapWindow(window);
+    SDL_GL_SwapWindow(window.get());
 }

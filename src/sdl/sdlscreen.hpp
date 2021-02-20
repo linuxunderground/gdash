@@ -40,11 +40,11 @@ private:
 
 public:
     SDLScreen(PixbufFactory &pixbuf_factory): SDLAbstractScreen(pixbuf_factory) {}
-    virtual void configure_size();
-    virtual void set_title(char const *title);
-    virtual bool must_redraw_all_before_flip() const;
-    virtual void flip();
-    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
+    virtual void configure_size() override;
+    virtual void set_title(char const *title) override;
+    virtual bool must_redraw_all_before_flip() const override;
+    virtual void flip() override;
+    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const override;
 
     virtual void start_text_input() override;
     virtual void stop_text_input() override;

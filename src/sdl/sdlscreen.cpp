@@ -46,7 +46,7 @@ void SDLScreen::configure_size() {
         SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     /* create screen */
-    surface = SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask);
+    surface.reset(SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask));
     if (gd_fullscreen)
         window.reset(SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 0, 0, SDL_WINDOW_FULLSCREEN_DESKTOP));
     else
@@ -89,8 +89,8 @@ void SDLScreen::flip() {
 
 
 std::unique_ptr<Pixmap> SDLScreen::create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const {
-    SDLPixbuf const &sdlpb = static_cast<SDLPixbuf const &>(pb);
-    SDL_Surface *newsurface = SDL_ConvertSurface(sdlpb.get_surface(), surface->format, 0);
+    SDL_Surface *to_copy = static_cast<SDLPixbuf const &>(pb).get_surface();
+    SDL_Surface *newsurface = SDL_ConvertSurface(to_copy, surface->format, 0);
     return std::make_unique<SDLPixmap>(newsurface);
 }
 

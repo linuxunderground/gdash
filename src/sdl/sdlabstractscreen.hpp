@@ -53,15 +53,15 @@ public:
 
 class SDLAbstractScreen: public Screen {
 protected:
-    SDL_Surface *surface;   /* owned by the renderer */
+    std::unique_ptr<SDL_Surface, Deleter<SDL_Surface, SDL_FreeSurface>> surface;
 
 public:
-    SDLAbstractScreen(PixbufFactory &pixbuf_factory): Screen(pixbuf_factory), surface(NULL) {}
-    virtual void fill_rect(int x, int y, int w, int h, const GdColor &c);
-    virtual void blit(Pixmap const &src, int dx, int dy) const;
-    virtual void set_clip_rect(int x1, int y1, int w, int h);
-    virtual void remove_clip_rect();
-    virtual void draw_particle_set(int dx, int dy, ParticleSet const &ps);
+    SDLAbstractScreen(PixbufFactory &pixbuf_factory): Screen(pixbuf_factory) {}
+    virtual void fill_rect(int x, int y, int w, int h, const GdColor &c) override;
+    virtual void blit(Pixmap const &src, int dx, int dy) const override;
+    virtual void set_clip_rect(int x1, int y1, int w, int h) override;
+    virtual void remove_clip_rect() override;
+    virtual void draw_particle_set(int dx, int dy, ParticleSet const &ps) override;
 };
 
 #endif

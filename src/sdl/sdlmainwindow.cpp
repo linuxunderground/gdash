@@ -271,7 +271,7 @@ void gd_main_window_sdl_run(CaveSet *caveset, NextAction &na, bool opengl) {
     SDLPixbufFactory pf;
     std::unique_ptr<Screen> screen;
     if (opengl)
-        screen = std::make_unique<SDLNewOGLScreen>(pf);
+        screen = std::make_unique<SDLOGLScreen>(pf);
     else
         screen = std::make_unique<SDLScreen>(pf);
 
@@ -290,8 +290,7 @@ void gd_main_window_sdl_run(CaveSet *caveset, NextAction &na, bool opengl) {
 }
 
 
-/** @todo opengl törölni */
-void gd_main_window_sdl_run_a_game(std::unique_ptr<GameControl> game, bool opengl) {
+void gd_main_window_sdl_run_a_game(std::unique_ptr<GameControl> game) {
     SDLPixbufFactory pf;
     SDLScreen screen(pf);
 

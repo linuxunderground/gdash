@@ -45,10 +45,9 @@ class GameControl;
 class SDLInmemoryScreen: public SDLAbstractScreen {
 public:
     SDLInmemoryScreen(PixbufFactory &pixbuf_factory) : SDLAbstractScreen(pixbuf_factory) {}
-    virtual void set_title(char const *);
-    virtual void configure_size();
-    ~SDLInmemoryScreen();
-    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const;
+    virtual void set_title(char const *) override;
+    virtual void configure_size() override;
+    virtual std::unique_ptr<Pixmap> create_pixmap_from_pixbuf(Pixbuf const &pb, bool keep_alpha) const override;
 
     Pixbuf const *create_pixbuf_screenshot() const;
     void save(char const *filename);
