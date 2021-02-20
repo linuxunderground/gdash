@@ -85,6 +85,9 @@ SDLNewOGLScreen::SDLNewOGLScreen(PixbufFactory &pixbuf_factory)
 
     glprogram = 0;
     texture = 0;
+    
+    window = nullptr;
+    context = nullptr;
 }
 
 
