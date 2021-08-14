@@ -210,7 +210,7 @@ gboolean gd_sound_init(unsigned int bufsize) {
     if (!gd_sound_enabled)
         return TRUE;
 
-    if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) {
+    if (SDL_Init(SDL_INIT_AUDIO) < 0) {
         gd_message(SDL_GetError());
         return FALSE;
     }

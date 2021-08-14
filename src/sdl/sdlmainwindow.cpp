@@ -133,8 +133,7 @@ private:
 static void run_the_app(SDLApp &the_app, NextAction &na) {
     /* for the sdltimer based timing */
     int const timer_ms = gd_fine_scroll ? 20 : 40;
-    SDL_TimerID timer_id;
-    bool timer_installed = false;
+    SDL_TimerID timer_id = 0;
     /* for the screen based timing */
     Uint32 ticks_now = SDL_GetTicks(), ticks_last = SDL_GetTicks();
     enum { average_time_frame = 25 };
@@ -142,7 +141,7 @@ static void run_the_app(SDLApp &the_app, NextAction &na) {
     unsigned move_index = 0;
 
     if (!SDL_WasInit(SDL_INIT_TIMER))
-        SDL_InitSubSystem(SDL_INIT_TIMER);
+        SDL_Init(SDL_INIT_TIMER);
 
     /* if screen reports we can use it for timing, measure the number of
      * milliseconds each refresh takes */
@@ -154,9 +153,7 @@ static void run_the_app(SDLApp &the_app, NextAction &na) {
 
     if (!use_screen_timing) {
         timer_id = SDL_AddTimer(timer_ms, timer_callback, NULL);
-        timer_installed = true;
     }
-
 
     the_app.set_no_activity_command(std::make_unique<SetNextActionCommandSDL>(&the_app, na, Quit));
 
@@ -166,7 +163,6 @@ static void run_the_app(SDLApp &the_app, NextAction &na) {
         /* and now we poll all the events, as there might be more than one. */
         bool had_timer_event1 = false;
         SDL_Event ev;
-
         while (SDL_PollEvent(&ev)) {
             switch (ev.type) {
                 case SDL_QUIT:
@@ -213,7 +209,6 @@ static void run_the_app(SDLApp &the_app, NextAction &na) {
                 use_screen_timing = false;
                 gd_debug("screen timing too fast, switching to built-in timer");
                 timer_id = SDL_AddTimer(timer_ms, timer_callback, NULL);
-                timer_installed = true;
             }
             /* feed the timer with the average value. */
             the_app.timer_event(average_ms);
@@ -257,13 +252,13 @@ static void run_the_app(SDLApp &the_app, NextAction &na) {
 
 #ifdef HAVE_GTK
         // check if the g_main_loop has something to do. if it has,
-        // it is usually gtk stuff - so let gtk do its job :D
+        // it is usually gtk stuff - so let gtk do its job
         while (g_main_context_pending(NULL))
             g_main_context_iteration(NULL, FALSE);
 #endif
     }
 
-    if (timer_installed)
+    if (timer_id != 0)
         SDL_RemoveTimer(timer_id);
 }
 

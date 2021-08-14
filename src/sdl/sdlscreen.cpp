@@ -42,8 +42,16 @@ void SDLScreen::configure_size() {
     texture.reset();
 
     /* init screen */
-    if (!SDL_WasInit(SDL_INIT_VIDEO))
-        SDL_InitSubSystem(SDL_INIT_VIDEO);
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) {
+        SDL_Init(SDL_INIT_VIDEO);
+
+        /* when the text input is started for the first time, SDL seems to process the last keydown event.
+         * this is a problem, because the inputtextactivity will see the initiating keypress as text.
+         * the problem disappears on the next invocations of text input mode.
+         * so when creating the sdl window, we enable text input for a moment. */
+        start_text_input();
+        stop_text_input();
+    }
 
     /* create screen */
     surface.reset(SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask));

@@ -211,7 +211,7 @@ void SDLOGLScreen::configure_size() {
 
     /* init screen */
     if (!SDL_WasInit(SDL_INIT_VIDEO))
-        SDL_InitSubSystem(SDL_INIT_VIDEO);
+        SDL_Init(SDL_INIT_VIDEO);
 
     /* create buffer */
     surface.reset(SDL_CreateRGBSurface(0, w, h, 32, Pixbuf::rmask, Pixbuf::gmask, Pixbuf::bmask, Pixbuf::amask));

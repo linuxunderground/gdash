@@ -38,7 +38,7 @@ static SDL_Joystick *joystick_1 = NULL;
 void Joystick::init() {
 #ifdef HAVE_SDL
     if (!SDL_WasInit(SDL_INIT_JOYSTICK))
-        SDL_InitSubSystem(SDL_INIT_JOYSTICK);
+        SDL_Init(SDL_INIT_JOYSTICK);
     if (SDL_NumJoysticks() > 0)
         joystick_1 = SDL_JoystickOpen(0);
 #endif

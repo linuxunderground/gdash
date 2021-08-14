@@ -423,7 +423,7 @@ void App::redraw_event(bool full) {
 
 
 void App::quit_event() {
-    if (quit_event_command != NULL)
+    if (quit_event_command)
         quit_event_command->execute();
 }
 
@@ -436,7 +436,7 @@ void App::process_commands() {
         command->execute();
     }
 
-    if (running_activities.empty() && no_activity_command != NULL) {
+    if (running_activities.empty() && no_activity_command) {
         no_activity_command->execute();
         no_activity_command.reset();  /* process this one only once! */
     }
@@ -456,7 +456,7 @@ void App::start_editor() {
 /* enqueue a command for executing after the event.
  * and empty command is allowed to be pushed, and has no effect. */
 void App::enqueue_command(std::unique_ptr<Command> the_command) {
-    if (the_command != NULL)
+    if (the_command)
         command_queue.push(std::move(the_command));
 }
 

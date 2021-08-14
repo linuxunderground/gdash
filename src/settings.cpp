@@ -168,15 +168,15 @@ int gd_sdl_key_restart_level = SDLK_ESCAPE;
 std::string gd_shader;
 int shader_pal_radial_distortion = 10;
 int shader_pal_random_scanline_displace = 50;
-int shader_pal_luma_x_blur = 50;
-int shader_pal_chroma_x_blur = 75;
-int shader_pal_chroma_y_blur = 75;
-int shader_pal_chroma_to_luma_strength = 25;
+int shader_pal_luma_x_blur = 40;
+int shader_pal_chroma_x_blur = 50;
+int shader_pal_chroma_y_blur = 50;
+int shader_pal_chroma_to_luma_strength = 15;
 int shader_pal_luma_to_chroma_strength = 15;
 int shader_pal_random_y = 5;
 int shader_pal_random_uv = 10;
 int shader_pal_scanline_shade_luma = 90;
-int shader_pal_phosphor_shade = 85;
+int shader_pal_phosphor_shade = 90;
 #endif    /* use_sdl */
 
 /* sound settings */
