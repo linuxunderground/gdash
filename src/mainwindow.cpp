@@ -74,30 +74,28 @@ void main_window_run_title_screen(CaveSet *caveset, NextAction &na) {
     }
 }
 
-void main_window_run_a_game(std::unique_ptr<GameControl> game) {
+void main_window_run_a_game(std::unique_ptr<GameControl> game, GraphicsEngine graphics_engine) {
+    if (graphics_engine == GRAPHICS_ENGINE_MAX)
+        graphics_engine = GraphicsEngine(gd_graphics_engine);
+    
     /* if some unknown engine, switch to default */
-    if (gd_graphics_engine >= GRAPHICS_ENGINE_MAX)
-        gd_graphics_engine = GraphicsEngine(0);
+    if (graphics_engine >= GRAPHICS_ENGINE_MAX)
+        graphics_engine = GraphicsEngine(0);
         
-    try {
-        switch (GraphicsEngine(gd_graphics_engine)) {
-            #ifdef HAVE_GTK
-            case GRAPHICS_ENGINE_GTK:
-                gd_main_window_gtk_run_a_game(std::move(game));
-                break;
-            #endif
-            #ifdef HAVE_SDL
-            case GRAPHICS_ENGINE_SDL:
-            case GRAPHICS_ENGINE_OPENGL:
-                gd_main_window_sdl_run_a_game(std::move(game));
-                break;
-            #endif
-            case GRAPHICS_ENGINE_MAX:
-                g_assert_not_reached();
-                break;
-        }
-    } catch (ScreenConfigureException const & ex) {
-        gd_warning("Screen error: %s. Switching to default graphics engine.", ex.what());
-        gd_graphics_engine = 0;
+    switch (GraphicsEngine(graphics_engine)) {
+        #ifdef HAVE_GTK
+        case GRAPHICS_ENGINE_GTK:
+            gd_main_window_gtk_run_a_game(std::move(game));
+            break;
+        #endif
+        #ifdef HAVE_SDL
+        case GRAPHICS_ENGINE_SDL:
+        case GRAPHICS_ENGINE_OPENGL:
+            gd_main_window_sdl_run_a_game(std::move(game));
+            break;
+        #endif
+        case GRAPHICS_ENGINE_MAX:
+            g_assert_not_reached();
+            break;
     }
 }

@@ -2747,7 +2747,7 @@ play_level_cb(GtkWidget *widget, gpointer data) {
     g_return_if_fail(edited_cave_idx != -1);
     gtk_widget_set_sensitive(gd_editor_window, FALSE);
     auto game = GameControl::new_test(&edited_cave(), edit_level);
-    main_window_run_a_game(std::move(game));
+    main_window_run_a_game(std::move(game), GRAPHICS_ENGINE_GTK);
     gtk_widget_set_sensitive(gd_editor_window, TRUE);
 }
 

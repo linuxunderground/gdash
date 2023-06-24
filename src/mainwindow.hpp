@@ -47,7 +47,7 @@ class CaveSet;
 void main_window_run_title_screen(CaveSet *caveset, NextAction &na);
 
 class GameControl;
-void main_window_run_a_game(std::unique_ptr<GameControl> game);
+void main_window_run_a_game(std::unique_ptr<GameControl> game, GraphicsEngine graphics_engine = GRAPHICS_ENGINE_MAX);
 
 #endif
 
