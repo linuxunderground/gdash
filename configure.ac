@@ -1,6 +1,6 @@
 dnl Process this file with autoconf to produce a configure script.
 
-AC_INIT([GDash],[20180129unstable],[https://bitbucket.org/czirkoszoltan/gdash])
+AC_INIT([GDash],[20270102],[https://github.com/linuxunderground/gdash])
 AC_CONFIG_SRCDIR([src/main.cpp])
 AM_INIT_AUTOMAKE
 AC_CONFIG_HEADERS(config.h)
